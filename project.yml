@@ -50,11 +50,6 @@ targets:
           - PlusJakartaSans-Variable.ttf
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-    entitlements:
-      path: Allowance/Allowance.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.studio.loopflow.allowance
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.loopflow.allowance
@@ -80,11 +75,6 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    entitlements:
-      path: AllowanceWidgets/AllowanceWidgets.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.studio.loopflow.allowance
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: studio.loopflow.allowance.widgets

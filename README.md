@@ -12,7 +12,8 @@ open Allowance.xcodeproj
 ```
 
 - **Run on iPad Simulator:** Select the `Allowance` scheme and any iPad Simulator, then press **⌘R** (or run `xcodebuild test -project Allowance.xcodeproj -scheme Allowance -destination "platform=iOS Simulator,name=iPad Pro 13-inch (M5)" CODE_SIGNING_ALLOWED=NO`).
-- **Deploy to a real iPad with Lock Screen widgets:** In Xcode, verify your Apple Developer signing team on both the `Allowance` and `AllowanceWidgets` targets (both share App Group `group.studio.loopflow.allowance` for live widget sync), build onto the iPad, then long-press the iPad Lock Screen → **Customize → Add Widgets → Allowance**.
+- **Deploy to a real iPad:** Select your iPad and press **⌘R** — it signs cleanly out of the box with your wildcard `iOS Team Provisioning Profile: *`.
+- **Enable live Lock Screen widget sync:** Once signed into your Apple Developer account in **Xcode → Settings → Accounts**, add the **App Groups** capability (`group.studio.loopflow.allowance`) to both `Allowance` and `AllowanceWidgets` under **Signing & Capabilities**. Then long-press the iPad Lock Screen → **Customize → Add Widgets → Allowance**.
 
 ### Project layout
 
