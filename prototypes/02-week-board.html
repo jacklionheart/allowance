@@ -99,6 +99,16 @@ button { cursor:pointer; }
 .slot.declined { background:transparent; border-color:var(--problem); }
 .slot.declined svg { stroke:var(--problem); }
 .slot.empty { background:var(--muted); }
+.entry.xc { align-items:flex-start; white-space:normal; color:var(--ink); line-height:1.25; }
+.xmark { width:20px; height:20px; border-radius:4px; border:1px solid var(--border); background:transparent; flex:none; display:inline-flex; align-items:center; justify-content:center; }
+.xmark svg { stroke:var(--ink2); }
+.xstate { display:block; font-size:15px; color:var(--ink2); }
+.xstate.waiting { color:var(--waiting); }
+.xstate.approved { color:var(--done); }
+.xstate.declined { color:var(--problem); }
+.xinput { display:flex; gap:8px; grid-column:1 / -1; }
+.xinput .field { flex:1; }
+.xdone { grid-column:1 / -1; font-size:17px; }
 .log-today {
   margin-top:8px; min-height:52px; width:100%; padding:8px 6px; border-radius:4px; font-size:17px; font-weight:500; line-height:1.2;
   background:var(--stage); border:1px solid var(--border-strong);
@@ -256,6 +266,7 @@ textarea.field { min-height:96px; resize:vertical; color:var(--pencil-blue); tex
     <span><span class="slot approved"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="2"><path d="M3 7.5l2.5 2.5L11 4"/></svg></span>Approved</span>
     <span><span class="slot waiting"></span>Waiting for a parent</span>
     <span><span class="slot declined"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="2"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>Not approved</span>
+    <span><span class="xmark"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="1.6"><path d="M6 2v8M2 6h8"/></svg></span>Extra credit, optional</span>
     <span><span class="pbar met"><i style="width:100%"></i></span>Practice goal met</span>
     <span><span class="pbar"><i style="width:50%"></i></span>Practiced, under goal</span>
     <span><span class="pbar"></span>No practice</span>
@@ -289,31 +300,44 @@ const S = {
     bed:   { name:'Make bed',               short:'Bed',      log:'Log bed',      cap:5, rate:0.5 },
     table: { name:'Set dinner table',       short:'Table',    log:'Log table',    cap:4, rate:1 }
   },
+  extras: {
+    book:  { name:'Read a book',            short:'Read a book',   rate:1,    detail:'Book title',       log:'Log book',          done:'Book logged' },
+    feast: { name:'Feast Academy homework', short:'Feast Academy', rate:1,    detail:'Lesson or pages',  log:'Log Feast Academy', done:'Feast Academy lesson logged' },
+    other: { name:'Other extra effort',     short:'Extra effort',  rate:null, detail:'What did you do?', log:'Log extra effort',  done:'Extra effort logged' }
+  },
   kids: [
-    { id:'ada',  name:'Ada',  pig:'--kid-pine',     inst:'Violin', goal:20, piece:'Minuet in G',   tasks:['dish','dog','bed','table'] },
-    { id:'theo', name:'Theo', pig:'--kid-sienna',   inst:'Piano',  goal:15, piece:'Sonatina in C', tasks:['dish','play','bed','table'] },
-    { id:'mila', name:'Mila', pig:'--kid-prussian', inst:'Cello',  goal:15, piece:'Lightly Row',   tasks:['dog','bed','play'] }
+    { id:'gaia', name:'Gaia', pig:'--kid-pine',     inst:'Violin', goal:20, piece:'Minuet in G',   tasks:['dish','dog','bed','table'] },
+    { id:'luca', name:'Luca', pig:'--kid-prussian', inst:'Piano',  goal:15, piece:'Sonatina in C', tasks:['dish','play','bed','table'] }
   ],
   entries: [],
   practice: {
-    ada:  [{m:25,note:'Shifts to third position felt cleaner.',pnote:'Lovely tone on the opening.'},{m:20,note:'Bow kept drifting toward the bridge.'},{m:18,note:'Ran out of time before scales.'},{m:22,note:'Bars 9 to 12 are almost there.'},null,null,null],
-    theo: [{m:15,note:'Left hand in bar 4 is slow.'},{m:0},{m:12,note:'Played it hands together once.',pnote:'Heard it from the kitchen. Steady.'},null,null,null,null],
-    mila: [{m:15,note:'Open strings sound even.'},{m:16,note:'Fourth finger is getting stronger.'},{m:0},null,null,null,null]
+    gaia: [{m:25,note:'Shifts to third position felt cleaner.',pnote:'Lovely tone on the opening.'},{m:20,note:'Bow kept drifting toward the bridge.'},{m:18,note:'Ran out of time before scales.'},{m:22,note:'Bars 9 to 12 are almost there.'},null,null,null],
+    luca: [{m:15,note:'Left hand in bar 4 is slow.'},{m:0},{m:12,note:'Played it hands together once.',pnote:'Heard it from the kitchen. Steady.'},null,null,null,null]
   }
 };
 let uid = 1;
 function add(kid, task, day, status) { S.entries.push({ id:uid++, kid, task, day, status, note:'' }); }
-[['dish',0,'approved'],['dish',1,'approved'],['dish',2,'approved'],['dog',0,'approved'],['dog',1,'approved'],['dog',2,'approved'],['dog',3,'waiting'],['bed',0,'approved'],['bed',1,'approved'],['bed',3,'waiting'],['table',1,'approved']].forEach(e=>add('ada',...e));
-[['play',0,'approved'],['play',2,'approved'],['bed',0,'approved'],['bed',2,'approved'],['table',0,'approved'],['table',1,'approved'],['table',3,'waiting'],['dish',1,'approved']].forEach(e=>add('theo',...e));
-[['dog',1,'approved'],['dog',2,'approved'],['bed',0,'approved'],['bed',1,'approved'],['bed',2,'approved'],['bed',3,'approved'],['play',2,'waiting']].forEach(e=>add('mila',...e));
+function addXc(kid, xc, day, status, detail, amount) { S.entries.push({ id:uid++, kid, xc, day, status, detail, amount: amount ?? S.extras[xc].rate ?? 0.5, note:'' }); }
+[['dish',0,'approved'],['dish',1,'approved'],['dish',2,'approved'],['dog',0,'approved'],['dog',1,'approved'],['dog',2,'approved'],['dog',3,'waiting'],['bed',0,'approved'],['bed',1,'approved'],['bed',3,'waiting'],['table',1,'approved']].forEach(e=>add('gaia',...e));
+[['play',0,'approved'],['play',2,'approved'],['bed',0,'approved'],['bed',2,'approved'],['table',0,'approved'],['table',1,'approved'],['table',3,'waiting'],['dish',1,'approved']].forEach(e=>add('luca',...e));
+addXc('gaia', 'book', 1, 'approved', 'Charlotte’s Web');
+addXc('luca', 'feast', 3, 'waiting', 'Chapter 4');
 
 const $ = s => document.querySelector(s);
 const money = n => '$' + n.toFixed(2);
 const kidById = id => S.kids.find(k => k.id === id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function counted(kid, task) { return S.entries.filter(e => e.kid === kid && e.task === task && e.status !== 'declined'); }
-function approvedSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'approved').reduce((a, e) => a + S.tasks[e.task].rate, 0); }
-function waitingSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'waiting').reduce((a, e) => a + S.tasks[e.task].rate, 0); }
+const amt = e => e.xc ? e.amount : S.tasks[e.task].rate;
+const itemName = e => e.xc ? S.extras[e.xc].name : S.tasks[e.task].name;
+const itemShort = e => e.xc ? S.extras[e.xc].short : S.tasks[e.task].short;
+function approvedSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'approved').reduce((a, e) => a + amt(e), 0); }
+function extraSum(kid) { return S.entries.filter(e => e.kid === kid && e.xc && e.status === 'approved').reduce((a, e) => a + e.amount, 0); }
+function taskSum(kid) { return approvedSum(kid) - extraSum(kid); }
+function breakdown(kid) { const x = extraSum(kid); return `${money(S.base)} base + ${money(taskSum(kid))} tasks${x ? ` + ${money(x)} extra` : ''}`; }
+function waitingSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'waiting').reduce((a, e) => a + amt(e), 0); }
+const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="1.6"><path d="M6 2v8M2 6h8"/></svg>';
+const XSTATE = { approved:'Approved', waiting:'Waiting', declined:'Not approved' };
 function waitingAll() { return S.entries.filter(e => e.status === 'waiting'); }
 function balance(kid) { return S.base + approvedSum(kid); }
 function practicedDays(k) { return S.practice[k.id].slice(0, TODAY + 1).filter(p => p && p.m > 0).length; }
@@ -327,7 +351,7 @@ function renderBoard() {
   const b = $('#board');
   let h = '<div></div>';
   DAYS.forEach((d, i) => { h += `<div class="dh ${i===TODAY?'today':''}" role="columnheader">${d} ${DATES[i]}<small>${i===TODAY?'Today':'&nbsp;'}</small></div>`; });
-  h += '<div class="dh" style="text-align:right" role="columnheader">Week total<small>Base plus approved tasks</small></div>';
+  h += '<div class="dh" style="text-align:right" role="columnheader">Week total<small>Base plus approved work</small></div>';
   S.kids.forEach(k => {
     h += `<div class="kidcell band-top">
       <button class="kidname" style="color:var(${k.pig})" data-sheet="${k.id}" aria-label="Open ${k.name}'s week">${k.name}</button>
@@ -336,14 +360,15 @@ function renderBoard() {
     </div>`;
     for (let i = 0; i < 7; i++) {
       const es = S.entries.filter(e => e.kid === k.id && e.day === i);
-      let inner = es.map(e => `<span class="entry" title="${S.tasks[e.task].name}, ${stateWord(e.status)}">${slot(e.status)}<span>${S.tasks[e.task].short}</span></span>`).join('');
+      let inner = es.filter(e => !e.xc).map(e => `<span class="entry" title="${S.tasks[e.task].name}, ${stateWord(e.status)}">${slot(e.status)}<span>${S.tasks[e.task].short}</span></span>`).join('');
+      inner += es.filter(e => e.xc).map(e => `<span class="entry xc" title="Extra credit, ${esc(S.extras[e.xc].name)}: ${esc(e.detail)}, ${stateWord(e.status)}"><span class="xmark">${PLUS}</span><span>${S.extras[e.xc].short}<span class="xstate ${e.status}">${XSTATE[e.status]}</span></span></span>`).join('');
       if (i === TODAY && !S.paid) inner += `<button class="log-today" data-sheet="${k.id}">Log a task</button>`;
       h += `<div class="cell chores band-top ${i===TODAY?'today':''}" aria-label="${k.name}, ${DAYFULL[i]} chores">${inner}</div>`;
     }
     const w = waitingSum(k.id);
     h += `<div class="total band-top">
       <div class="balance num">${money(balance(k.id))}</div>
-      <div class="meta">${money(S.base)} base + ${money(approvedSum(k.id))} tasks</div>
+      <div class="meta num">${breakdown(k.id)}</div>
       ${S.paid ? '<div class="paid">Paid for the week</div>' : (w ? `<div class="meta wait">${money(w)} waiting for a parent</div>` : '')}
     </div>`;
     for (let i = 0; i < 7; i++) {
@@ -394,7 +419,7 @@ function sheetHTML(k) {
   const w = waitingSum(k.id);
   let h = `<h2 class="display fname" style="color:var(${k.pig})">${k.name}</h2>
     <div class="balance num" style="margin-top:12px">${money(balance(k.id))} this week</div>
-    <div class="meta" style="margin-bottom:24px">${money(S.base)} base + ${money(approvedSum(k.id))} approved tasks${w?` · ${money(w)} waiting for a parent`:''}</div>`;
+    <div class="meta num" style="margin-bottom:24px">${breakdown(k.id)}${w?` · ${money(w)} waiting for a parent`:''}</div>`;
   k.tasks.forEach(tid => {
     const t = S.tasks[tid], used = counted(k.id, tid), full = used.length >= t.cap;
     let strip = '';
@@ -410,6 +435,17 @@ function sheetHTML(k) {
         : `<button class="act" data-log="${k.id}|${tid}">${t.log}</button>`}
       <div class="strip ${full?'closed':''}" aria-label="${used.length} of ${t.cap} used">${strip}</div>
       ${full && !m ? `<div class="msg ink">${t.short} is full for this week. It opens again Monday.</div>` : ''}
+      ${m ? `<div class="msg ${m.tone}">${m.text}</div>` : ''}
+    </div>`;
+  });
+  h += `<h2>Extra credit</h2><div class="meta" style="margin-bottom:12px">Optional work you chose to do. Nothing here is owed.</div>`;
+  Object.entries(S.extras).forEach(([xid, x]) => {
+    const mine = S.entries.filter(e => e.kid === k.id && e.xc === xid), m = msgs[k.id + 'xc' + xid];
+    h += `<div class="trow">
+      <div><div class="label">${x.name}</div><div class="meta num">${x.rate ? `${money(x.rate)} each · optional` : 'Optional · a parent confirms the amount'}</div></div>
+      <span></span>
+      ${S.paid ? '' : `<div class="xinput"><input class="field" id="x_${k.id}_${xid}" placeholder="${x.detail}" aria-label="${x.detail}"><button class="act" data-xlog="${k.id}|${xid}">${x.log}</button></div>`}
+      ${mine.map(e => `<div class="xdone num">${DAYS[e.day]}: <span class="note-kid">${esc(e.detail)}</span> · <span class="xstate ${e.status}" style="display:inline">${stateWord(e.status)}</span>${e.status === 'approved' ? ` · ${money(e.amount)}` : ''}</div>`).join('')}
       ${m ? `<div class="msg ${m.tone}">${m.text}</div>` : ''}
     </div>`;
   });
@@ -473,9 +509,10 @@ function reviewHTML() {
       <button class="quiet" data-who="Dad" aria-pressed="${S.parentName==='Dad'}">Dad</button>
       <button class="quiet" data-who="Mom" aria-pressed="${S.parentName==='Mom'}">Mom</button></div>`;
   w.forEach(e => {
-    const k = kidById(e.kid), t = S.tasks[e.task];
+    const k = kidById(e.kid);
     h += `<div class="rv">
-      <div><div class="label">${k.name}: ${t.name}</div><div class="state-w num">${DAYFULL[e.day]} · ${money(t.rate)} · waiting for a parent</div></div>
+      <div><div class="label">${k.name}: ${itemName(e)}</div>${e.xc ? `<div class="note-kid">${esc(e.detail)}</div>` : ''}<div class="state-w num">${DAYFULL[e.day]} · ${money(amt(e))}${e.xc ? ' · extra credit' : ''} · waiting for a parent</div>
+      ${e.xc && !S.extras[e.xc].rate ? `<div style="margin-top:8px">${stepper('xamt:' + e.id, money(e.amount))}</div>` : ''}</div>
       <div class="btns"><button class="act" style="min-width:120px" data-approve="${e.id}">Approve</button><button class="act" style="min-width:120px" data-decline="${e.id}">Decline</button></div>
       <input class="field" id="note${e.id}" placeholder="Optional note for ${k.name}" aria-label="Note for ${k.name}" style="grid-column:1/-1;min-height:44px;font-size:17px">
     </div>`;
@@ -487,7 +524,7 @@ function reviewHTML() {
   });
   h += `</table><h2>Weekly payout</h2>`;
   S.kids.forEach(k => {
-    h += `<div class="rv"><div class="label">${S.paid ? `Paid ${k.name}` : `Pay ${k.name}`} <span class="num">${money(balance(k.id))}</span> for the week of 14 December</div><div class="meta num">${money(S.base)} + ${money(approvedSum(k.id))}</div></div>`;
+    h += `<div class="rv"><div class="label">${S.paid ? `Paid ${k.name}` : `Pay ${k.name}`} <span class="num">${money(balance(k.id))}</span> for the week of 14 December</div><div class="meta num">${breakdown(k.id)}</div></div>`;
   });
   if (msgs.settle) h += `<div class="msg problem" style="margin:12px 0">${msgs.settle}</div>`;
   h += `<div class="rowflex" style="margin-top:16px">${S.paid ? '<span style="color:var(--done);font-size:19px;font-weight:500">Paid. The week of 14 December is ruled off.</span>' : '<button class="primary" data-settle>Settle the week of 14 December</button>'}
@@ -536,16 +573,25 @@ document.addEventListener('click', ev => {
   if (d.who) { S.parentName = d.who; return renderFloat(); }
   if (d.approve) {
     const e = S.entries.find(x => x.id === +d.approve); e.status = 'approved';
-    toast(`Approved by ${S.parentName}. ${money(S.tasks[e.task].rate)} added to ${kidById(e.kid).name}'s week.`); return refresh();
+    toast(e.xc === 'book' ? `Finished ${e.detail}. Approved by ${S.parentName}, ${money(e.amount)} added.`
+      : `Approved by ${S.parentName}. ${money(amt(e))} added to ${kidById(e.kid).name}'s week.`); return refresh();
   }
   if (d.decline) {
     const e = S.entries.find(x => x.id === +d.decline); const n = ($('#note' + e.id).value || '').trim();
     e.status = 'declined'; e.note = n;
-    toast(n ? `Not approved. ${S.parentName}'s note: ${n}` : `Not approved. ${S.tasks[e.task].short} opens a slot again for ${kidById(e.kid).name}.`); return refresh();
+    toast(n ? `Not approved. ${S.parentName}'s note: ${n}` : e.xc ? `Not approved. ${itemShort(e)} for ${kidById(e.kid).name}.` : `Not approved. ${S.tasks[e.task].short} opens a slot again for ${kidById(e.kid).name}.`); return refresh();
+  }
+  if (d.xlog) {
+    const [kid, xid] = d.xlog.split('|'), x = S.extras[xid], detail = ($(`#x_${kid}_${xid}`).value || '').trim();
+    if (!detail) { msgs[kid + 'xc' + xid] = { tone:'problem', text:`Add the ${x.detail.replace('?', '').toLowerCase()} first.` }; return refresh(); }
+    addXc(kid, xid, TODAY, 'waiting', detail);
+    const text = `${x.done}. Waiting for a parent${x.rate ? '' : ' to confirm the amount'}.`;
+    msgs[kid + 'xc' + xid] = { tone:'ink', text }; toast(text); return refresh();
   }
   if (d.step) {
     const [key, dir] = d.step.split('|'), s = +dir;
-    if (key === 'base') S.base = Math.max(0, S.base + s * 0.5);
+    if (key.startsWith('xamt:')) { const e = S.entries.find(x => x.id === +key.slice(5)); e.amount = Math.max(0.25, Math.min(5, e.amount + s * 0.25)); }
+    else if (key === 'base') S.base = Math.max(0, S.base + s * 0.5);
     else { const [f, id] = key.split(':'); const tk = S.tasks[id];
       if (f === 'cap') { const minCap = Math.max(1, ...S.kids.map(k => counted(k.id, id).length)); tk.cap = Math.max(minCap, Math.min(14, tk.cap + s)); }
       if (f === 'rate') tk.rate = Math.max(0, Math.round((tk.rate + s * 0.25) * 100) / 100); }

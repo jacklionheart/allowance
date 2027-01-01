@@ -18,9 +18,12 @@ This document is permanent. When a screen and this document disagree, fix the sc
 
 - a weekly allowance, shown as a ledger,
 - a set of tasks, each with a weekly cap,
-- a daily practice log for their instrument.
+- a daily practice log for their instrument,
+- optional extra credit: self-directed work that isn't a chore, like reading a book or a Feast Academy lesson.
 
 Parents set the rules, review completed work, and approve payouts. Kids record what they did and can see exactly where they stand.
+
+Extra credit carries no obligation. Unlike a capped task, it shows no empty slots, so nothing reads as owed. A kid records what they did (a book title, a Feast Academy lesson) and a parent approves it. It can be uncapped or have a loose cap.
 
 **What it becomes.** A household hub served from a small internal server on the home network: schedules, routines, meal plans, shared lists. Growth is additive. Each new module gets a place in the navigation. It never gets a spot on the first screen unless it earns it through daily use.
 
@@ -38,7 +41,7 @@ Parents set the rules, review completed work, and approve payouts. Kids record w
 
 3. **Quiet materials, clear stakes.** The surface is warm paper and ink. Color, weight, and motion go only to what needs a decision: a cap about to be reached, work waiting for a parent, a payout due. A healthy week looks calm.
 
-4. **Weekly limits are visible geometry.** A cap is a row of slots, not a number hidden in settings. "Dishes, 3 of 5 this week" appears as five cells with three filled. Kids learn the rule by seeing its shape.
+4. **Weekly limits are visible geometry.** A cap is a row of slots, not a number hidden in settings. "Dishes, 3 of 5 this week" appears as five cells with three filled. Kids learn the rule by seeing its shape. Extra credit deliberately has no empty slots, so optional work never looks like unfinished obligation.
 
 5. **Music practice is a craft.** Practice is logged like a musician's notebook: piece, minutes, one honest note. Each prototype below takes a deliberate stance on whether practice pays money. None of them treats practice as a streak to protect.
 
@@ -266,6 +269,9 @@ Copy rules:
 | Cap reached | "Dishes is full for this week. It opens again Monday." | "Whoa, slow down, superstar!" |
 | Trying past the cap | "Dishes is full this week. Ask a parent if this one should count." | "Limit exceeded." |
 | Parent approves | "Approved by Dad. $1.00 added." | "Ka-ching! 💰" |
+| Logging extra credit | "Log extra credit" | "Earn bonus points!" |
+| Extra credit logged | "Feast Academy lesson logged. Waiting for a parent." | "Overachiever alert! 🌟" |
+| Extra credit approved | "Finished Charlotte's Web. Approved by Mom, $1.00 added." | "Bookworm bonus unlocked!" |
 | Parent declines | "Not approved. Mom's note: the counter still needs wiping." | "Rejected." |
 | Balance | "$12.50 this week" | "You're rich!" |
 | Payout | "Pay Ada $12.50 for the week of 14 December" | "Cash out!" |
@@ -358,7 +364,7 @@ Four self-contained HTML prototypes, each a single file using the tokens in §3.
 
 - **Metaphor.** A savings passbook. Each kid has a bound ledger, and every approved task is an entry with date, item, and amount, with a running balance in the right column.
 - **iPad layout.** Landscape split view. The left column lists the kids' names in display type, each with the week's balance. The right stage is the selected kid's ledger page for the week. Pending entries are in `waiting`, approved ones in `ink`. Task caps sit above the ledger as a compact slot strip per task.
-- **Limits and rewards.** Each task has a price and a weekly cap. An entry becomes money only when a parent approves it. At the end of the week the page is ruled off, and the parent pays out in one action. Savings carry forward as the opening line of the next page.
+- **Limits and rewards.** Each task has a price and a weekly cap. An entry becomes money only when a parent approves it. At the end of the week the page is ruled off, and the parent pays out in one action. Savings carry forward as the opening line of the next page. Extra credit is an optional strip below the capped tasks; each approved item enters the ledger with a short title or lesson note.
 - **Music practice stance.** *Practice is paid work.* Practice is a ledger line like any other task: "Practice, 20 min: $0.50", capped at once per day. Honest and simple, but it tests whether paying for practice cheapens it.
 - **Lock Screen.** One rectangular widget per kid: name, week balance, count of entries waiting. The inline widget shows the total waiting for a parent.
 
@@ -366,7 +372,7 @@ Four self-contained HTML prototypes, each a single file using the tokens in §3.
 
 - **Metaphor.** A household planning board on the fridge, as a grid: kids in rows, days of the week in columns.
 - **iPad layout.** A full-width landscape grid, readable from across the kitchen. Each cell holds that kid's slots for that day. Tapping a kid's name opens a stage sheet with their tasks, caps, and balance. Today's column is a tonal fill, not a stripe.
-- **Limits and rewards.** Caps are drawn as slot rows that span the week. A task with a cap of 5 shows five cells distributed across the days as they're used. The allowance is a fixed weekly base plus per-task pay, and the balance sits at the end of each row.
+- **Limits and rewards.** Caps are drawn as slot rows that span the week. A task with a cap of 5 shows five cells distributed across the days as they're used. The allowance is a fixed weekly base plus per-task pay, and the balance sits at the end of each row. Extra credit is logged from the kid's sheet and shows as a quiet plus mark on the day, with no empty slots.
 - **Music practice stance.** *Practice is not paid.* It gets its own row beneath each kid, separate from chores, and shows minutes per day against the teacher's goal. It never feeds the balance. This tests whether a visible, unpaid record is enough motivation on its own.
 - **Lock Screen.** A rectangular widget per kid showing seven small day cells for practice (filled, partial, or empty, with the shape carrying the meaning) and the balance as text. The circular widget shows today's practice ring.
 
@@ -374,7 +380,7 @@ Four self-contained HTML prototypes, each a single file using the tokens in §3.
 
 - **Metaphor.** A music stand. The app opens to the practice stand for whoever is up next. Chores and money are one tab away.
 - **iPad layout.** Portrait, made for a piano or music stand. The focal point is the 64 pt timer with the piece name in display type above it. Below are a metronome, a notes field with pencil tones (kid in `pencilBlue`, parent in `pencilRed`), and a log of the last seven sessions. The allowance ledger is a secondary tab.
-- **Limits and rewards.** Chores are identical to prototype 01 but secondary in layout. Tasks with reached caps collapse to a single "Full this week" line.
+- **Limits and rewards.** Chores are identical to prototype 01 but secondary in layout. Tasks with reached caps collapse to a single "Full this week" line. Extra credit is a secondary section inside the Allowance tab, with notes in the same blue and red pencil tones.
 - **Music practice stance.** *Practice is a craft, heard and acknowledged.* Practice earns no money. Instead a parent marks a session "Heard" and can leave one written line. The reward is attention and a written record. The weekly view reads like a teacher's notebook: pieces, minutes, notes.
 - **Lock Screen.** A Live Activity while practicing (kid, piece, elapsed time, goal). When idle, a rectangular widget: "Ada: Minuet in G, 22 min today, heard". The circular widget shows a minutes ring and initial for each kid.
 
@@ -382,7 +388,7 @@ Four self-contained HTML prototypes, each a single file using the tokens in §3.
 
 - **Metaphor.** An always-on household station for Guided Access dock mode. It's built to be glanced at while walking past, and logging is fast.
 - **iPad layout.** Landscape with one column per kid (up to four), each headed by the name in its pigment with a 1px rule underneath. Each column shows, top to bottom: balance at 44 pt, today's practice status as words, and at most three task buttons at 52 pt. A parent corner, gated by passcode or Face ID, opens review as a float. Evening palette switches on at sunset.
-- **Limits and rewards.** Money is split at payout into three accounts set by the parents: Spend, Save, and Give. They are shown as three tabular figures, not as jar illustrations. Caps show as "2 of 3" beside each task button. When a cap fills, the button is replaced by the words "Full this week", not greyed out.
+- **Limits and rewards.** Money is split at payout into three accounts set by the parents: Spend, Save, and Give. They are shown as three tabular figures, not as jar illustrations. Caps show as "2 of 3" beside each task button. When a cap fills, the button is replaced by the words "Full this week", not greyed out. Extra credit is a quiet trigger beside More tasks, so the 3 m view stays calm; approved items feed Spend, Save, and Give.
 - **Music practice stance.** *Practice is a household checkpoint.* It's a daily yes or no with minutes, and it gates nothing and pays nothing. Once practice is logged each day, the parent's weekly payout confirmation shows "Practiced 6 of 7 days" beside the amount. It's visible and fair, with no bonus attached.
 - **Lock Screen.** Built for when the iPad sleeps out of dock mode. The inline widget reads "3 of 4 practiced · 5 waiting". Rectangular widgets per kid show the Spend balance and practice status. The circular widget shows the count of items waiting for a parent.
 

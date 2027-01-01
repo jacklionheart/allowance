@@ -54,7 +54,7 @@ a{color:inherit}
 .waiting-word{color:var(--waiting)}
 
 /* Board */
-.board{flex:1;display:grid;gap:24px;padding:16px 24px 24px;align-items:start}
+.board{flex:1;display:grid;gap:32px;padding:16px 24px 24px;align-items:start;width:100%;max-width:1120px;margin:0 auto}
 .col{background:var(--stage);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;min-width:0}
 .col h2{margin:0;font-size:34px;color:var(--pig);padding-bottom:8px;border-bottom:1px solid var(--pig)}
 .balance-row{margin-top:24px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -92,7 +92,18 @@ a{color:inherit}
 .slot.waiting::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--waiting-fill)}
 .slot.waiting{border-color:var(--waiting-fill)}
 .close-rule{width:1px;height:20px;background:var(--ink);margin-left:4px}
-.more{align-self:flex-start;margin-top:4px}
+.col-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.more{min-height:44px;font-size:19px}
+.xc-line{margin-top:16px;font-size:19px;color:var(--ink2)}
+.xc-line .done-word{color:var(--done)}
+.xc-choices{display:flex;flex-direction:column;gap:8px}
+.xc-choice{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;padding:12px 16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--stage);font-size:19px;font-weight:500;transition:background-color 100ms ease-out}
+.xc-choice:hover,.xc-choice[aria-pressed="true"]{background:var(--muted)}
+.xc-choice .pay{color:var(--ink2);font-weight:400}
+.xc-field{display:block;margin-top:16px;font-size:19px}
+.xc-field input{display:block;width:100%;margin-top:8px;min-height:52px;border:1px solid var(--border);background:var(--muted);color:var(--ink);border-radius:4px;padding:0 12px;font:inherit}
+.xc-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.item .amtset{display:flex;align-items:center;gap:8px;grid-column:1 / -1}
 .msg{min-height:44px;margin-top:16px;font-size:19px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-wrap:pretty}
 .msg.waiting{color:var(--waiting)}.msg.done{color:var(--done)}.msg.problem{color:var(--problem)}.msg.ink{color:var(--ink)}.msg.intune{color:var(--in-tune)}
 .msg .btn.quiet{color:var(--ink);font-size:19px;min-height:44px}
@@ -197,6 +208,12 @@ const CHECK='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
 const CHECK_TUNE='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="var(--in-tune)" stroke-width="2.5" stroke-linecap="square"/></svg>';
 let uid=100;
 const L=(task,day,status,amount)=>({id:++uid,task,day,status,amount});
+const XC={
+  book:{name:'Read a book',rate:1,q:'Which book?'},
+  feast:{name:'Feast Academy homework',rate:1,q:'Which lesson or pages?'},
+  other:{name:'Other extra effort',rate:null,q:'What did you do?'}
+};
+const X=(kind,detail,day,status)=>Object.assign(L('xc',day,status,XC[kind].rate??0),{kind,detail});
 const S={
   theme:'auto',view:'app',week:'14 December',
   split:{spend:50,save:35,give:15},
@@ -208,17 +225,14 @@ const S={
     table:{name:'Set dinner table',cap:4,rate:1}
   },
   kids:[
-    {id:'ada',name:'Ada',pig:'pine',inst:'Violin',goal:20,piece:'Minuet in G',tasks:['dish','dog','bed','play','table'],
+    {id:'gaia',name:'Gaia',pig:'pine',inst:'Violin',goal:20,piece:'Minuet in G',tasks:['dish','dog','bed','play','table'],
       practice:[20,25,0,22,null,null,null],
-      logs:[L('dish',0,'approved',1.5),L('dish',1,'approved',1.5),L('dish',2,'approved',1.5),L('dog',0,'approved',1),L('dog',1,'approved',1),L('dog',2,'approved',1),L('dog',3,'waiting',1),L('bed',0,'approved',.5),L('bed',1,'approved',.5),L('bed',3,'approved',.5),L('table',1,'approved',1)]},
-    {id:'theo',name:'Theo',pig:'sienna',inst:'Piano',goal:15,piece:'Sonatina in C',tasks:['table','play','bed','dog'],
-      practice:[15,0,18,15,null,null,null],
-      logs:[L('table',0,'approved',1),L('table',2,'approved',1),L('table',3,'waiting',1),L('play',1,'approved',2),L('bed',0,'approved',.5),L('bed',1,'approved',.5)]},
-    {id:'mila',name:'Mila',pig:'prussian',inst:'Cello',goal:15,piece:'Lightly Row',tasks:['bed','play','table'],
-      practice:[15,15,0,0,null,null,null],
-      logs:[L('bed',0,'approved',.5),L('bed',1,'approved',.5),L('bed',2,'approved',.5),L('bed',3,'approved',.5),L('play',2,'waiting',2),L('table',1,'approved',1)]}
+      logs:[L('dish',0,'approved',1.5),L('dish',1,'approved',1.5),L('dish',2,'approved',1.5),L('dog',0,'approved',1),L('dog',1,'approved',1),L('dog',2,'approved',1),L('dog',3,'waiting',1),L('bed',0,'approved',.5),L('bed',1,'approved',.5),L('bed',3,'approved',.5),L('table',1,'approved',1),X('book',"Charlotte's Web",1,'approved')]},
+    {id:'luca',name:'Luca',pig:'prussian',inst:'Piano',goal:15,piece:'Sonatina in C',tasks:['table','play','bed','dog'],
+      practice:[15,0,18,0,null,null,null],
+      logs:[L('table',0,'approved',1),L('table',2,'approved',1),L('table',3,'waiting',1),L('play',1,'approved',2),L('bed',0,'approved',.5),L('bed',1,'approved',.5),X('feast','Chapter 4',2,'waiting')]}
   ],
-  ui:{picker:{},msg:{},more:null,parentOpen:false,unlocked:false,code:'',codeErr:'',tab:'review',as:'Mom',notes:{},payMsg:''},
+  ui:{picker:{},msg:{},more:null,xc:null,xcAmt:{},parentOpen:false,unlocked:false,code:'',codeErr:'',tab:'review',as:'Mom',notes:{},payMsg:''},
   lastChange:new Date()
 };
 const $=s=>document.querySelector(s);
@@ -228,6 +242,9 @@ const kid=id=>S.kids.find(k=>k.id===id);
 const live=l=>l.status==='approved'||l.status==='waiting';
 const count=(k,t)=>k.logs.filter(l=>l.task===t&&live(l)).length;
 const balance=k=>k.logs.filter(l=>l.status==='approved').reduce((a,l)=>a+l.amount,0);
+const itemName=l=>l.task==='xc'?XC[l.kind].name+' — '+l.detail:S.tasks[l.task].name;
+const xcOf=k=>k.logs.filter(l=>l.task==='xc'&&live(l));
+const xcApproved=k=>xcOf(k).filter(l=>l.status==='approved').reduce((a,l)=>a+l.amount,0);
 const waitingAll=()=>S.kids.flatMap(k=>k.logs.filter(l=>l.status==='waiting').map(l=>({k,l})));
 function splitOf(b){const c=Math.round(b*100);const sp=Math.round(c*S.split.spend/100),sv=Math.round(c*S.split.save/100);return{spend:sp/100,save:sv/100,give:(c-sp-sv)/100};}
 const pracToday=k=>k.practice[TODAY]||0;
@@ -270,6 +287,13 @@ function msgHTML(k){
   if(!m)return '<div class="msg" aria-live="polite"></div>';
   return `<div class="msg ${m.tone}" aria-live="polite"><span>${esc(m.text)}</span>${m.undo?`<button class="btn quiet" data-act="undo" data-k="${k.id}">Undo</button>`:''}</div>`;
 }
+function xcLineHTML(k){
+  const x=xcOf(k);if(!x.length)return '';
+  const ap=x.filter(l=>l.status==='approved').length,wt=x.length-ap,parts=[];
+  if(ap)parts.push(`<span class="done-word">${ap} approved (${money(xcApproved(k))})</span>`);
+  if(wt)parts.push(`<span class="waiting-word">${wt} waiting for a parent</span>`);
+  return `<div class="xc-line num">Extra credit: ${parts.join(' · ')}</div>`;
+}
 function colHTML(k){
   const b=balance(k),sp=splitOf(b),pm=pracToday(k);
   let prac;
@@ -299,7 +323,8 @@ function colHTML(k){
     <div class="rule"></div>
     ${prac}
     <div class="tasks">${shown.map(t=>taskHTML(k,t)).join('')}
-    ${extra>0?`<button class="btn quiet more" data-act="more" data-k="${k.id}">More tasks (${extra})</button>`:''}</div>
+    <div class="col-foot">${extra>0?`<button class="btn quiet more" data-act="more" data-k="${k.id}">More tasks (${extra})</button>`:''}<button class="btn quiet more" data-act="xcOpen" data-k="${k.id}">Log extra credit</button></div></div>
+    ${xcLineHTML(k)}
     ${msgHTML(k)}
   </section>`;
 }
@@ -312,7 +337,7 @@ function renderApp(){
       ${w?`<span class="waiting-word" style="font-size:17px">${w} waiting for a parent</span>`:''}
       <button class="btn" data-act="parent">Parent corner</button>
     </header>
-    <main class="board" style="grid-template-columns:repeat(${S.kids.length},minmax(0,1fr))">${S.kids.map(colHTML).join('')}</main>`;
+    <main class="board" style="grid-template-columns:repeat(${S.kids.length},1fr)">${S.kids.map(colHTML).join('')}</main>`;
 }
 
 function renderLock(){
@@ -361,6 +386,17 @@ function renderFloat(){
       <div class="float-body"><div class="tasks">${k.tasks.slice(3).map(t=>taskHTML(k,t)).join('')}</div>${msgHTML(k)}</div></div></div>`;
     return;
   }
+  if(u.xc){
+    const k=kid(u.xc.k),sel=u.xc.kind;
+    root.innerHTML=`<div class="scrim" data-act="xcClose"><div class="float sheet-kid" role="dialog" aria-modal="true" aria-label="${k.name}: log extra credit" onclick="event.stopPropagation()">
+      <div class="float-head"><h2 class="display" style="color:var(--kid-${k.pig})">${k.name}</h2><span style="font-size:19px;color:var(--ink2)">extra credit</span><span class="spacer"></span><button class="btn" data-act="xcClose">Cancel</button></div>
+      <div class="float-body"><div class="xc-choices">${Object.entries(XC).map(([id,x])=>`<button class="xc-choice" data-act="xcKind" data-v="${id}" aria-pressed="${sel===id}"><span>${x.name}</span><span class="pay num">${x.rate?money(x.rate):'A parent sets the amount'}</span></button>`).join('')}</div>
+      ${sel?`<label class="xc-field">${XC[sel].q}<input type="text" id="xc-input" data-xc="1" value="${esc(u.xc.text)}" autocomplete="off"></label>`:''}
+      <div class="xc-foot"><button class="btn primary" data-act="xcLog" style="min-height:52px" ${sel?'':'disabled'}>${sel?'Log '+esc(XC[sel].name.toLowerCase()):'Pick one to log'}</button></div>
+      <div class="err" aria-live="assertive">${esc(u.xc.err||'')}</div></div></div></div>`;
+    const inp=$('#xc-input');if(inp&&u.xc.focus){inp.focus();u.xc.focus=false;}
+    return;
+  }
   if(!u.parentOpen){root.innerHTML='';return;}
   if(!u.unlocked){
     root.innerHTML=`<div class="scrim" data-act="closeParent"><div class="float passcode" role="dialog" aria-modal="true" aria-label="Parent passcode" onclick="event.stopPropagation()">
@@ -377,17 +413,18 @@ function renderFloat(){
   let body='';
   if(u.tab==='review'){
     body=`<div class="focal num">${W.length===0?'Nothing waiting for a parent.':W.length+(W.length===1?' item':' items')+' waiting for a parent'}</div>
-      <p class="sub">Approving adds the money to this week. Declining keeps the slot open and shows your note to the kid.</p>
-      ${W.map(({k,l})=>`<div class="item"><div><div class="who">${k.name} · ${esc(S.tasks[l.task].name)} · <span class="num">${money(l.amount)}</span></div>
-        <div class="meta">${DAYS[l.day]} · <span class="waiting-word">Waiting for a parent</span></div></div>
+      <p class="sub">Approving adds the money to this week, extra credit included. Declining keeps the slot open and shows your note to the kid.</p>
+      ${W.map(({k,l})=>{const other=l.task==='xc'&&l.kind==='other',amt=other?(u.xcAmt[l.id]??1):l.amount;return `<div class="item"><div><div class="who">${k.name} · ${esc(itemName(l))} · <span class="num">${money(amt)}</span></div>
+        <div class="meta">${DAYS[l.day]}${l.task==='xc'?' · Extra credit':''} · <span class="waiting-word">Waiting for a parent</span></div></div>
         <div class="acts"><button class="btn" data-act="approve" data-k="${k.id}" data-l="${l.id}">Approve</button><button class="btn" data-act="decline" data-k="${k.id}" data-l="${l.id}">Decline</button></div>
-        <input type="text" data-note="${l.id}" value="${esc(u.notes[l.id]||'')}" placeholder="Optional note for ${k.name}" aria-label="Note for ${k.name} about ${esc(S.tasks[l.task].name)}"></div>`).join('')}`;
+        <input type="text" data-note="${l.id}" value="${esc(u.notes[l.id]||'')}" placeholder="Optional note for ${k.name}" aria-label="Note for ${k.name} about ${esc(itemName(l))}">
+        ${other?`<div class="amtset"><span class="lbl" style="margin:0">Amount</span><span class="stepper"><button data-act="xcAmt" data-l="${l.id}" data-d="-0.25" aria-label="Lower amount">−</button><output class="num">${money(amt)}</output><button data-act="xcAmt" data-l="${l.id}" data-d="0.25" aria-label="Raise amount">+</button></span></div>`:''}</div>`;}).join('')}`;
   }else if(u.tab==='payout'){
     const tot=S.kids.reduce((a,k)=>a+balance(k),0);
     body=`<div class="focal display" style="font-weight:400">Week of ${S.week}</div>
       <p class="sub">Approved work only. Practice is shown for the record; it doesn't change the amount.</p>
       ${S.kids.map(k=>{const b=balance(k),s=splitOf(b);return `<div class="payline"><span class="kname display">${k.name}</span><span class="amt num">${money(b)}</span>
-        <span class="num">Spend ${money(s.spend)} · Save ${money(s.save)} · Give ${money(s.give)}</span><span class="prac num">Practiced ${pracDays(k)} of 7 days</span></div>`;}).join('')}
+        <span class="num">Spend ${money(s.spend)} · Save ${money(s.save)} · Give ${money(s.give)}</span><span class="prac num">Practiced ${pracDays(k)} of 7 days${xcApproved(k)?' · includes '+money(xcApproved(k))+' extra credit':''}</span></div>`;}).join('')}
       ${W.length?`<p class="sub waiting-word" style="margin-top:16px">${W.length} ${W.length===1?'item is':'items are'} still waiting for a parent and not included.</p>`:''}
       <div class="payfoot"><button class="btn primary" data-act="pay" style="min-height:52px">Pay ${money(tot)} for the week of ${S.week}</button>
       <span aria-live="polite">${esc(u.payMsg)}</span></div>`;
@@ -431,14 +468,14 @@ function setMsg(k,text,tone,undo){
   if(undo)timers[k.id]=setTimeout(()=>{const m=S.ui.msg[k.id];if(m&&m.undo===undo){m.undo=null;render();}},5000);
 }
 
-document.addEventListener('input',e=>{const n=e.target.dataset.note;if(n)S.ui.notes[n]=e.target.value;});
+document.addEventListener('input',e=>{const n=e.target.dataset.note;if(n)S.ui.notes[n]=e.target.value;if(e.target.dataset.xc&&S.ui.xc)S.ui.xc.text=e.target.value;});
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   if(el.classList.contains('scrim')&&e.target!==el)return;
   const a=el.dataset.act,k=el.dataset.k?kid(el.dataset.k):null,u=S.ui;
   switch(a){
     case 'theme':S.theme=el.dataset.v;break;
-    case 'view':S.view=el.dataset.v;u.more=null;u.parentOpen=false;break;
+    case 'view':S.view=el.dataset.v;u.more=null;u.xc=null;u.parentOpen=false;break;
     case 'log':{const t=el.dataset.t,T=S.tasks[t];
       if(count(k,t)>=T.cap){setMsg(k,`${T.name} is full this week. Ask a parent if this one should count.`,'problem');break;}
       const l=L(t,TODAY,'waiting',T.rate);k.logs.push(l);touch();
@@ -447,6 +484,14 @@ document.addEventListener('click',e=>{
     case 'undo':{const m=u.msg[k.id];k.logs=k.logs.filter(l=>l.id!==m.undo);touch();setMsg(k,'Removed. Nothing changed.','ink');break;}
     case 'more':u.more=k.id;break;
     case 'closeMore':u.more=null;break;
+    case 'xcOpen':u.xc={k:k.id,kind:null,text:'',err:''};break;
+    case 'xcClose':u.xc=null;break;
+    case 'xcKind':u.xc.kind=el.dataset.v;u.xc.err='';u.xc.focus=true;break;
+    case 'xcLog':{const xk=kid(u.xc.k),t=u.xc.text.trim(),x=XC[u.xc.kind];
+      if(!t){u.xc.err=`Add a few words first: ${x.q.toLowerCase()}`;u.xc.focus=true;break;}
+      const l=X(u.xc.kind,t,TODAY,'waiting');xk.logs.push(l);touch();u.xc=null;
+      setMsg(xk,`${x.name} logged. Waiting for a parent${x.rate?'':' to set the amount'}.`,'waiting',l.id);break;}
+    case 'xcAmt':{const id=el.dataset.l;u.xcAmt[id]=Math.max(0.25,Math.round(((u.xcAmt[id]??1)+ +el.dataset.d)*100)/100);break;}
     case 'pracOpen':u.picker[k.id]=true;break;
     case 'pracCancel':u.picker[k.id]=false;break;
     case 'prac':{const m=+el.dataset.m;k.practice[TODAY]=m;u.picker[k.id]=false;touch();
@@ -459,12 +504,14 @@ document.addEventListener('click',e=>{
       break;}
     case 'tab':u.tab=el.dataset.v;u.payMsg='';break;
     case 'as':u.as=el.dataset.v;break;
-    case 'approve':{const l=k.logs.find(x=>x.id==el.dataset.l);l.status='approved';touch();
+    case 'approve':{const l=k.logs.find(x=>x.id==el.dataset.l);
+      if(l.task==='xc'&&l.kind==='other')l.amount=u.xcAmt[l.id]??1;
+      l.status='approved';touch();
       const note=(u.notes[l.id]||'').trim();
-      setMsg(k,`${S.tasks[l.task].name}: approved by ${u.as}. ${money(l.amount)} added.${note?' '+u.as+"'s note: "+note:''}`,'done');break;}
+      setMsg(k,`${itemName(l)}: approved by ${u.as}. ${money(l.amount)} added.${note?' '+u.as+"'s note: "+note:''}`,'done');break;}
     case 'decline':{const l=k.logs.find(x=>x.id==el.dataset.l);l.status='declined';touch();
       const note=(u.notes[l.id]||'').trim();
-      setMsg(k,`${S.tasks[l.task].name}: not approved.${note?' '+u.as+"'s note: "+note:' Ask '+u.as+' what needs doing.'}`,'ink');break;}
+      setMsg(k,`${itemName(l)}: not approved.${note?' '+u.as+"'s note: "+note:' Ask '+u.as+' what needs doing.'}`,'ink');break;}
     case 'split':{const ac=el.dataset.a,d=+el.dataset.d,s=S.split;const nv=s[ac]+d;if(nv<0||nv>100)break;
       let need=d;s[ac]=nv;
       const order=['give','save','spend'].filter(x=>x!==ac);
@@ -480,7 +527,8 @@ document.addEventListener('click',e=>{
   render();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){S.ui.more=null;S.ui.parentOpen=false;S.ui.unlocked=false;render();}
+  if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.xc){const b=document.querySelector('[data-act=xcLog]');b&&b.click();}
+  if(e.key==='Escape'){S.ui.more=null;S.ui.xc=null;S.ui.parentOpen=false;S.ui.unlocked=false;render();}
   if(S.ui.parentOpen&&!S.ui.unlocked&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`[data-act=key][data-v="${e.key}"]`);b&&b.click();}
 });
 setInterval(()=>{if(S.view==='lock')renderLock();if(S.theme==='auto')themeApply();},30000);

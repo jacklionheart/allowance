@@ -19,7 +19,7 @@ Then visit `http://localhost:8000` (or `http://<your-mac>.local:8000` from an iP
 | [03-practice-room.html](prototypes/03-practice-room.html) | Portrait music stand + metronome | Heard craft (parent marks Heard + note) | Live Activity practice timer + idle session widgets |
 | [04-kitchen-counter.html](prototypes/04-kitchen-counter.html) | Always-on landscape Guided Access columns | Daily household checkpoint (no bonus) | Spend balance + practice status + waiting count |
 
-Each prototype includes interactive kid logging, weekly cap enforcement, parent review (passcode `1234` where gated), Day/Evening themes, and a live-synced monochrome iPadOS Lock Screen preview.
+Each prototype models a two-kid household (Gaia and Luca) with interactive chore logging, weekly cap enforcement, optional extra credit (reading a book, Feast Academy homework, or other self-directed effort with no empty obligation slots), parent review (passcode `1234` where gated), Day/Evening themes, and a live-synced monochrome iPadOS Lock Screen preview.
 
 ## Design principles
 

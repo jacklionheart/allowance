@@ -109,6 +109,16 @@ h3.section.first{margin-top:32px}
 .pform .full{grid-column:1 / -1}
 .pform .actions{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
 
+/* Extra credit */
+.xintro{font-size:19px;color:var(--ink2);margin:0 12px 16px;text-wrap:pretty}
+.extras{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px}
+.extras .btn[aria-expanded="true"]{background:var(--muted);border-color:var(--ink)}
+.xform{margin:16px 12px 0;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.xform .field{flex:1 1 280px}
+.xform .field input{color:var(--pencil-blue)}
+.xform .actions{display:flex;gap:8px}
+.rv-row .stepper.small output{color:var(--waiting);font-weight:700}
+
 /* Ledger */
 table.ledger{width:100%;border-collapse:collapse;font-size:17px}
 .ledger th{text-align:left;font-weight:500;color:var(--ink2);font-size:15px;padding:8px 12px;border-bottom:1px solid var(--border)}
@@ -247,37 +257,37 @@ const TASKS={
   table:{name:"Set dinner table",short:"Dinner table",cap:4,rate:1.0},
   practice:{name:"Music practice",short:"Practice",cap:7,rate:0.5}
 };
+// Extra credit: optional, uncapped, no slots. rate null means the kid suggests and a parent confirms.
+const EXTRA={
+  read:{name:"Read a book",rate:1.0,prompt:"Which book? One line is plenty",ph:"Finished Charlotte’s Web"},
+  feast:{name:"Feast Academy homework",rate:1.0,prompt:"Which lesson or chapter?",ph:"Feast Academy 3B, p. 42"},
+  other:{name:"Other extra effort",rate:null,prompt:"What did you do?",ph:"Helped Grandma rake the garden"}
+};
 const KIDS=[
-  {id:"ada",name:"Ada",pig:"--kid-pine",inst:"Violin",goal:20,piece:"Minuet in G",opening:18.00,tasks:["dishes","dog","bed","practice"]},
-  {id:"theo",name:"Theo",pig:"--kid-sienna",inst:"Piano",goal:15,piece:"Sonatina in C",opening:6.50,tasks:["table","playroom","bed","practice"]},
-  {id:"mila",name:"Mila",pig:"--kid-prussian",inst:"Cello",goal:15,piece:"Lightly Row",opening:11.25,tasks:["dog","bed","playroom","practice"]}
+  {id:"gaia",name:"Gaia",pig:"--kid-pine",inst:"Violin",goal:20,piece:"Minuet in G",opening:18.00,tasks:["dishes","dog","bed","practice"]},
+  {id:"luca",name:"Luca",pig:"--kid-prussian",inst:"Piano",goal:15,piece:"Sonatina in C",opening:11.50,tasks:["table","playroom","bed","practice"]}
 ];
 let seq=0;
 const E=[];
-function add(kid,task,day,status,extra={}){const e=Object.assign({id:++seq,kid,task,day,status,amount:TASKS[task].rate,by:status==="approved"?(seq%2?"Dad":"Mom"):null},extra);E.push(e);return e;}
-// Ada
-[0,1,2].forEach(d=>add("ada","dishes",d,"approved"));
-[0,1,2].forEach(d=>add("ada","dog",d,"approved"));add("ada","dog",3,"waiting");
-[0,1,2].forEach(d=>add("ada","bed",d,"approved"));
-add("ada","practice",0,"approved",{min:22,piece:"Minuet in G",note:"Bowing in bar 9 is smoother."});
-add("ada","practice",1,"approved",{min:20,piece:"Minuet in G"});
-add("ada","practice",2,"waiting",{min:25,piece:"Minuet in G",note:"Slow runs with the metronome at 80."});
-// Theo
-add("theo","table",0,"approved");add("theo","table",2,"approved");add("theo","table",3,"waiting");
-add("theo","playroom",1,"approved");
-add("theo","bed",0,"approved");add("theo","bed",1,"approved");
-add("theo","practice",0,"approved",{min:15,piece:"Sonatina in C"});
-add("theo","practice",2,"approved",{min:18,piece:"Sonatina in C",pnote:"Left hand is steadier this week."});
-add("theo","practice",3,"waiting",{min:16,piece:"Sonatina in C",note:"Second page still needs work."});
-// Mila
-add("mila","dog",0,"approved");add("mila","dog",1,"approved");
-[0,1,2].forEach(d=>add("mila","bed",d,"approved"));
-add("mila","playroom",2,"waiting");
-add("mila","practice",0,"approved",{min:15,piece:"Lightly Row"});
-add("mila","practice",1,"approved",{min:17,piece:"Lightly Row"});
-add("mila","practice",2,"approved",{min:15,piece:"Lightly Row"});
+function add(kid,task,day,status,extra={}){const e=Object.assign({id:++seq,kid,task,day,status,amount:TASKS[task]?TASKS[task].rate:0,by:status==="approved"?(seq%2?"Dad":"Mom"):null},extra);E.push(e);return e;}
+// Gaia
+[0,1,2].forEach(d=>add("gaia","dishes",d,"approved"));
+[0,1,2].forEach(d=>add("gaia","dog",d,"approved"));add("gaia","dog",3,"waiting");
+[0,1,2].forEach(d=>add("gaia","bed",d,"approved"));
+add("gaia","practice",0,"approved",{min:22,piece:"Minuet in G",note:"Bowing in bar 9 is smoother."});
+add("gaia","practice",1,"approved",{min:20,piece:"Minuet in G"});
+add("gaia","practice",2,"waiting",{min:25,piece:"Minuet in G",note:"Slow runs with the metronome at 80."});
+add("gaia","extra",1,"approved",{xt:"read",amount:1.0,note:"Finished Charlotte’s Web",by:"Mom"});
+// Luca
+add("luca","table",0,"approved");add("luca","table",2,"approved");add("luca","table",3,"waiting");
+add("luca","playroom",1,"approved");
+add("luca","bed",0,"approved");add("luca","bed",1,"approved");
+add("luca","practice",0,"approved",{min:15,piece:"Sonatina in C"});
+add("luca","practice",2,"approved",{min:18,piece:"Sonatina in C",pnote:"Left hand is steadier this week."});
+add("luca","practice",3,"waiting",{min:16,piece:"Sonatina in C",note:"Second page still needs work."});
+add("luca","extra",2,"waiting",{xt:"feast",amount:1.0,note:"Chapter 4 puzzles"});
 
-const S={sel:"ada",parent:false,view:"kid",reviewer:"Dad",msg:null,pform:null,declining:null,rvMsg:null,ruled:{},showBal:true,lastChange:Date.now(),pin:"",pinErr:""};
+const S={sel:"gaia",xform:null,parent:false,view:"kid",reviewer:"Dad",msg:null,pform:null,declining:null,rvMsg:null,ruled:{},showBal:true,lastChange:Date.now(),pin:"",pinErr:""};
 const T0=Date.now();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -297,7 +307,7 @@ function glyph(st){
   if(st==="waiting")return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--waiting-fill)"/><rect x="1" y="8" width="14" height="7.5" fill="var(--waiting-fill)"/></svg>`;
   return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--problem)"/><path d="M5 5l6 6M11 5l-6 6" stroke="var(--problem)" stroke-width="1.6"/></svg>`;
 }
-function entryName(e){const t=TASKS[e.task];return e.task==="practice"?`${t.name}, ${e.min} min · ${esc(e.piece)}`:t.name;}
+function entryName(e){if(e.task==="extra")return `Extra credit · ${EXTRA[e.xt].name}`;const t=TASKS[e.task];return e.task==="practice"?`${t.name}, ${e.min} min · ${esc(e.piece)}`:t.name;}
 
 /* ---------- Left column ---------- */
 function renderSide(){
@@ -353,6 +363,19 @@ function practiceForm(k){
     <div class="actions"><button class="btn primary big" data-act="logPractice">Log ${f.min} minutes, ${fmt(TASKS.practice.rate)}</button><button class="btn big" data-act="cancelPractice">Cancel</button></div>
   </div>`;
 }
+function extraSection(k){
+  const f=S.xform&&S.xform.kid===k.id?S.xform:null,x=f&&EXTRA[f.xt];
+  const btns=Object.entries(EXTRA).map(([id,d])=>`<button class="btn big" data-act="xOpen" data-x="${id}" aria-expanded="${!!f&&f.xt===id}">${d.name}${d.rate!=null?` · ${fmt(d.rate)}`:""}</button>`).join("");
+  const form=f?`<div class="xform">
+    <div class="field"><label for="xNote">${x.prompt}</label><input id="xNote" value="${esc(f.note)}" placeholder="${esc(x.ph)}"></div>
+    ${x.rate==null?`<div class="field" style="flex:0 0 auto"><label>Suggested amount · a parent confirms</label><div class="stepper small"><button class="btn" data-act="xAmt" data-d="-0.25" aria-label="Suggest 25 cents less">−</button><output class="num">${fmt(f.amt)}</output><button class="btn" data-act="xAmt" data-d="0.25" aria-label="Suggest 25 cents more">+</button></div></div>`:""}
+    <div class="actions"><button class="btn primary big" data-act="xSave">Save</button><button class="btn big" data-act="xCancel">Cancel</button></div>
+  </div>`:"";
+  const m=S.msg&&S.msg.task==="extra"&&S.msg.kid===k.id?`<div class="msg ${S.msg.tone||""}" role="status"><span>${S.msg.text}</span>${S.msg.undo?`<button class="btn" data-act="undo">Undo</button>`:""}</div>`:"";
+  return `<h3 class="section">Extra credit</h3>
+  <p class="xintro">Optional, any day you like. A parent approves each one.</p>
+  <div class="extras">${btns}</div>${form}${m}`;
+}
 function ledger(k){
   const rows=[];let run=k.opening;
   rows.push(`<tr class="open"><td>${DAYS[0]}</td><td>Carried forward from the week of 7 December</td><td></td><td class="r"></td><td class="r">${fmt(run)}</td></tr>`);
@@ -384,6 +407,7 @@ function kidPage(k){
   </header>
   <h3 class="section first">This week’s limits</h3>
   <div class="tasks">${k.tasks.map(t=>taskRow(k,t)).join("")}</div>
+  ${extraSection(k)}
   <h3 class="section">Ledger</h3>
   ${ledger(k)}`;
 }
@@ -399,7 +423,7 @@ function reviewPage(){
     h+=`<section class="rv-kid"><span class="name display" style="color:var(${k.pig})">${k.name}</span>`;
     w.sort((a,b)=>a.day-b.day).forEach(e=>{
       h+=`<div class="rv-row"><span>${DAYS[e.day]}</span><span>${entryName(e)}${e.note?`<span class="note-k" style="display:block;color:var(--pencil-blue);font-size:15px">${esc(e.note)}</span>`:""}</span>
-        <span class="amt num">${fmt(e.amount)}</span>
+        ${e.task==="extra"&&e.xt==="other"?`<span class="stepper small" aria-label="Confirm amount"><button class="btn" data-act="rvAmt" data-id="${e.id}" data-d="-0.25" aria-label="25 cents less">−</button><output class="num">${fmt(e.amount)}</output><button class="btn" data-act="rvAmt" data-id="${e.id}" data-d="0.25" aria-label="25 cents more">+</button></span>`:`<span class="amt num">${fmt(e.amount)}</span>`}
         <span class="acts"><button class="btn" data-act="approve" data-id="${e.id}">Approve</button><button class="btn" data-act="decline" data-id="${e.id}">Decline</button></span>
         ${S.declining===e.id?`<div class="decl"><input id="declNote" placeholder="One line for ${k.name}, optional" aria-label="Note for ${k.name}"><button class="btn" data-act="confirmDecline" data-id="${e.id}">Decline with note</button><button class="btn plain" data-act="cancelDecline">Cancel</button></div>`:""}
       </div>`;});
@@ -464,7 +488,7 @@ function tapTask(tid){
   const used=live(k.id,tid);
   if(tid==="practice"){
     if(practiceToday(k.id)){S.msg={kid:k.id,task:tid,text:"Practice is logged for today. It opens again tomorrow."};S.pform=null;return render();}
-    S.pform=S.pform?null:{kid:k.id,piece:k.piece,min:k.goal,note:""};return render();
+    S.xform=null;S.pform=S.pform?null:{kid:k.id,piece:k.piece,min:k.goal,note:""};return render();
   }
   if(used.length>=t.cap){S.msg={kid:k.id,task:tid,tone:"problem",text:`${t.short} is full this week. Ask a parent if this one should count.`};return render();}
   const e=add(k.id,tid,TODAY,"waiting");touch();
@@ -475,9 +499,20 @@ document.addEventListener("click",ev=>{
   if(ev.target===$("#scrim")){closeFloat();return;}
   const a=b.dataset.act;
   if(b.dataset.pin!==undefined){S.pin+=b.dataset.pin;if(S.pin.length===4){if(S.pin==="1234")return enterParent();S.pin="";S.pinErr="That passcode didn’t match. Try again.";}pinFloat();return;}
-  if(b.classList.contains("kid")){S.sel=b.dataset.kid;S.view="kid";S.msg=null;S.pform=null;return render();}
+  if(b.classList.contains("kid")){S.sel=b.dataset.kid;S.view="kid";S.msg=null;S.pform=null;S.xform=null;return render();}
   if(b.classList.contains("task")&&!a)return tapTask(b.dataset.task);
   switch(a){
+    case "xOpen":{const k=kid(S.sel),x=b.dataset.x;S.msg=null;
+      if(S.ruled[k.id]){S.msg={kid:k.id,task:"extra",text:"This page is ruled off. A new page opens Monday 21 December."};break;}
+      S.pform=null;S.xform=S.xform&&S.xform.xt===x?null:{kid:k.id,xt:x,note:"",amt:EXTRA[x].rate??1.0};
+      render();const i=$("#xNote");i&&i.focus();return;}
+    case "xAmt":S.xform.amt=Math.max(0.25,Math.min(10,S.xform.amt+ +b.dataset.d));break;
+    case "xCancel":S.xform=null;break;
+    case "xSave":{const k=kid(S.sel),f=S.xform,x=EXTRA[f.xt],note=f.note.trim();
+      if(!note){S.msg={kid:k.id,task:"extra",text:"Add one line about what you did, then save."};break;}
+      const e=add(k.id,"extra",TODAY,"waiting",{xt:f.xt,note,amount:x.rate??f.amt});touch();S.xform=null;
+      S.msg={kid:k.id,task:"extra",tone:"waiting",text:`${x.name} logged. Waiting for a parent.`,undo:e.id};break;}
+    case "rvAmt":{const e=E.find(x=>x.id==b.dataset.id);e.amount=Math.max(0,Math.min(10,Math.round((e.amount+ +b.dataset.d)*100)/100));break;}
     case "undo":{const i=E.findIndex(e=>e.id===S.msg.undo);if(i>=0)E.splice(i,1);touch();S.msg=null;break;}
     case "minDown":S.pform.min=Math.max(5,S.pform.min-5);keepForm();break;
     case "minUp":S.pform.min=Math.min(120,S.pform.min+5);keepForm();break;
@@ -493,7 +528,7 @@ document.addEventListener("click",ev=>{
     case "leaveParent":S.parent=false;S.view="kid";S.rvMsg=null;break;
     case "rev":S.reviewer=b.dataset.who;break;
     case "approve":{const e=E.find(x=>x.id==b.dataset.id);e.status="approved";e.by=S.reviewer;touch();S.declining=null;
-      S.rvMsg={tone:"done",text:`Approved by ${S.reviewer}. ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`};break;}
+      S.rvMsg={tone:"done",text:e.task==="extra"?`${esc(e.note)}. Approved by ${S.reviewer}, ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`:`Approved by ${S.reviewer}. ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`};break;}
     case "decline":S.declining=+b.dataset.id;render();const inp=$("#declNote");inp&&inp.focus();return;
     case "cancelDecline":S.declining=null;break;
     case "confirmDecline":{const e=E.find(x=>x.id==b.dataset.id),note=($("#declNote").value||"").trim();
@@ -512,7 +547,8 @@ document.addEventListener("click",ev=>{
   render();
 });
 function keepForm(){const p=$("#pPiece"),n=$("#pNote");if(S.pform&&p){S.pform.piece=p.value;S.pform.note=n.value;}}
-document.addEventListener("input",ev=>{if(ev.target.id==="pPiece"||ev.target.id==="pNote")keepForm();});
+document.addEventListener("input",ev=>{if(ev.target.id==="pPiece"||ev.target.id==="pNote")keepForm();if(ev.target.id==="xNote"&&S.xform)S.xform.note=ev.target.value;});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="xNote"){ev.preventDefault();$('[data-act="xSave"]').click();}});
 document.addEventListener("change",ev=>{if(ev.target.id==="showBal"){S.showBal=ev.target.checked;touch();render();}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("#scrim").classList.contains("on"))closeFloat();else if($("#lock").classList.contains("on"))$("#lock").classList.remove("on");}});
 $("#scrim").addEventListener("click",ev=>{if(ev.target.id==="scrim"){closeFloat();S.pay=null;}});

@@ -158,6 +158,9 @@ textarea.notebook::placeholder { color:var(--ink-2); }
 .rvtop { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:19px; }
 .field { min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:4px; background:var(--muted); font-size:17px; flex:1 1 240px; }
 .field.red { color:var(--pencil-red); }
+.field.blue { color:var(--pencil-blue); font-size:19px; }
+.field::placeholder { color:var(--ink-2); }
+.field.amt { flex:0 0 120px; }
 .rvactions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .rules { width:100%; border-collapse:collapse; font-size:17px; }
 .rules td { padding:8px 0; border-bottom:1px solid var(--border); }
@@ -287,7 +290,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = ms => { const s = Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
 
 const S = {
-  kid:'ada', mode:'stand', parent:false, parentName:'Mom', lock:false,
+  kid:'gaia', mode:'stand', parent:false, parentName:'Mom', lock:false,
   tasks:[
     {id:'dish', name:'Unload dishwasher', short:'Unload dishwasher', cap:3, rate:150},
     {id:'dog',  name:'Feed and brush the dog', short:'Feed the dog', cap:7, rate:100},
@@ -296,44 +299,52 @@ const S = {
     {id:'table',name:'Set dinner table', short:'Set dinner table', cap:4, rate:100}
   ],
   kids:{
-    ada:{name:'Ada', pig:'--kid-pine', inst:'Violin', goal:20, pieces:['Minuet in G','Gavotte','Long, Long Ago'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
+    gaia:{name:'Gaia', pig:'--kid-pine', inst:'Violin', goal:20, pieces:['Minuet in G','Gavotte','Long, Long Ago'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{}, xdraft:{}, xmsg:null,
       sessions:{0:{piece:'Minuet in G',min:22,note:'Bow stayed straighter on the long notes.',heard:true,by:'Dad',line:'The opening phrase sang today.'},
         1:{piece:'Gavotte',min:25,note:'Shifting to third position still shaky.',heard:true,by:'Mom',line:'Slow the shift and it will come.'},
         3:{piece:'Minuet in G',min:20,note:'Measure 12 keeps going flat.',heard:false},
         4:{piece:'Minuet in G',min:18,note:'Used the tuner for measure 12.',heard:true,by:'Mom',line:'Measure 12 intonation sounded steadier today.'},
         5:{piece:'Long, Long Ago',min:24,note:'Played it through twice without stopping.',heard:false}}},
-    theo:{name:'Theo', pig:'--kid-sienna', inst:'Piano', goal:15, pieces:['Sonatina in C','The Happy Farmer'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
-      sessions:{0:{piece:'Sonatina in C',min:15,note:'Left hand scales first.',heard:true,by:'Mom',line:'Nice even scales.'},
-        2:{piece:'The Happy Farmer',min:16,note:'Melody louder than the left hand now.',heard:true,by:'Dad',line:'I could hear the tune clearly.'},
+    luca:{name:'Luca', pig:'--kid-prussian', inst:'Piano', goal:15, pieces:['Sonatina in C','C Major Scale','Musette'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{}, xdraft:{}, xmsg:null,
+      sessions:{0:{piece:'C Major Scale',min:15,note:'Left hand scales first.',heard:true,by:'Mom',line:'Nice even scales.'},
+        2:{piece:'Musette',min:16,note:'Melody louder than the left hand now.',heard:true,by:'Dad',line:'I could hear the tune clearly.'},
         3:{piece:'Sonatina in C',min:15,note:'Second page is hard.',heard:false},
         4:{piece:'Sonatina in C',min:12,note:'Only did the first page.',heard:false},
         5:{piece:'Sonatina in C',min:17,note:'Counted out loud on page two.',heard:true,by:'Mom',line:'Counting helped the rhythm.'},
-        6:{piece:'Sonatina in C',min:18,note:'Page two hands together, slowly.',heard:false}}},
-    mila:{name:'Mila', pig:'--kid-prussian', inst:'Cello', goal:15, pieces:['Lightly Row','Song of the Wind','Go Tell Aunt Rhody'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
-      sessions:{0:{piece:'Lightly Row',min:15,note:'Bow hold felt better.',heard:true,by:'Dad',line:'Lovely big sound.'},
-        1:{piece:'Lightly Row',min:14,note:'Fourth finger is tired.',heard:true,by:'Mom',line:'Rest it and try again tomorrow.'},
-        2:{piece:'Song of the Wind',min:15,note:'Learned the first line.',heard:false},
-        3:{piece:'Song of the Wind',min:10,note:'Short day, had swimming.',heard:true,by:'Mom',line:'Ten good minutes count.'},
-        5:{piece:'Lightly Row',min:15,note:'Played for Grandma on the phone.',heard:false}}}
+        6:{piece:'Sonatina in C',min:18,note:'Page two hands together, slowly.',heard:false}}}
   },
-  entries:[]
+  entries:[],
+  extra:[
+    {id:1, kid:'gaia', kind:'book', day:'Wed', note:"Finished Charlotte's Web", amt:100, status:'approved', by:'Mom', pnote:'Great chapter summary at dinner.', paid:false},
+    {id:2, kid:'luca', kind:'feast', day:'Thu', note:'Chapter 4 puzzles', amt:100, status:'waiting', by:'', pnote:'', paid:false}
+  ]
 };
+/* Extra credit: optional, uncapped, no empty slots. 'other' has no set rate; a parent sets it on approval. */
+const XKINDS = [
+  {id:'book',  name:'Read a book',            short:'book',             rate:100,  ph:'Book title'},
+  {id:'feast', name:'Feast Academy homework', short:'Feast Academy lesson', rate:100, ph:'Lesson or chapter'},
+  {id:'other', name:'Other extra effort',     short:'extra effort',     rate:null, ph:'What you did'}
+];
+let xid = 3;
+const xkind = id => XKINDS.find(x => x.id === id);
 let eid = 1;
 function add(kid, task, day, status, by){ S.entries.push({id:eid++, kid, task, day, status, by:by||'Mom', note:'', paid:false}); }
-add('ada','dish','Mon','approved','Dad'); add('ada','dish','Tue','approved'); add('ada','dish','Wed','waiting');
-add('ada','dog','Mon','approved'); add('ada','dog','Tue','approved','Dad'); add('ada','dog','Wed','approved'); add('ada','dog','Thu','waiting');
-add('ada','bed','Mon','approved'); add('ada','bed','Tue','approved'); add('ada','bed','Wed','approved');
-add('ada','table','Tue','approved','Dad');
-add('theo','dish','Mon','approved'); add('theo','dog','Mon','approved'); add('theo','dog','Wed','approved','Dad');
-add('theo','play','Wed','waiting'); add('theo','bed','Mon','approved'); add('theo','bed','Tue','approved'); add('theo','bed','Wed','approved'); add('theo','bed','Thu','approved');
-add('theo','table','Mon','approved'); add('theo','table','Wed','declined'); S.entries[S.entries.length-1].note = 'Forks were missing, try again tomorrow.';
-add('mila','bed','Tue','approved'); add('mila','bed','Wed','approved','Dad'); add('mila','table','Thu','waiting'); add('mila','dog','Tue','approved');
+add('gaia','dish','Mon','approved','Dad'); add('gaia','dish','Tue','approved'); add('gaia','dish','Wed','waiting');
+add('gaia','dog','Mon','approved'); add('gaia','dog','Tue','approved','Dad'); add('gaia','dog','Wed','approved'); add('gaia','dog','Thu','waiting');
+add('gaia','bed','Mon','approved'); add('gaia','bed','Tue','approved'); add('gaia','bed','Wed','approved');
+add('gaia','table','Tue','approved','Dad');
+add('luca','dish','Mon','approved'); add('luca','dog','Mon','approved'); add('luca','dog','Wed','approved','Dad');
+add('luca','play','Wed','waiting'); add('luca','bed','Mon','approved'); add('luca','bed','Tue','approved'); add('luca','bed','Wed','approved'); add('luca','bed','Thu','approved');
+add('luca','table','Mon','approved'); add('luca','table','Wed','declined'); S.entries[S.entries.length-1].note = 'Forks were missing, try again tomorrow.';
 
 const task = id => S.tasks.find(t => t.id === id);
 const K = () => S.kids[S.kid];
 const counted = (kid, tid) => S.entries.filter(e => e.kid===kid && e.task===tid && e.status!=='declined');
-const balance = kid => S.entries.filter(e => e.kid===kid && e.status==='approved' && !e.paid).reduce((a,e)=>a+task(e.task).rate,0);
-const waitingCount = kid => S.entries.filter(e => (!kid || e.kid===kid) && e.status==='waiting').length;
+const balance = kid => S.entries.filter(e => e.kid===kid && e.status==='approved' && !e.paid).reduce((a,e)=>a+task(e.task).rate,0)
+  + S.extra.filter(x => x.kid===kid && x.status==='approved' && !x.paid).reduce((a,x)=>a+x.amt,0);
+const waitingCount = kid => S.entries.filter(e => (!kid || e.kid===kid) && e.status==='waiting').length
+  + S.extra.filter(x => (!kid || x.kid===kid) && x.status==='waiting').length;
+const xlabel = x => `${xkind(x.kind).name} — ${x.note}`;
 const unheard = () => { const out=[]; for (const k in S.kids) for (const d in S.kids[k].sessions) { const s=S.kids[k].sessions[d]; if(!s.heard) out.push({k, d:+d, s}); } return out; };
 const elapsed = kid => { const t=S.kids[kid].timer; return t.el + (t.start ? Date.now()-t.start : 0); };
 const todayMin = kid => { const s=S.kids[kid].sessions[TODAY]; return s ? s.min : 0; };
@@ -452,6 +463,18 @@ function renderAllow(){
     const st = e.paid ? ['paid','Paid out'] : e.status==='approved' ? ['approved',`Approved by ${e.by}`] : e.status==='waiting' ? ['waiting','Waiting for a parent'] : ['declined', `Not approved.${e.note ? ' ' + e.by + "'s note: " + e.note : ''}`];
     return `<li><span>${e.day}</span><span>${esc(t.name)}</span><span class="amt num">${e.status==='declined'?'—':money(t.rate)}</span><span class="st ${st[0]}">${esc(st[1])}</span></li>`;
   }).join('');
+  const xst = x => x.paid ? ['paid','Paid out'] : x.status==='approved' ? ['approved',`Approved by ${x.by}, ${money(x.amt)} added.`] : x.status==='waiting' ? ['waiting','Waiting for a parent'] : ['declined','Not approved.'];
+  const xmine = S.extra.filter(x => x.kid===S.kid).slice().reverse();
+  const xled = xmine.map(x => { const st = xst(x);
+    return `<li><span>${x.day}</span><span>${esc(xkind(x.kind).name)}</span><span class="amt num">${x.status==='declined' || x.amt==null ? '—' : money(x.amt)}</span><span class="st ${st[0]}">${esc(st[1])}</span></li>`; }).join('');
+  const xlog = XKINDS.map(x => `<li class="task"><div class="taskrow">
+      <div class="taskinfo"><div class="taskname">${esc(x.name)}</div><div class="meta num">${x.rate==null ? 'A parent sets the amount' : money(x.rate) + ' each'}</div></div>
+      <input class="field blue" id="xn-${x.id}" value="${esc(k.xdraft[x.id]||'')}" placeholder="${esc(x.ph)}" maxlength="80" aria-label="${esc(x.ph)} for ${esc(x.name)}">
+      <button class="btn" data-xlog="${x.id}">Log ${esc(x.short)}</button></div>
+      ${k.xmsg && k.xmsg.kind===x.id ? `<div class="msg ${k.xmsg.t}" aria-live="polite">${esc(k.xmsg.s)}</div>` : ''}</li>`).join('');
+  const xdone = xmine.map(x => { const st = xst(x);
+    return `<li><span>${x.day}</span><span>${esc(xkind(x.kind).name)} — <span class="pblue">${esc(x.note)}</span></span><span class="amt num">${x.status==='declined' || x.amt==null ? '—' : money(x.amt)}</span>
+      <span class="st ${st[0]}">${esc(st[1])}${x.pnote ? ` <span class="pred">${esc(x.by)}: ${esc(x.pnote)}</span>` : ''}</span></li>`; }).join('');
   return `<section class="stage" aria-label="Allowance">
     <div class="weekhead"><h1 class="weektitle display">Week of 14 December</h1>
       <div style="text-align:right"><div class="balance num">${money(bal)}</div><div class="sec" style="font-size:19px">this week, approved</div></div></div>
@@ -459,9 +482,13 @@ function renderAllow(){
     <p class="meta">${waitingCount(S.kid)===0 ? 'Nothing waiting for a parent.' : waitingCount(S.kid) + ' waiting for a parent.'} Practice is not paid; it is heard.</p>
     <h2 class="sh">Tasks</h2>
     <ul class="tasks">${rows}</ul>
-    <hr class="rule">
-    <h2 class="sh" style="margin-top:48px">Ledger</h2>
-    ${led ? `<ul class="ledger">${led}</ul>` : '<p class="sec">Nothing logged yet this week.</p>'}
+    <hr class="rule" style="margin-top:64px">
+    <h2 class="sh" style="margin-top:48px">Extra credit</h2>
+    <p class="meta" style="margin:0 0 8px">Optional. Nothing here is owed. Write what you did and a parent will look at it.</p>
+    <ul class="tasks">${xlog}</ul>
+    ${xdone ? `<ul class="ledger" style="margin-top:16px">${xdone}</ul>` : ''}
+    <h2 class="sh">Ledger</h2>
+    ${led || xled ? `<ul class="ledger">${xled}${led}</ul>` : '<p class="sec">Nothing logged yet this week.</p>'}
   </section>`;
 }
 
@@ -469,7 +496,9 @@ function renderAllow(){
 function renderReview(){
   const w = S.entries.filter(e => e.status==='waiting');
   const u = unheard();
-  const total = w.length + u.length;
+  const xw = S.extra.filter(x => x.status==='waiting');
+  const xd = S.extra.filter(x => x.status!=='waiting');
+  const total = w.length + u.length + xw.length;
   const k = K(), bal = balance(S.kid);
   const days = Object.keys(k.sessions).length;
   return `<section class="stage" aria-label="Parent review">
@@ -484,6 +513,17 @@ function renderReview(){
       <div class="rvactions"><input class="field" id="dn${e.id}" placeholder="Optional note if not approved" maxlength="90" aria-label="Note for ${esc(t.name)}">
       <button class="btn small" data-approve="${e.id}">Approve</button><button class="btn small" data-decline="${e.id}">Not approved</button></div></li>`; }).join('')}</ul>`
       : '<p class="sec">No tasks waiting.</p>'}
+
+    <h2 class="sh">Extra credit</h2>
+    ${xw.length ? `<ul class="rv">${xw.map(x => { const xk = xkind(x.kind); return `<li>
+      <div class="rvtop"><span><b>${S.kids[x.kid].name}</b> · ${esc(xk.name)} · ${x.day}</span><span class="num">${x.amt==null ? 'Amount to set' : money(x.amt)}</span></div>
+      <div class="pblue" style="margin-top:4px">${esc(x.note)}</div>
+      <div class="rvactions"><input class="field red" id="xp${x.id}" placeholder="Optional line back, in pencil" maxlength="90" aria-label="Your note for ${S.kids[x.kid].name}">
+      <input class="field amt num" id="xa${x.id}" inputmode="decimal" value="${x.amt==null ? '' : (x.amt/100).toFixed(2)}" placeholder="$0.00" aria-label="Amount in dollars">
+      <button class="btn small" data-xapprove="${x.id}">Approve</button><button class="btn small" data-xdecline="${x.id}">Not approved</button></div></li>`; }).join('')}</ul>`
+      : '<p class="sec">No extra credit waiting.</p>'}
+    ${xd.length ? `<ul class="ledger" style="margin-top:8px">${xd.map(x => `<li><span>${x.day}</span><span><b>${S.kids[x.kid].name}</b> · ${esc(xlabel(x))}</span><span class="amt num">${x.status==='declined' ? '—' : money(x.amt)}</span>
+      <span class="st ${x.status}">${x.status==='approved' ? 'Approved by ' + esc(x.by) : 'Not approved'}${x.pnote ? ` <span class="pred">· ${esc(x.by)}: ${esc(x.pnote)}</span>` : ''}</span></li>`).join('')}</ul>` : ''}
 
     <h2 class="sh">Practice to hear</h2>
     ${u.length ? `<ul class="rv">${u.map(({k:kid,d,s}) => `<li>
@@ -613,6 +653,22 @@ document.addEventListener('click', e => {
   if (d.who) { S.parentName = d.who; render(); return; }
   if (d.approve) { const en = S.entries.find(x=>x.id==d.approve); en.status='approved'; en.by=S.parentName; S.rvflash = `Approved by ${S.parentName}. ${money(task(en.task).rate)} added to ${S.kids[en.kid].name}'s week.`; render(); return; }
   if (d.decline) { const en = S.entries.find(x=>x.id==d.decline); const n=document.getElementById('dn'+en.id).value.trim(); en.status='declined'; en.by=S.parentName; en.note=n; S.rvflash = `Not approved.${n ? ' ' + S.parentName + "'s note: " + n : ''} ${S.kids[en.kid].name}'s slot is open again.`; render(); return; }
+  if (d.xlog) {
+    const xk = xkind(d.xlog), k = K(), note = (k.xdraft[xk.id]||'').trim();
+    if (!note) { k.xmsg = {kind:xk.id, t:'', s:`Write the ${xk.ph.toLowerCase()} first, then log it.`}; render(); return; }
+    S.extra.push({id:xid++, kid:S.kid, kind:xk.id, day:'Thu', note, amt:xk.rate, status:'waiting', by:'', pnote:'', paid:false});
+    k.xdraft[xk.id] = ''; k.xmsg = {kind:xk.id, t:'w', s:`${note} logged. Waiting for a parent.`}; render(); return;
+  }
+  if (d.xapprove) {
+    const x = S.extra.find(y=>y.id==d.xapprove), raw = document.getElementById('xa'+x.id).value.replace(/[^0-9.]/g,''), amt = Math.round(parseFloat(raw)*100);
+    if (!(amt > 0)) { S.rvflash = `Set an amount for ${S.kids[x.kid].name}'s ${xkind(x.kind).name.toLowerCase()} before approving.`; render(); return; }
+    x.amt = Math.min(amt, 2000); x.status='approved'; x.by=S.parentName; x.pnote=document.getElementById('xp'+x.id).value.trim();
+    S.rvflash = `${x.note}. Approved by ${S.parentName}, ${money(x.amt)} added to ${S.kids[x.kid].name}'s week.`; render(); return;
+  }
+  if (d.xdecline) {
+    const x = S.extra.find(y=>y.id==d.xdecline); x.status='declined'; x.by=S.parentName; x.pnote=document.getElementById('xp'+x.id).value.trim();
+    S.rvflash = `Not approved.${x.pnote ? ' ' + S.parentName + "'s note: " + x.pnote : ''}`; render(); return;
+  }
   if (d.heard) { const [kid,day]=d.heard.split(':'); const s=S.kids[kid].sessions[day]; const line=document.getElementById('hl'+kid+day).value.trim(); s.heard=true; s.by=S.parentName; s.line=line || 'I heard it.'; S.rvflash = `Marked heard: ${S.kids[kid].name}, ${s.piece}.`; render(); return; }
   if (d.cap) { const [id,dv]=d.cap.split(':'); const t=task(id); t.cap=Math.max(1,Math.min(14,t.cap+ +dv)); render(); return; }
   if (d.rate) { const [id,dv]=d.rate.split(':'); const t=task(id); t.rate=Math.max(0,Math.min(1000,t.rate+ +dv)); render(); return; }
@@ -624,7 +680,7 @@ document.addEventListener('click', e => {
     case 'metroBtn': metroToggle(); break;
     case 'bpmDown': setBpm(M.bpm-1); break;
     case 'bpmUp': setBpm(M.bpm+1); break;
-    case 'payBtn': { const k=K(), bal=balance(S.kid); if (!bal) break; S.entries.forEach(x=>{ if(x.kid===S.kid && x.status==='approved') x.paid=true; }); k.paid=bal; S.rvflash=`Paid ${k.name} ${money(bal)} for the week of 14 December.`; render(); break; }
+    case 'payBtn': { const k=K(), bal=balance(S.kid); if (!bal) break; S.entries.forEach(x=>{ if(x.kid===S.kid && x.status==='approved') x.paid=true; }); S.extra.forEach(x=>{ if(x.kid===S.kid && x.status==='approved') x.paid=true; }); k.paid=bal; S.rvflash=`Paid ${k.name} ${money(bal)} for the week of 14 December.`; render(); break; }
     case 'parentBtn': if (S.parent) { S.parent=false; if (S.mode==='review') S.mode='stand'; render(); } else openPin(); break;
     case 'pinOk': checkPin(); break;
     case 'pinQuick': unlock(); break;
@@ -633,6 +689,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'note') K().draft = e.target.value;
+  if (e.target.id.startsWith('xn-')) K().xdraft[e.target.id.slice(3)] = e.target.value;
   if (e.target.id === 'bpmRange') setBpm(+e.target.value);
 });
 
