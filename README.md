@@ -19,7 +19,7 @@ Visit `http://localhost:8000` (or `http://<your-mac>.local:8000` on an iPad).
 | [03-goal-shelf.html](prototypes/03-goal-shelf.html) | **The Goal Shelf** — portrait savings goals + weekly checklist | Unpaid one-tap check-in marked **Heard** (no timer/metronome) | Portrait monochrome goal/practice rings + status |
 | [04-kitchen-counter.html](prototypes/04-kitchen-counter.html) | **The Kitchen Counter** — always-on Guided Access two-column station | Unpaid daily checkpoint button | Monochrome status fallback when asleep |
 
-Each prototype uses the **Sunny Day** palette (crisp white with joyful splashes of color, sleek geometric icons, `Outfit` + `Plus Jakarta Sans` tabular figures) plus an optional **Cozy Evening** bedtime mode, a full **Parent view** (passcode `1234` or Quick unlock — review queue, add/edit/remove tasks, set prices and weekly limits, mark money as paid with payout history), optional **Extra credit**, and a live-synced monochrome iPadOS Lock Screen preview.
+Each prototype works like a **family bank account** for Gaia (7) and Luca (5): approved tasks and optional extra credit (reading a book, Feast Academy homework) build up each kid's running credit balance, weekly task limits reset on Monday while credit keeps growing, and **Parent view → Bank** (passcode `1234` or Quick unlock) lets parents deduct purchases from credit and view Bank history alongside reviewing work, adding/editing tasks and prices, and configuring the monochrome iPadOS Lock Screen preview.
 
 ## Design principles
 

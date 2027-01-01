@@ -8,17 +8,17 @@ The look is **Sunny Day**: a crisp white page with warm, joyful splashes of colo
 
 ## 1. Framing and purpose
 
-Allowance is an open-source, iPad-first household app for kids and their parents. It starts with **Gaia** and **Luca** and works for 1–4 kids. It lives on a shared iPad in the kitchen. Kids walk up to it, tap what they did and see where their week stands. Parents review and approve from the same iPad or their own phones.
+Allowance is an open-source, iPad-first household app for kids and their parents. It starts with **Gaia** and **Luca** and works for 1–4 kids. It lives on a shared iPad in the kitchen. Kids walk up to it, tap what they did and see their week's tasks and their bank credit. Parents review and approve from the same iPad or their own phones.
 
 It does five jobs:
 
-1. **Weekly allowance.** Each kid has a base weekly amount plus whatever they earn. Money is always shown exactly, in tabular numerals. It splits into **Spend / Save / Give**.
-2. **Capped household tasks.** Each task has a value and a **weekly limit** ("Unload the dishwasher, 50¢, up to 5 times a week"). Once a task hits its limit it shows as **Full for this week**. This is a calm, positive state, not an error. Limits stop kids from grinding one task and keep the family budget predictable.
+1. **Family bank account.** Each kid has a **running credit balance** (e.g., Gaia `$18.50`, Luca `$14.00`), like a family bank account. No physical cash changes hands. Approved tasks and approved extra credit **add** to the balance, which carries over week to week and keeps growing. When a kid wants something (a LEGO set, a book, ice cream), they ask a parent. The parent buys it and **deducts the cost** in Parent view → Bank, which records a dated purchase such as `-$6.50 · Sketchbook`. Parents can also add an optional deposit (birthday money, a base allowance). Money is always shown exactly, in tabular numerals.
+2. **Capped household tasks.** Each task has a value and a **weekly limit** ("Unload the dishwasher, 50¢, up to 5 times a week"). Weekly limits **reset each Monday**: every task's dots start fresh, while each kid's bank credit stays. Once a task hits its limit it shows as **Full for this week**. This is a calm, positive state, not an error. Limits stop kids from grinding one task and keep the family budget predictable.
 3. **Optional extra credit.** This covers things like **reading a book**, **Feast Academy homework**, or a parent-defined **Other**. Extra credit is always optional. There are no empty slots, no "0 of 3 done" and no missing-it warnings. When nothing is logged, the area is simply quiet.
 4. **Daily music practice.** Each kid has their own instrument and daily goal. Each prototype tests a different idea of how practice relates to money (see §9).
-5. **Lock Screen glanceability.** A parent or kid should be able to see today's state without unlocking the iPad: whose practice is done, what's waiting for review, this week's total. This has to stay within what iPadOS actually supports (see §7).
+5. **Lock Screen glanceability.** A parent or kid should be able to see today's state without unlocking the iPad: whose practice is done, what's waiting for review, each kid's credit balance. This has to stay within what iPadOS actually supports (see §7).
 
-**Built for a 5- and a 7-year-old.** Luca is 5 and an early reader or not yet reading. Gaia is 7 and reads at a first- or second-grade level. The kid-facing screen is designed for them, not for parents. The kid screen shows pictures, dots and one number. Sentences, splits, math and settings belong in **Parent view** (§9.1). This rule overrides any other guidance about the kid screen (see §2, principle 1).
+**Built for a 5- and a 7-year-old.** Luca is 5 and an early reader or not yet reading. Gaia is 7 and reads at a first- or second-grade level. The kid-facing screen is designed for them, not for parents. The kid screen shows pictures, dots and one number. Sentences, Bank history, math and settings belong in **Parent view** (§9.1). This rule overrides any other guidance about the kid screen (see §2, principle 1).
 
 **Future growth:** Allowance is the first room of a self-hosted **home server hub**. The data model and sync are local-first: the iPad app talks to a small server on the home network. The design system should stretch to later modules (family calendar, meal plan, shared lists) without a redesign. That is why colors are tokens by role, not by screen.
 
@@ -29,7 +29,7 @@ It does five jobs:
 1. **Simple enough for a 5- and 7-year-old.** This rule wins any conflict on the kid screen.
    - **Zero sentences on the kid's main screen.** Labels are 1–2 words: `Dishes`, `Make bed`, `Toys`, `Music`, `Read a book`, `Feast Academy`, `All done`.
    - **Picture and countable dots first.** Every task is an icon plus its label plus open circles (`● ● ● ○ ○`). A 5-year-old counts the open circles to see how many are left. Never stack subtitles like `"50¢ each · up to 5 a week · 3 of 5"`.
-   - **One big number per kid.** Show the weekly total (`$6.50`) and nothing beside it. Spend / Save / Give splits, base-plus-task math, full ledgers and configuration live in **Parent view**, or behind a quiet `See more` tap.
+   - **One big number per kid.** Show their bank credit (`$18.50`) and nothing beside it. Purchases, deposits, earning math, full ledgers and configuration live in **Parent view**, or behind a quiet `See more` tap.
    - **Minimal, quiet chrome.** Lock Screen, Parent view and theme controls are small and subtle, so 90% of the screen belongs to Gaia and Luca.
 2. **White page, happy splashes.** The canvas is crisp white. Color shows up in deliberate, generous splashes that carry meaning: a kid's header, a category chip, a celebration. Color is never wallpaper. If everything is colorful, nothing stands out.
 3. **Read it from across the kitchen.** A 5-year-old two meters away should know whose column is whose and what's left, from color, shape and size before they read any words. Primary kid controls are at least 56px, and the key numbers are big.
@@ -55,7 +55,7 @@ fallback.ui       = "Plus Jakarta Sans", system-ui, sans-serif
 forbidden.fonts   = any serif, any monospace in UI, any second display face, any weight 800+
 
 # ---------- Type scale (px, line-height) ----------
-type.hero         = 56 / 60   Outfit 600             # kid name on station, weekly total
+type.hero         = 56 / 60   Outfit 600             # kid name on station, credit balance
 type.display      = 40 / 44   Outfit 600             # screen titles
 type.title        = 28 / 34   Outfit 500             # section headers
 type.headline     = 22 / 28   Plus Jakarta Sans 700  # task names on kid buttons
@@ -77,7 +77,7 @@ radius.sm   = 8     # small chips, inputs
 radius.md   = 12    # buttons, list rows
 radius.lg   = 16    # panels, sheets
 radius.xl   = 20    # kid columns, hero panels
-radius.pill = 999   # ONLY small toggle chips and dots (Spend/Save/Give, Heard, day dots); never large pills or stretched oval avatars
+radius.pill = 999   # ONLY small toggle chips and dots (Heard, day dots); never large pills or stretched oval avatars
 
 # ---------- Elevation (warm, soft) ----------
 shadow.none  = none
@@ -215,7 +215,7 @@ The other splash colors get evening variants the same way: lighten the fill unti
 
 ## 5. Typography, softness & legibility at a distance
 
-**Display: Outfit (500/600).** A sleek, friendly geometric sans. Its clean circles and simple single-story shapes are easy for early readers to recognize, and it looks modern rather than babyish. Outfit is used only for kid names, screen titles, section headers and the weekly total. It is never used for paragraphs.
+**Display: Outfit (500/600).** A sleek, friendly geometric sans. Its clean circles and simple single-story shapes are easy for early readers to recognize, and it looks modern rather than babyish. Outfit is used only for kid names, screen titles, section headers and the credit balance. It is never used for paragraphs.
 
 **UI: Plus Jakarta Sans (400–700).** A crisp, warm sans with open counters and generous x-height. It stays readable at 14px for parents and looks sharp at 22px on kid buttons. Use lighter, crisper weights: 600/700 for emphasis, never 800. **Every money amount, count and timer uses `tabular-nums lining-nums`** so `$4.50` and `$14.50` line up and a running practice timer doesn't jiggle. Before locking the choice in, confirm that the self-hosted Plus Jakarta Sans build includes the `tnum` feature.
 
@@ -225,7 +225,7 @@ The other splash colors get evening variants the same way: lighten the fill unti
 |---|---|
 | Kid name on station | 56px Outfit 600 |
 | Task name on kid button | 22px Plus Jakarta Sans 700 |
-| Weekly total | 64px tabular |
+| Credit balance | 64px tabular |
 | Practice timer | 72px tabular |
 | Anything a kid must read | 20px |
 | Anything at all | 14px |
@@ -268,8 +268,9 @@ Rules:
 | Music: parent heard it | "Dad heard it: 'The left hand's getting smooth.'" | "Parent verification complete." |
 | Parent review | "Luca logged 3 things. Look them over?" | "3 items require action." |
 | Parent sends back | "Let's redo this one together: the towels need folding." | "Rejected." |
-| Weekly total | "This week: $6.50. Spend $4.00 · Save $2.00 · Give $0.50" | "Balance: 6.5" / "You're RICH!" |
-| Week wraps up | "New week! Tasks are fresh again." | "Week reset. Previous data archived." |
+| Credit balance | "Your bank: $18.50." | "Balance: 18.5" / "You're RICH!" |
+| Buying something | "Sketchbook bought. $6.50 came out of your bank." | "Transaction debited." / "You spent it all!" |
+| Week wraps up | "New week! Tasks are fresh again. Your bank stays." | "Week reset. Previous data archived." |
 
 ---
 
@@ -308,10 +309,10 @@ What iPadOS **really** supports, and how we design around it:
 
 **Welcomed:**
 
-- **Joyful color splashes** with meaning: kid washes, domain chips, a big sunshine coin for the weekly total.
+- **Joyful color splashes** with meaning: kid washes, domain chips, a big sunshine coin for the credit balance.
 - **Refined geometry:** 8 / 12 / 16 / 20px corners, true circles, `999` only for small toggle chips and dots, airy whitespace and Charley Harper–style geometric craft shapes in empty areas.
-- **Sleek fine-line SVG icons:** one family, 1.75px stroke with a subtle tonal accent fill (a crisp geometric sun starburst for Gaia, a refined crescent-wave for Luca, notes, book, broom, coin, check, clock, heart for Give). No faces.
-- **Warm, small celebrations:** a check that draws in and settles into a meadow dot, a coin sliding into the Save jar, one 900ms moment when the practice goal is reached. Taps scale to .98 on `cubic-bezier(.2, .8, .2, 1)`. All of them respect Reduce Motion.
+- **Sleek fine-line SVG icons:** one family, 1.75px stroke with a subtle tonal accent fill (a crisp geometric sun starburst for Gaia, a refined crescent-wave for Luca, notes, book, broom, coin, check, clock, bag for purchases). No faces.
+- **Warm, small celebrations:** a check that draws in and settles into a meadow dot, a coin sliding into the kid's bank on approval, one 900ms moment when the practice goal is reached. Taps scale to .98 on `cubic-bezier(.2, .8, .2, 1)`. All of them respect Reduce Motion.
 - **Scandinavian stationery touches:** clean flat color blocks, precise layered geometric shapes on headers, paper-grain texture at ≤ 3% opacity on washes only.
 
 ---
@@ -322,7 +323,8 @@ All four prototypes share these requirements:
 
 - Sunny Day tokens from §3–§4.
 - **Gaia** (coral, sun avatar) and **Luca** (sky, moon-wave avatar).
-- **The kid-screen rule from §2.1:** 1–2 word labels, an icon plus countable dots (`● ● ● ○ ○`), one big weekly total per kid, no sentences and quiet chrome. Prices, `n of max` counts, splits and ledgers appear only in Parent view.
+- **The kid-screen rule from §2.1:** 1–2 word labels, an icon plus countable dots (`● ● ● ○ ○`), one big credit balance per kid, no sentences and quiet chrome. Prices, `n of max` counts, purchases and Bank history appear only in Parent view.
+- The **bank model** (§1): approvals add to a running credit balance, parents deduct purchases, and task dots reset each Monday while credit stays.
 - Capped tasks whose dots fill in and then settle into **All done**. Parent view calls this "Full for this week".
 - An optional **Extra credit** area (`Read a book` · `Feast Academy` · `Other`) that stays quiet when nothing is logged.
 - The full **Parent view** (§9.1).
@@ -334,15 +336,15 @@ Each prototype tests a different **music practice stance**.
 
 A dedicated, calm space for grown-ups, on white with `type.body` and no kid splashes beyond small avatars. It is gated lightly: passcode `1234` in prototypes, Face ID or the device passcode in production. It has four clear jobs:
 
-1. **Review queue.** Approve or gently send back waiting tasks, extra credit and music practice. For extra credit, parents set or edit the amount, especially on custom "Other" items.
+1. **Review queue.** Approve or gently send back waiting tasks, extra credit and music practice. Each approval adds its value to the kid's credit balance. For extra credit, parents set or edit the amount, especially on custom "Other" items.
 2. **Add & edit tasks.** Add a task (name, price, weekly cap, assigned to Gaia / Luca / both). Edit prices and weekly limits on existing tasks, edit each kid's daily practice minute goal, and archive or remove tasks.
-3. **Payouts: mark money as paid.** See what each kid is owed with its Spend / Save / Give split. Mark one kid's balance as **Paid**, which records a timestamped entry in a **Paid history** log, or wrap up and start a fresh week.
-4. **Settings.** Base weekly allowance, the Spend / Save / Give split, and the Lock Screen privacy toggle (show or hide dollar amounts, see §7).
+3. **Bank: deduct purchases & history.** See Gaia's and Luca's credit balances. **Deduct a purchase** from one kid's credit (amount plus a short note, recorded as `-$6.50 · Sketchbook`), optionally **add credit** (birthday money, base allowance), and view the dated **Bank history** of earnings, purchases and deposits. **Start a fresh week** resets only the weekly task dots; every kid's credit stays.
+4. **Settings.** An optional automatic base allowance deposit, and the Lock Screen privacy toggle (show or hide dollar amounts, see §7).
 
 ### `prototypes/01-passbook-ledger.html`: "The Allowance Book"
 
 - **Layout:** landscape split view. On the left, a sunny illustrated passbook for each kid: a coral or sky cloth-cover header with the avatar, then an open page of the week's entries as rows on white, each with its domain icon chip. On the right, a detail page for adding an entry or reviewing one.
-- **Money:** one weekly total in `type.money-xl`. The Spend/Save/Give split is behind `See more` and in Parent view.
+- **Money:** one credit balance in `type.money-xl`. Bank history is behind `See more` and in Parent view.
 - **Tasks:** rows show an icon, `Dishes` and `● ● ● ○ ○`. Prices show only in Parent view. When a task is full, its chip turns to `state.full` with a filled ring and `All done`.
 - **Extra credit:** a mint "Extra pages" tab at the back of the book. Finished books get a small cover sketch and a title.
 - **Music stance: practice is paid work.** The kid page shows a `Music` row with dots. In Parent view, each day's practice is a ledger entry ("Piano · 20 min · 40¢") with a weekly cap.
@@ -360,15 +362,15 @@ A dedicated, calm space for grown-ups, on white with `type.body` and no kid spla
 
 ### `prototypes/03-goal-shelf.html`: "The Goal Shelf"
 
-- **Layout:** portrait iPad. Allowance and tangible savings goals sit front and center on crisp white. A Gaia / Luca switcher sits at the top, followed by the kid's active **Savings Goal** hero (e.g., Gaia saving `$18.50 of $25.00` toward a watercolor set; Luca saving `$14.00 of $30.00` toward a LEGO Space Rover) shown as a picture of the goal and a smooth progress bar. The Spend / Save / Give split is in Parent view. Below sit capped tasks (a sunshine icon, a 1–2 word label, countable dots and `All done`), a quiet mint `Extras` shelf (`Read a book`, `Feast Academy`, `Other`, with no empty slots) and a lightweight lilac `Music` check-in.
+- **Layout:** portrait iPad. Bank credit and tangible goals sit front and center on crisp white. A Gaia / Luca switcher sits at the top, followed by the kid's active **Goal** hero (e.g., Gaia's `$18.50` credit toward a `$25.00` watercolor set; Luca's `$14.00` toward a `$30.00` LEGO Space Rover) shown as a picture of the goal and a smooth progress bar filled by their credit. When a kid is ready, a parent buys it and deducts it in Parent view → Bank. Below sit capped tasks (a sunshine icon, a 1–2 word label, countable dots and `All done`), a quiet mint `Extras` shelf (`Read a book`, `Feast Academy`, `Other`, with no empty slots) and a lightweight lilac `Music` check-in.
 - **Music stance: unpaid craft, marked "Heard" — without becoming a practice app.** No stopwatch, no metronome, no piece switcher (that belongs in Kata). A kid simply taps `Music` to check off today, with nothing to type. Minutes and notes are optional and are logged in Parent view; in Parent view a grown-up taps **Heard** and can add a warm one-line response. Blank days are just calm open dots.
-- **Parent view:** 4 tabs — **Review** (approve tasks/extra credit, mark music Heard), **Tasks & goals** (add/edit/remove tasks, set prices & weekly caps, and edit/add each kid's savings goal target), **Payouts** (mark money paid, apply savings toward a goal, Paid history), and **Settings** (Lock Screen amounts toggle).
-- **Question it tests:** does tying allowance directly to a concrete savings goal (while keeping music practice a lightweight daily check-in) feel more motivating and natural than a ledger or week grid?
+- **Parent view:** 4 tabs — **Review** (approve tasks/extra credit, mark music Heard), **Tasks & goals** (add/edit/remove tasks, set prices & weekly caps, and edit/add each kid's goal target), **Bank** (deduct purchases, optionally add credit, Bank history, start a fresh week), and **Settings** (Lock Screen amounts toggle).
+- **Question it tests:** does tying bank credit directly to a concrete goal (while keeping music practice a lightweight daily check-in) feel more motivating and natural than a ledger or week grid?
 - **Lock Screen preview:** portrait monochrome iPadOS widgets — two circular goal/practice rings for `G` and `L`, plus rectangular widgets showing today's practice status, goal progress, and waiting count.
 
 ### `prototypes/04-kitchen-counter.html`: "The Kitchen Counter"
 
-- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, each with an icon, a 1–2 word label and countable dots), then a daily `Music` checkpoint, then one big weekly total at the bottom. The Spend/Save/Give jars are in Parent view.
+- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, each with an icon, a 1–2 word label and countable dots), then a daily `Music` checkpoint, then one big credit balance at the bottom. Purchases and Bank history are in Parent view.
 - **Extra credit:** a quiet `Extras` button per kid. Tapping it opens a bottom sheet with three big choices (`Read a book` · `Feast Academy` · `Other`). The button has no count and no badge when nothing has been logged.
 - **Music stance: an unpaid daily checkpoint.** One round lilac `Music` button. It presses smoothly into a check and then shows a small clock, meaning it's waiting for a grown-up, until a parent confirms it. It resets each morning with no history of guilt.
 - **Parent access:** a small lock icon in the corner opens the Parent view (§9.1) after Face ID or a passcode.

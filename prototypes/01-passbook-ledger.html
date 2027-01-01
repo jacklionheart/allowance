@@ -418,16 +418,18 @@ const S={
   showAmounts:false, unlocked:false, sheet:null, pin:'', pinMsg:'',
   lock:false, sendBack:null, toast:null, lastId:null, today:3, nextId:1,
   draft:{minutes:20, amount:100},
-  ptab:'review', paidLog:[], paidOut:{gaia:0,luca:0},
+  ptab:'review', week:0,
+  bank:[],  /* purchases (kind:'buy') and manual deposits (kind:'add') */
+  bankForm:{mode:'buy',kid:'gaia',what:'',amt:'',msg:''},
   newTask:{name:'',value:50,max:3,who:'both'},
   kids:{
-    gaia:{id:'gaia',name:'Gaia',glyph:'gaia',initial:'G',base:200,instrument:'Violin',goal:20,piece:'Minuet in G',
+    gaia:{id:'gaia',name:'Gaia',glyph:'gaia',initial:'G',credit:2050,instrument:'Violin',goal:20,piece:'Minuet in G',
       tasks:[
         {id:'dishes',name:'Unload the dishwasher',short:'Dishes',value:50,max:5},
         {id:'bed',name:'Make my bed',short:'Make bed',value:25,max:4},
         {id:'towels',name:'Fold the towels',short:'Fold towels',value:50,max:3}],
       practice:{value:50,max:7}},
-    luca:{id:'luca',name:'Luca',glyph:'luca',initial:'L',base:200,instrument:'Piano',goal:15,piece:'Sonatina in C',
+    luca:{id:'luca',name:'Luca',glyph:'luca',initial:'L',credit:1550,instrument:'Piano',goal:15,piece:'Sonatina in C',
       tasks:[
         {id:'cat',name:'Feed the cat',short:'Feed cat',value:25,max:7},
         {id:'table',name:'Set the table',short:'Set table',value:25,max:5},
@@ -436,7 +438,7 @@ const S={
   },
   entries:[]
 };
-function add(o){const e=Object.assign({id:S.nextId++,status:'wait',note:'',parentNote:''},o);S.entries.push(e);return e}
+function add(o){const e=Object.assign({id:S.nextId++,week:S.week,status:'wait',note:'',parentNote:''},o);S.entries.push(e);return e}
 function seed(){
   const g='gaia',l='luca';
   [0,1,2,3].forEach(d=>add({kid:g,kind:'task',ref:'bed',day:d,amount:25,status:'done'}));
@@ -453,7 +455,10 @@ function seed(){
   [0,2].forEach(d=>add({kid:l,kind:'music',ref:'practice',day:d,amount:50,minutes:15,status:'done'}));
   add({kid:l,kind:'music',ref:'practice',day:3,amount:50,minutes:15});
   add({kid:l,kind:'extra',ref:'feast',day:2,amount:100,title:'Chapter 4'});
+  bankAdd({kid:g,kind:'buy',amount:650,what:'Sketchbook',day:1,when:'Tue, December 29'});
+  bankAdd({kid:l,kind:'buy',amount:450,what:'Comic book',day:2,when:'Wed, December 30'});
 }
+function bankAdd(o){const b=Object.assign({id:S.nextId++,week:S.week,day:S.today,when:stamp()},o);S.bank.unshift(b);return b}
 seed();
 
 /* ================= Helpers ================= */
@@ -465,15 +470,13 @@ const dollars=c=>`$${(c/100).toFixed(2)}`;
 const kidOf=id=>S.kids[id];
 const taskOf=(kid,ref)=>kidOf(kid).tasks.find(t=>t.id===ref);
 function used(kid,ref){return S.entries.filter(e=>e.kid===kid&&e.ref===ref&&e.status!=='back').length}
-function approved(kid){return kidOf(kid).base+S.entries.filter(e=>e.kid===kid&&e.status==='done').reduce((a,e)=>a+(e.amount||0),0)}
+const earnedNow=kid=>S.entries.filter(e=>e.kid===kid&&e.status==='done').reduce((a,e)=>a+(e.amount||0),0);
+/* Running credit = carried-over credit + approved earnings − purchases + manual deposits */
+function balance(kid){return kidOf(kid).credit+earnedNow(kid)+S.bank.filter(b=>b.kid===kid).reduce((a,b)=>a+(b.kind==='add'?b.amount:-b.amount),0)}
 function waitingSum(kid){return S.entries.filter(e=>e.kid===kid&&e.status==='wait').reduce((a,e)=>a+(e.amount||0),0)}
 function waiting(kid){return S.entries.filter(e=>e.status==='wait'&&(!kid||e.kid===kid))}
 const activeTasks=kid=>kidOf(kid).tasks.filter(t=>!t.archived);
-const owed=kid=>Math.max(0,approved(kid)-S.paidOut[kid]);
 function stamp(){return `${DAYS[S.today]}, ${DATES[S.today]} · ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`}
-function payKid(id,note){const c=owed(id);if(!c)return 0;
-  S.paidLog.unshift({kid:id,amount:c,split:split(c),when:stamp(),note});S.paidOut[id]+=c;return c}
-function split(c){const save=Math.round(c*.3/25)*25,give=Math.floor(c*.1/25)*25;return{spend:c-save-give,save,give}}
 function label(e){
   const k=kidOf(e.kid);
   if(e.kind==='task')return taskOf(e.kid,e.ref).name;
@@ -493,7 +496,7 @@ function renderRail(){
     <button class="cover press k-${id}" data-act="kid" data-kid="${id}" aria-pressed="${S.kid===id}">
       <span class="grain"></span>${avatar(id)}
       <span><span class="nm display">${k.name}</span><br>
-      <span class="tt num">${dollars(approved(id))}</span></span>
+      <span class="tt num">${dollars(balance(id))}</span></span>
     </button>`};
   $('#rail').innerHTML=`
     <div class="brand"><span class="mark">${ic('coin')}</span><span><h1>Allowance</h1><p>The Allowance Book</p></span></div>
@@ -508,7 +511,7 @@ function renderRail(){
 
 /* ================= Stage ================= */
 function renderStage(){
-  const k=kidOf(S.kid),tot=approved(S.kid);
+  const k=kidOf(S.kid),tot=balance(S.kid);
   const tab=(id,i,n)=>`<button class="tab press" role="tab" data-act="tab" data-tab="${id}" aria-selected="${S.tab===id}">${ic(i)}${n}</button>`;
   $('#stage').className=`stage k-${S.kid}`;
   $('#stage').innerHTML=`
@@ -543,7 +546,7 @@ function tasksPage(){return `<div class="kcards">${activeTasks(S.kid).map(taskRo
 function ledgerRow(e){
   const [d,i]=domain(e);
   const st=e.status==='done'?`<span class="st done">${ic('check')}Done</span>`:e.status==='wait'?`<span class="st wait">${ic('clock')}Waiting for a grown-up</span>`:`<span class="st back">${ic('bubble')}Let's redo this one</span>`;
-  const amt=e.amount==null?`<span class="amt muted" style="font-size:15px;line-height:20px">Grown-up picks</span>`:`<span class="amt num ${e.status==='back'?'strike':e.status==='wait'?'muted':''}">${money(e.amount)}</span>`;
+  const amt=e.amount==null?`<span class="amt muted" style="font-size:15px;line-height:20px">Grown-up picks</span>`:`<span class="amt num ${e.status==='back'?'strike':e.status==='wait'?'muted':''}">${e.status==='done'?'+'+dollars(e.amount):money(e.amount)}</span>`;
   return `<div class="lrow ${S.lastId===e.id?'bloom':''}">
     <span class="chip sm ${d}">${ic(i)}</span>
     <div><div class="lname">${esc(label(e))}</div>
@@ -555,14 +558,21 @@ function ledgerRow(e){
 }
 function historyPage(){
   const k=kidOf(S.kid);
-  const list=S.entries.filter(e=>e.kid===S.kid).sort((a,b)=>b.day-a.day||b.id-a.id);
+  const rows=[...S.entries.filter(e=>e.kid===S.kid),...S.bank.filter(b=>b.kid===S.kid).map(b=>Object.assign({bank:true},b))]
+    .sort((a,b)=>b.week-a.week||b.day-a.day||b.id-a.id);
   return `<div class="history">
       <div class="ledger">
-        ${list.map(ledgerRow).join('')}
+        ${rows.map(e=>e.bank?bankRow(e,true):ledgerRow(e)).join('')}
         <div class="lrow"><span class="chip sm money">${ic('coin')}</span>
-          <div><div class="lname">Weekly allowance</div><div class="lsub"><span>Every week</span><span class="st done">${ic('check')}Done</span></div></div>
-          <span class="amt num">${dollars(k.base)}</span></div>
+          <div><div class="lname">Carried over</div><div class="lsub"><span>Bank</span></div></div>
+          <span class="amt num">${dollars(k.credit)}</span></div>
       </div></div>`;
+}
+function bankRow(b,kidView){
+  const buy=b.kind==='buy';
+  return `<div class="lrow k-${b.kid} ${S.lastId===b.id?'bloom':''}"><span class="chip sm money">${ic(buy?'bag':'coin')}</span>
+    <div><div class="lname">${kidView?'':kidOf(b.kid).name+' · '}${esc(b.what)}</div><div class="lsub num"><span>${kidView?DAYS[b.day]:esc(b.when)}</span><span>${buy?'Purchase':'Deposit'}</span></div></div>
+    <span class="amt num">${buy?'-':'+'}${dollars(b.amount)}</span></div>`;
 }
 const COVER_FILLS=['--coral-f','--sky-f','--marigold-f','--meadow-f','--music-f','--money-f'];
 function extraPage(){
@@ -626,8 +636,8 @@ function renderSheet(){
 }
 function parentSheet(){
   const all=waiting().length;
-  const tabs=[['review','check','Review'],['tasks','broom','Tasks & prices'],['pay','coin','Payouts'],['settings','lock','Settings']];
-  const body=S.ptab==='tasks'?tasksTab():S.ptab==='pay'?payTab():S.ptab==='settings'?settingsTab():reviewTab();
+  const tabs=[['review','check','Review'],['tasks','broom','Tasks & prices'],['bank','coin','Bank'],['settings','lock','Settings']];
+  const body=S.ptab==='tasks'?tasksTab():S.ptab==='bank'?bankTab():S.ptab==='settings'?settingsTab():reviewTab();
   return sheetFrame('Parent view',all?`${all} ${all===1?'thing is':'things are'} waiting. Quick and kind.`:'All caught up. Kids see your notes in their book.',`
     <nav class="ptabs" role="tablist">${tabs.map(([id,i,n])=>`<button class="ptab press" role="tab" data-act="ptab" data-tab="${id}" aria-selected="${S.ptab===id}">${ic(i)}${n}${id==='review'&&all?`<span class="count num">${all}</span>`:''}</button>`).join('')}</nav>
     ${body}`,true);
@@ -646,10 +656,7 @@ function tasksTab(){
       <div><div class="lname">${k.instrument} practice</div><div class="lsub num">${used(id,'practice')} days logged</div></div>
       <div class="prow-acts">${stepper('price',`data-kid="${id}" data-ref="practice"`,money(k.practice.value),'Lower price','Raise price')}
         ${stepper('cap',`data-kid="${id}" data-ref="practice"`,`up to ${k.practice.max}`,'Fewer days','More days')}
-        ${stepper('goal',`data-kid="${id}"`,`${k.goal} min`,'Shorter goal','Longer goal')}</div></div>
-    <div class="caprow"><span class="chip sm money">${ic('coin')}</span>
-      <div><div class="lname">Base allowance</div><div class="lsub">Every week</div></div>
-      <div class="prow-acts">${stepper('base',`data-kid="${id}"`,dollars(k.base),'Lower allowance','Raise allowance')}</div></div></div>`};
+        ${stepper('goal',`data-kid="${id}"`,`${k.goal} min`,'Shorter goal','Longer goal')}</div></div></div>`};
   const n=S.newTask;
   return `${kidTasks('gaia')}${kidTasks('luca')}
     <div class="addtask"><h5>Add a task</h5>
@@ -660,26 +667,31 @@ function tasksTab(){
       <div class="field"><label>Assign to</label><div class="seg">${[['gaia','Gaia'],['luca','Luca'],['both','Both']].map(([v,l])=>`<button class="press" data-act="ntWho" data-who="${v}" aria-pressed="${n.who===v}">${l}</button>`).join('')}</div></div>
       <button class="ract ink press" data-act="addTask">${ic('plus')}Add to ${n.who==='both'?'both books':kidOf(n.who).name+"'s book"}</button></div>`;
 }
-function payTab(){
-  const card=id=>{const k=kidOf(id),c=owed(id),s=split(c);return `<div class="wrapk k-${id}"><div class="nm">${k.name}</div>
-    <div class="hint">Unpaid this week</div><div class="big num">${dollars(c)}</div>
-    <div class="sp num">Spend ${dollars(s.spend)} · Save ${dollars(s.save)} · Give ${dollars(s.give)}</div>
-    ${S.paidOut[id]?`<div class="sp num">Already paid this week: ${dollars(S.paidOut[id])}</div>`:''}
-    <button class="cta money press" data-act="pay" data-kid="${id}" ${c?'':'disabled'}>${ic('jar')}${c?`Mark ${k.name} paid (${dollars(c)})`:`${k.name} is all paid`}</button></div>`};
+function bankTab(){
+  const f=S.bankForm,buy=f.mode==='buy';
+  const card=id=>`<div class="wrapk k-${id}"><div class="nm">${kidOf(id).name}'s credit</div><div class="big num">${dollars(balance(id))}</div></div>`;
   const w=waiting().length;
   return `<div class="wrapgrid">${card('gaia')}${card('luca')}</div>
-    ${w?`<p class="hint" style="margin-top:16px">${w} ${w===1?'thing is':'things are'} still waiting for review and not counted yet.</p>`:''}
-    <h4>Paid history</h4>
-    ${S.paidLog.length?`<div class="ledger paidlist">${S.paidLog.map(p=>`<div class="lrow k-${p.kid}"><span class="chip sm money">${ic('coin')}</span>
-      <div><div class="lname">${kidOf(p.kid).name} paid</div><div class="lsub num"><span>${esc(p.when)}</span><span>Spend ${dollars(p.split.spend)} · Save ${dollars(p.split.save)} · Give ${dollars(p.split.give)}</span>${p.note?`<span>${esc(p.note)}</span>`:''}</div></div>
-      <span class="amt num">${dollars(p.amount)}</span></div>`).join('')}</div>`:`<p class="quiet">Nothing paid yet this week.</p>`}
-    <button class="cta money press" data-act="wrapDo">${ic('sun')}Start fresh week</button>
-    <p class="hint">Any unpaid balance is recorded as paid first. Waiting items carry into the new week.</p>`;
+    ${w?`<p class="hint" style="margin-top:16px">${w} ${w===1?'thing is':'things are'} still waiting for review. Approving adds it to their credit.</p>`:''}
+    <div class="addtask" style="background:var(--money-w)"><h5 style="color:var(--money-i)">${buy?'Deduct a purchase':'Add credit'}</h5>
+      <div class="field"><div class="seg">${[['buy','Deduct purchase'],['add','Add credit']].map(([v,l])=>`<button class="press" data-act="bkMode" data-mode="${v}" aria-pressed="${f.mode===v}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Whose bank?</label><div class="seg">${['gaia','luca'].map(v=>`<button class="press" data-act="bkKid" data-kid="${v}" aria-pressed="${f.kid===v}">${kidOf(v).name}</button>`).join('')}</div></div>
+      <div class="grid2">
+        <div class="field"><label for="bkwhat">${buy?'What was bought?':'What for?'}</label><input id="bkwhat" data-input="bkwhat" value="${esc(f.what)}" placeholder="${buy?'e.g. LEGO mini set, Sketchbook':'e.g. Birthday money'}" autocomplete="off"></div>
+        <div class="field"><label for="bkamt">Amount ($)</label><input id="bkamt" data-input="bkamt" class="num" inputmode="decimal" value="${esc(f.amt)}" placeholder="e.g. 6.50" autocomplete="off"></div></div>
+      ${f.msg?`<div class="toast nudge" role="status" style="margin:0 0 12px">${ic('bubble')}${esc(f.msg)}</div>`:''}
+      <button class="ract ink press" id="bkgo" data-act="bkGo">${ic(buy?'minus':'plus')}<span>${bkLabel()}</span></button></div>
+    <h4>Bank history</h4>
+    ${S.bank.length?`<div class="ledger paidlist">${S.bank.map(b=>bankRow(b,false)).join('')}</div>`:`<p class="quiet">No purchases or deposits yet.</p>`}
+    <button class="cta money press" data-act="wrapDo">${ic('sun')}Start new week</button>
+    <p class="hint">Resets every task's weekly dots for Monday. Gaia's and Luca's bank credit stays exactly as it is. Waiting items carry into the new week.</p>`;
 }
+const bkCents=()=>Math.round(parseFloat(String(S.bankForm.amt).replace(/[$,\s]/g,''))*100)||0;
+const bkLabel=()=>`${S.bankForm.mode==='buy'?'Deduct':'Add'} ${dollars(bkCents())}`;
 function settingsTab(){
   return `<h4>Lock Screen</h4>
     <button class="switch press" role="switch" aria-checked="${S.showAmounts}" data-act="amounts">
-      <span><span class="t">Show dollar amounts on Lock Screen</span><br><span class="d num">${S.showAmounts?`Showing exact amounts, like ${dollars(approved('gaia'))}.`:"Off shows $— so passersby can't see allowances."}</span></span><span class="knob"></span></button>
+      <span><span class="t">Show dollar amounts on Lock Screen</span><br><span class="d num">${S.showAmounts?`Showing exact amounts, like ${dollars(balance('gaia'))}.`:"Off shows $— so passersby can't see allowances."}</span></span><span class="knob"></span></button>
     <button class="ract plain press" style="margin-top:12px" data-act="lock">${ic('tablet')}Preview the Lock Screen</button>`;
 }
 function reviewTab(){
@@ -710,7 +722,7 @@ function ring(n,max){const r=36,c=2*Math.PI*r,p=Math.min(1,n/max);
   return `<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" fill="none" stroke="rgba(248,240,224,.25)" stroke-width="6"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="#F8F0E0" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*p} ${c}"/></svg>`}
 function renderLock(){
   if(!S.lock)return '';
-  const w=waiting().length,amt=id=>S.showAmounts?dollars(approved(id)):'$—';
+  const w=waiting().length,amt=id=>S.showAmounts?dollars(balance(id)):'$—';
   const practiced=id=>S.entries.filter(e=>e.kid===id&&e.kind==='music'&&e.status!=='back').length;
   const today=id=>!!S.entries.find(x=>x.kid===id&&x.kind==='music'&&x.day===S.today&&x.status==='done');
   return `<div class="lockwrap" data-act="scrimLock"><div class="lockpanel" role="dialog" aria-modal="true" aria-label="Lock Screen preview">
@@ -787,7 +799,6 @@ document.addEventListener('click',ev=>{
     case 'price':{const kk=kidOf(el.dataset.kid),ref=el.dataset.ref,t=ref==='practice'?kk.practice:kk.tasks.find(x=>x.id===ref);
       t.value=Math.max(25,Math.min(1000,t.value+25*el.dataset.d));break}
     case 'goal':{const kk=kidOf(el.dataset.kid);kk.goal=Math.max(5,Math.min(90,kk.goal+5*el.dataset.d));break}
-    case 'base':{const kk=kidOf(el.dataset.kid);kk.base=Math.max(0,Math.min(2000,kk.base+25*el.dataset.d));break}
     case 'rmTask':{const t=taskOf(el.dataset.kid,el.dataset.ref);if(t)t.archived=true;break}
     case 'ntPrice':S.newTask.value=Math.max(25,Math.min(1000,S.newTask.value+25*el.dataset.d));break;
     case 'ntMax':S.newTask.max=Math.max(1,Math.min(14,S.newTask.max+ +el.dataset.d));break;
@@ -799,7 +810,15 @@ document.addEventListener('click',ev=>{
       who.forEach(kid=>kidOf(kid).tasks.push({id,name,short:name,value:n.value,max:n.max}));
       S.newTask={name:'',value:50,max:3,who:n.who};
       toast(`Added “${name}” to ${who.map(w=>kidOf(w).name).join(' and ')}'s book.`);break}
-    case 'pay':{const id=el.dataset.kid,c=payKid(id);if(c)toast(`${kidOf(id).name} paid ${dollars(c)}. Recorded in Paid history.`);break}
+    case 'bkMode':S.bankForm.mode=el.dataset.mode;S.bankForm.msg='';break;
+    case 'bkKid':S.bankForm.kid=el.dataset.kid;S.bankForm.msg='';break;
+    case 'bkGo':{
+      const f=S.bankForm,c=bkCents(),kk=kidOf(f.kid),what=f.what.trim()||(f.mode==='buy'?'Purchase':'Deposit');
+      if(c<=0){f.msg='Enter an amount, like 6.50.';break}
+      if(f.mode==='buy'&&c>balance(f.kid)){f.msg=`${kk.name} has ${dollars(balance(f.kid))} in credit right now.`;break}
+      const b=bankAdd({kid:f.kid,kind:f.mode,amount:c,what});S.lastId=b.id;
+      S.bankForm={mode:f.mode,kid:f.kid,what:'',amt:'',msg:''};
+      toast(f.mode==='buy'?`${what} bought. ${dollars(c)} came out of ${kk.name}'s bank.`:`${dollars(c)} added to ${kk.name}'s bank.`);break}
     case 'pin':{
       const n=el.dataset.n;
       if(n==='del')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=n;
@@ -817,16 +836,21 @@ document.addEventListener('click',ev=>{
       t.max=Math.max(Math.max(1,used(kk.id,ref)),Math.min(14,t.max+ +el.dataset.d));break}
     case 'amounts':S.showAmounts=!S.showAmounts;break;
     case 'wrapDo':
-      ['gaia','luca'].forEach(id=>payKid(id,'Paid at week wrap-up'));
-      S.entries=S.entries.filter(e=>e.status==='wait').map(e=>Object.assign(e,{day:0}));
-      S.paidOut={gaia:0,luca:0};S.today=0;S.sheet=null;
-      toast('New week. Tasks are fresh again.');break;
+      /* Bake approved earnings into carried-over credit so balances never drop */
+      ['gaia','luca'].forEach(id=>{kidOf(id).credit+=earnedNow(id)});
+      S.week++;S.today=0;
+      S.entries=S.entries.filter(e=>e.status==='wait').map(e=>Object.assign(e,{day:0,week:S.week}));
+      S.sheet=null;
+      toast('New week! Tasks are fresh again. Your bank stays.');break;
     default:return;
   }
   render();
   if(S.sheet==='extra-read'||S.sheet==='extra-feast'||S.sheet==='extra-other'){const i=$('#xtitle');i&&i.focus()}
 });
-document.addEventListener('input',ev=>{if(ev.target.dataset.input==='ntname')S.newTask.name=ev.target.value});
+document.addEventListener('input',ev=>{const d=ev.target.dataset.input;
+  if(d==='ntname')S.newTask.name=ev.target.value;
+  if(d==='bkwhat')S.bankForm.what=ev.target.value;
+  if(d==='bkamt'){S.bankForm.amt=ev.target.value;const b=$('#bkgo span');if(b)b.textContent=bkLabel()}});
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&(S.sheet||S.lock)){S.sheet=null;S.lock=false;S.sendBack=null;render()}
   if(S.sheet==='pass'&&/^\d$/.test(ev.key)){const b=document.querySelector(`[data-act="pin"][data-n="${ev.key}"]`);b&&b.click()}

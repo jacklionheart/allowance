@@ -222,11 +222,7 @@ body.evening .primary{color:#201810}
 .empty{padding:24px 0;color:var(--ink-soft);display:flex;align-items:center;gap:12px}
 .empty svg.i{color:var(--done-ink)}
 .owed{font-size:28px;line-height:32px;font-weight:700}
-.split{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.split span{padding:4px 12px;border-radius:999px;font-size:14px;line-height:20px;font-weight:600}
-.s-spend{background:var(--sun-wash);color:var(--sun-ink)}
-.s-save{background:var(--berry-wash);color:var(--berry-ink)}
-.s-give{background:var(--mint-wash);color:var(--mint-ink)}
+.calm{min-height:20px}
 .switch{width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background 220ms var(--ease)}
 .switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:var(--shadow-soft);transition:transform 220ms var(--ease)}
 .switch[aria-checked=true]{background:var(--done-ink)}
@@ -391,11 +387,11 @@ let uid=100;
 
 const S={
   kid:'gaia', parentOpen:false, unlocked:false, tab:'review', pin:'',
-  showAmounts:false, split:{save:40,give:10},
-  history:[{kid:'luca',amount:5.25,when:'Dec 27, 6:10 pm'},{kid:'gaia',amount:6.00,when:'Dec 27, 6:08 pm'}],
+  showAmounts:false, bank:{mode:'deduct',kid:'gaia'},
+  history:[{kid:'luca',amount:-4.50,note:'Comic book',when:'Dec 27, 6:10 pm'},{kid:'gaia',amount:-6.50,note:'Sketchbook',when:'Dec 26, 5:40 pm'}],
   kids:{
-    gaia:{name:'Gaia',avatar:'sun',base:3.00,paidOut:0,goalIcon:'brush',
-      goal:{name:'Watercolor set',target:25,saved:18.50},
+    gaia:{name:'Gaia',avatar:'sun',credit:18.50,goalIcon:'brush',
+      goal:{name:'Watercolor set',target:25},
       tasks:[
         {id:1,name:'Dishes',icon:'dish',price:.50,cap:5,ok:3,wait:0},
         {id:2,name:'Make bed',icon:'bed',price:.25,cap:7,ok:3,wait:1},
@@ -403,8 +399,8 @@ const S={
         {id:4,name:'Fold towels',icon:'towel',price:.75,cap:2,ok:0,wait:1}],
       music:['p','p','n','n','n','n','n'], heardBy:'', note:'',
       extras:[{id:5,type:'book',title:'Frog and Toad',amount:.50,status:'wait'}]},
-    luca:{name:'Luca',avatar:'wave',base:2.00,paidOut:0,goalIcon:'rocket',
-      goal:{name:'LEGO Rover',target:30,saved:14.00},
+    luca:{name:'Luca',avatar:'wave',credit:14.00,goalIcon:'rocket',
+      goal:{name:'LEGO Rover',target:30},
       tasks:[
         {id:6,name:'Dishes',icon:'dish',price:.50,cap:3,ok:1,wait:0},
         {id:7,name:'Toys',icon:'toys',price:.25,cap:7,ok:4,wait:0},
@@ -420,11 +416,10 @@ const iconFor=name=>{const n=name.toLowerCase();
   if(/towel|laundry|fold/.test(n))return'towel';if(/toy|tidy/.test(n))return'toys';if(/plant|water/.test(n))return'plant';
   if(/table/.test(n))return'table';return'broom';};
 
-function earned(k){
-  return k.base+k.tasks.reduce((a,t)=>a+t.ok*t.price,0)+k.extras.filter(e=>e.status==='ok').reduce((a,e)=>a+e.amount,0);
-}
-function owed(k){return Math.max(0,earned(k)-k.paidOut);}
-function splitOf(n){const save=Math.round(n*S.split.save)/100,give=Math.round(n*S.split.give)/100;return{spend:Math.round((n-save-give)*100)/100,save,give};}
+const r2=n=>Math.round(n*100)/100;
+const stamp=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase();};
+function bank(kid,amount,note){const k=S.kids[kid];k.credit=r2(k.credit+amount);S.history.unshift({kid,amount:r2(amount),note,when:stamp()});}
+const signed=n=>(n<0?'-':'+')+money(Math.abs(n));
 function waitingCount(k){return k.tasks.reduce((a,t)=>a+t.wait,0)+k.extras.filter(e=>e.status==='wait').length+(k.music[TODAY]==='w'?1:0);}
 function allWaiting(){return waitingCount(S.kids.gaia)+waitingCount(S.kids.luca);}
 
@@ -436,12 +431,12 @@ function renderKid(){
   document.querySelectorAll('.kidbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kid===S.kid));
   $('#goalIcon').setAttribute('href','#i-'+k.goalIcon);
   $('#goalTitle').textContent=k.goal.name;
-  $('#goalSaved').textContent=money(k.goal.saved);
+  $('#goalSaved').textContent=money(k.credit);
   $('#goalTarget').textContent='of '+short(k.goal.target);
-  const pct=Math.min(100,k.goal.target?k.goal.saved/k.goal.target*100:0);
+  const pct=Math.min(100,k.goal.target?k.credit/k.goal.target*100:0);
   $('#goalFill').style.width=pct+'%';
   $('#goalBar').setAttribute('aria-valuenow',Math.round(pct));
-  $('#goalBar').setAttribute('aria-label',money(k.goal.saved)+' of '+money(k.goal.target));
+  $('#goalBar').setAttribute('aria-label',money(k.credit)+' of '+money(k.goal.target));
   $('#goalTicks').innerHTML='<s></s>'.repeat(5);
 
   $('#tasks').innerHTML=k.tasks.map(t=>{
@@ -534,11 +529,11 @@ function renderParent(){
       <button class="btn tap" style="margin-top:24px" data-act="quick">${icon('lock')} Quick unlock</button></div>`;
     return;
   }
-  const tabs=[['review','Review','check'],['tasks','Tasks & goals','broom'],['payouts','Payouts','coin'],['settings','Settings','gear']];
+  const tabs=[['review','Review','check'],['tasks','Tasks & goals','broom'],['bank','Bank','coin'],['settings','Settings','gear']];
   const wc=allWaiting();
   w.innerHTML=`<div class="phead"><h2>Parent view</h2><div><button class="linkbtn tap" data-act="lockp">${icon('lock')} Lock</button><button class="btn dark tap" data-act="close">Back to kids</button></div></div>
     <div class="tabs" role="tablist">${tabs.map(([id,l,ic])=>`<button class="tab tap" role="tab" data-tab="${id}" aria-selected="${S.tab===id}">${icon(ic,'style="width:20px;height:20px"')}${l}${id==='review'&&wc?` <span class="wcount num">${wc}</span>`:''}</button>`).join('')}</div>
-    <div id="ptab">${({review:pReview,tasks:pTasks,payouts:pPayouts,settings:pSettings})[S.tab]()}</div>`;
+    <div id="ptab">${({review:pReview,tasks:pTasks,bank:pBank,settings:pSettings})[S.tab]()}</div>`;
 }
 function av(kid){return `<span class="av ${kid}">${icon(S.kids[kid].avatar)}</span>`;}
 
@@ -593,49 +588,44 @@ function pTasks(){
     out+=`<div class="panel"><div class="ptitle">${av(kid)}${S.kids[kid].name}'s savings goal</div>
       <div class="form">
         <label class="full">Goal<input id="g-name-${kid}" maxlength="20" value="${esc(g.name)}"></label>
-        <label>Target ($)<input id="g-target-${kid}" type="number" step="0.5" min="1" value="${g.target}" class="num"></label>
-        <label>Saved so far ($)<input id="g-saved-${kid}" type="number" step="0.25" min="0" value="${g.saved}" class="num"></label>
+        <label class="full">Target ($) · filled by ${esc(S.kids[kid].name)}'s credit<input id="g-target-${kid}" type="number" step="0.5" min="1" value="${g.target}" class="num"></label>
         <button class="btn money tap full" data-act="goal" data-kid="${kid}" style="justify-content:center;min-height:56px">${icon('coin')}Update goal</button>
       </div></div>`;
   });
   return out;
 }
-function pPayouts(){
-  let out='';
-  ['gaia','luca'].forEach(kid=>{
-    const k=S.kids[kid];const o=owed(k);const sp=splitOf(o);
-    const taskSum=k.tasks.reduce((a,t)=>a+t.ok*t.price,0);const exSum=k.extras.filter(e=>e.status==='ok').reduce((a,e)=>a+e.amount,0);
-    out+=`<div class="panel"><div class="ptitle">${av(kid)}${k.name}</div>
-      <div class="row"><span class="dchip d-money">${icon('coin')}</span><div class="grow">
-        <div class="owed num">${money(o)}</div>
-        <div class="rsub num">Base ${money(k.base)} · Jobs ${money(taskSum)} · Extras ${money(exSum)}${k.paidOut?` · Already paid ${money(k.paidOut)}`:''}</div>
-        <div class="split num"><span class="s-spend">Spend ${money(sp.spend)}</span><span class="s-save">Save ${money(sp.save)}</span><span class="s-give">Give ${money(sp.give)}</span></div>
-      </div>
-      <button class="btn money tap" data-act="pay" data-kid="${kid}" ${o<=0?'disabled style="opacity:.4"':''}>${icon('tick')}Mark ${k.name} paid (${money(o)})</button></div>
-      <div class="row"><div class="grow rsub">Save goes to “${esc(k.goal.name)}”: ${money(k.goal.saved)} of ${money(k.goal.target)}. Approved work only; waiting items aren't counted yet.</div></div>
-    </div>`;
-  });
-  out+=`<div class="panel"><div class="ptitle">Paid history</div>
-    ${S.history.length?S.history.map(h=>`<div class="row">${av(h.kid)}<div class="grow"><div class="rname num">${S.kids[h.kid].name} · ${money(h.amount)}</div><div class="rsub">${esc(h.when)}</div></div></div>`).join(''):'<div class="empty">Nothing paid yet.</div>'}
+function pBank(){
+  let out=`<div class="panel">${['gaia','luca'].map(kid=>{const k=S.kids[kid],ready=k.credit>=k.goal.target;
+    return `<div class="row">${av(kid)}<div class="grow"><div class="rsub">${k.name}'s credit</div><div class="owed num">${money(k.credit)}</div>
+      <div class="rsub num">${esc(k.goal.name)} · ${money(Math.min(k.credit,k.goal.target))} of ${money(k.goal.target)}</div></div>
+      ${ready?`<button class="btn money tap" data-act="buygoal" data-kid="${kid}">${icon('tick')}Buy goal (${money(k.goal.target)})</button>`:''}</div>`;}).join('')}</div>`;
+  const B=S.bank,deduct=B.mode==='deduct';
+  out+=`<div class="panel"><div class="ptitle"><span class="dchip d-money">${icon(deduct?'coin':'plus')}</span>${deduct?'Deduct a purchase':'Add credit'}</div>
+    <div class="form">
+      <div class="full seg"><button class="tap" data-act="bmode" data-mode="deduct" aria-pressed="${deduct}">Deduct purchase</button><button class="tap" data-act="bmode" data-mode="add" aria-pressed="${!deduct}">Add credit</button></div>
+      <div class="full seg">${['gaia','luca'].map(kid=>`<button class="tap" data-act="bkid" data-bk="${kid}" aria-pressed="${B.kid===kid}">${S.kids[kid].name}</button>`).join('')}</div>
+      <label>${deduct?'What was bought':'What for'}<input id="bkNote" maxlength="30" placeholder="${deduct?'e.g. LEGO mini set, Sketchbook':'e.g. Birthday money'}"></label>
+      <label>Amount ($)<input id="bkAmt" type="number" step="0.25" min="0" placeholder="e.g. 6.50" class="num"></label>
+      <div class="rsub calm full" id="bkMsg" role="status"></div>
+      <button class="btn dark tap full" data-act="bgo" id="bkGo" style="justify-content:center;min-height:56px">${icon(deduct?'tick':'plus')}${deduct?'Deduct':'Add'} $0.00</button>
+    </div></div>`;
+  out+=`<div class="panel"><div class="ptitle">Bank history</div>
+    ${S.history.length?S.history.map(h=>`<div class="row">${av(h.kid)}<div class="grow"><div class="rname num">${signed(h.amount)} · ${esc(h.note)}</div><div class="rsub">${S.kids[h.kid].name} · ${esc(h.when)}</div></div></div>`).join(''):'<div class="empty">Nothing yet.</div>'}
   </div>
-  <div class="panel"><div class="row"><div class="grow"><div class="rname">Start fresh week</div><div class="rsub">New week! Tasks, music dots and extras start fresh. Goals and history stay.</div></div>
-    <button class="btn dark tap" data-act="fresh">Start fresh week</button></div></div>`;
+  <div class="panel"><div class="row"><div class="grow"><div class="rname">Start new week</div><div class="rsub">Job dots and music dots start fresh for Monday. Gaia's and Luca's bank credit stays.</div></div>
+    <button class="btn dark tap" data-act="fresh">Start new week</button></div></div>`;
   return out;
 }
+$('#parent').addEventListener('input',e=>{
+  if(e.target.id!=='bkAmt')return;
+  const v=Math.max(0,r2(parseFloat(e.target.value)||0)),deduct=S.bank.mode==='deduct';
+  $('#bkGo').innerHTML=`${icon(deduct?'tick':'plus')}${deduct?'Deduct':'Add'} ${money(v)}`;$('#bkMsg').textContent='';
+});
 function pSettings(){
   return `<div class="panel"><div class="ptitle">Lock Screen</div>
     <div class="row"><div class="grow"><div class="rname">Show dollar amounts</div><div class="rsub">Off shows “$—”. Counts and music status always show.</div></div>
     <button class="switch tap" role="switch" aria-checked="${S.showAmounts}" data-act="amounts" aria-label="Show dollar amounts"></button></div></div>
-  <div class="panel"><div class="ptitle">Base weekly allowance</div>
-    ${['gaia','luca'].map(kid=>`<div class="row">${av(kid)}<div class="grow rname">${S.kids[kid].name}</div>
-      <span class="step"><button class="tap" data-act="base" data-d="-0.25" data-kid="${kid}" aria-label="Less">−</button><b class="num">${money(S.kids[kid].base)}</b><button class="tap" data-act="base" data-d="0.25" data-kid="${kid}" aria-label="More">+</button></span></div>`).join('')}</div>
-  <div class="panel"><div class="ptitle">Spend / Save / Give</div>
-    <div class="row"><div class="grow"><div class="rname">Save</div><div class="rsub">Goes toward the savings goal</div></div>
-      <span class="step"><button class="tap" data-act="split" data-k="save" data-d="-10" aria-label="Less">−</button><b class="num">${S.split.save}%</b><button class="tap" data-act="split" data-k="save" data-d="10" aria-label="More">+</button></span></div>
-    <div class="row"><div class="grow"><div class="rname">Give</div></div>
-      <span class="step"><button class="tap" data-act="split" data-k="give" data-d="-5" aria-label="Less">−</button><b class="num">${S.split.give}%</b><button class="tap" data-act="split" data-k="give" data-d="5" aria-label="More">+</button></span></div>
-    <div class="row"><div class="grow"><div class="rname">Spend</div><div class="rsub">Whatever's left</div></div><b class="num" style="padding-right:16px">${100-S.split.save-S.split.give}%</b></div>
-  </div>`;
+`;
 }
 
 $('#parent').addEventListener('click',e=>{
@@ -658,9 +648,9 @@ $('#parent').addEventListener('click',e=>{
     case'close':closeParent();return;
     case'quick':S.unlocked=true;break;
     case'lockp':S.unlocked=false;S.pin='';break;
-    case'tok':task.wait--;task.ok++;break;
+    case'tok':task.wait--;task.ok++;bank(kid,task.price,task.name);break;
     case'tback':task.wait--;break;
-    case'eok':ex.status='ok';break;
+    case'eok':ex.status='ok';if(ex.amount>0)bank(kid,ex.amount,ex.title);break;
     case'eback':ex.status='back';break;
     case'eamt':ex.amount=Math.max(0,Math.round((ex.amount+d)*100)/100);break;
     case'heard':k.note=($('#note-'+kid).value||'').trim();k.heardBy=($('#by-'+kid).value||'').trim()||'Mom';k.music[TODAY]='p';break;
@@ -677,21 +667,25 @@ $('#parent').addEventListener('click',e=>{
     case'goal':{
       const nm=$('#g-name-'+kid).value.trim();if(nm)k.goal.name=nm;
       const t=parseFloat($('#g-target-'+kid).value);if(t>0)k.goal.target=Math.round(t*100)/100;
-      const s=parseFloat($('#g-saved-'+kid).value);if(s>=0)k.goal.saved=Math.round(s*100)/100;
       break;}
-    case'pay':{
-      const o=owed(k);if(o<=0)return;
-      k.paidOut=Math.round((k.paidOut+o)*100)/100;
-      k.goal.saved=Math.round((k.goal.saved+splitOf(o).save)*100)/100;
-      const now=new Date();
-      S.history.unshift({kid,amount:o,when:now.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase()});
-      break;}
+    case'buygoal':
+      if(k.credit<k.goal.target)return;
+      bank(kid,-k.goal.target,k.goal.name);
+      toast(`${k.goal.name} bought. ${money(k.goal.target)} came out of ${k.name}'s bank.`);break;
+    case'bmode':S.bank.mode=a.dataset.mode;break;
+    case'bkid':S.bank.kid=a.dataset.bk;break;
+    case'bgo':{
+      const bk=S.kids[S.bank.kid],deduct=S.bank.mode==='deduct';
+      const amt=r2(parseFloat($('#bkAmt').value)||0),note=$('#bkNote').value.trim(),msg=$('#bkMsg');
+      if(amt<=0){msg.textContent='Enter an amount first.';$('#bkAmt').focus();return;}
+      if(deduct&&amt>bk.credit){msg.textContent=`${bk.name} has ${money(bk.credit)} in the bank. Not quite enough for ${money(amt)} yet.`;return;}
+      const label=note||(deduct?'Purchase':'Added credit');
+      bank(S.bank.kid,deduct?-amt:amt,label);
+      toast(deduct?`${label} bought. ${money(amt)} came out of ${bk.name}'s bank.`:`${money(amt)} added to ${bk.name}'s bank.`);break;}
     case'fresh':
-      Object.values(S.kids).forEach(kk=>{kk.tasks.forEach(t=>{t.ok=0;t.wait=0;});kk.music=['n','n','n','n','n','n','n'];kk.extras=[];kk.paidOut=0;kk.note='';kk.heardBy='';});
-      toast('New week! Tasks are fresh again.');break;
+      Object.values(S.kids).forEach(kk=>{kk.tasks.forEach(t=>{t.ok=0;t.wait=0;});kk.music=['n','n','n','n','n','n','n'];kk.extras=[];kk.note='';kk.heardBy='';});
+      toast('New week! Tasks are fresh again. Your bank stays.');break;
     case'amounts':S.showAmounts=!S.showAmounts;break;
-    case'base':k.base=Math.max(0,Math.round((k.base+d)*100)/100);break;
-    case'split':{const kk=a.dataset.k;const nv=S.split[kk]+d;const other=kk==='save'?S.split.give:S.split.save;if(nv>=0&&nv+other<=100)S.split[kk]=nv;break;}
   }
   renderAll();
 });
@@ -700,15 +694,15 @@ $('#parent').addEventListener('click',e=>{
 function ring(p){const r=42,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}"/></svg>`;}
 function renderLock(){
   const g=S.kids.gaia,l=S.kids.luca,w=allWaiting();
-  const amt=k=>S.showAmounts?`${money(k.goal.saved)} of ${short(k.goal.target)}`:`$— · ${Math.round(k.goal.saved/k.goal.target*100)}%`;
+  const amt=k=>S.showAmounts?`${money(k.credit)} of ${short(k.goal.target)}`:`$— · ${Math.min(100,Math.round(k.credit/k.goal.target*100))}%`;
   const mus=k=>k.music[TODAY]==='p'?'✓':k.music[TODAY]==='w'?'waiting':'—';
   $('#ipad').innerHTML=`<span class="shape" style="width:220px;height:220px;right:-60px;top:120px"></span><span class="shape" style="width:140px;height:140px;left:-40px;bottom:80px"></span>
     <div class="lk-date">Thursday, December 31</div>
     <div class="lk-inline">${icon('clock')}${w} thing${w===1?'':'s'} waiting for review</div>
     <div class="lk-time num">4:10</div>
     <div class="lk-widgets">
-      <div class="wg wc">${ring(g.goal.saved/g.goal.target)}<span class="in">${icon('sun')}G</span></div>
-      <div class="wg wc">${ring(l.goal.saved/l.goal.target)}<span class="in">${icon('wave')}L</span></div>
+      <div class="wg wc">${ring(g.credit/g.goal.target)}<span class="in">${icon('sun')}G</span></div>
+      <div class="wg wc">${ring(l.credit/l.goal.target)}<span class="in">${icon('wave')}L</span></div>
       <div class="wg wr"><span class="l">${icon('notes')}Music today</span><span class="num">G ${mus(g)} · L ${mus(l)}</span><span class="soft">as of 4:10</span></div>
       <div class="wg wr" style="grid-column:span 4"><span class="l">${icon('sun')}Gaia · ${esc(g.goal.name)}</span><span class="num">${amt(g)}</span>
         <span class="l" style="margin-top:4px">${icon('wave')}Luca · ${esc(l.goal.name)}</span><span class="num">${amt(l)}</span><span class="soft">${w} waiting</span></div>

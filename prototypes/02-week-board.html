@@ -92,7 +92,7 @@ header h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-wei
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 
 .tot{padding:12px 16px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px}
-.money-xl{font-weight:700;font-size:64px;line-height:68px;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.money-xl{font-weight:700;font-size:48px;line-height:52px;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
 
 .pcell{height:64px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--lilac-w);display:grid;place-items:center}
 .bub{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
@@ -297,8 +297,8 @@ textarea{min-height:72px;resize:vertical}
 
 <script>
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DATES=[14,15,16,17,18,19,20],FULLDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],TODAY=3;
-const KIDS={gaia:{name:"Gaia",glyph:"sun",init:"G",inst:"violin",piece:"Minuet in G",goal:20,base:200},
-            luca:{name:"Luca",glyph:"moon",init:"L",inst:"piano",piece:"Sonatina in C",goal:15,base:200}};
+const KIDS={gaia:{name:"Gaia",glyph:"sun",init:"G",inst:"violin",piece:"Minuet in G",goal:20,carried:1975},
+            luca:{name:"Luca",glyph:"moon",init:"L",inst:"piano",piece:"Sonatina in C",goal:15,carried:1600}};
 const TASKS=[{id:"dishes",name:"Dishes",icon:"dish",cents:50,max:5},{id:"bed",name:"Make bed",icon:"bed",cents:25,max:7},
   {id:"trash",name:"Trash",icon:"trash",cents:50,max:3},{id:"laundry",name:"Laundry",icon:"shirt",cents:75,max:2},
   {id:"tidy",name:"Tidy",icon:"broom",cents:25,max:5}];
@@ -307,7 +307,8 @@ let uid=100;
 const E=(kid,task,day,status="approved")=>({id:uid++,kid,task,day,status,note:""});
 const S={
   active:"gaia",theme:"sunny",unlocked:false,showAmt:false,sheet:null,code:"",redo:null,pick:0,pickKid:null,exType:"read",pay:false,
-  ptab:"review",paid:{gaia:false,luca:false},history:[],nt:{name:"",cents:50,max:3,icon:"star"},
+  ptab:"review",bk:{mode:"deduct",kid:"gaia",what:"",amt:""},
+  bank:[{kid:"gaia",cents:-650,note:"Sketchbook",when:"Sat 12 December"},{kid:"luca",cents:-450,note:"Comic book",when:"Sun 13 December"}],nt:{name:"",cents:50,max:3,icon:"star"},
   toast:{icon:"sun",tone:"coral",text:"Hi Gaia. Here's your week."},pop:null,bloom:null,
   entries:[E("gaia","dishes",0),E("gaia","bed",0),E("gaia","laundry",0),E("gaia","dishes",1),E("gaia","bed",1),E("gaia","trash",1),
     E("gaia","dishes",2),E("gaia","bed",2),E("gaia","laundry",2),E("gaia","dishes",3,"waiting"),
@@ -324,17 +325,17 @@ const cents=c=>c<100?c+"¢":$$(c);
 const task=id=>TASKS.find(t=>t.id===id);
 const used=(k,t)=>S.entries.filter(e=>e.kid===k&&e.task===t&&e.status!=="back").length;
 const av=(k,sm)=>`<span class="av ${k}${sm?" sm":""}" aria-hidden="true"><span>${ic(KIDS[k].glyph)}</span></span>`;
-function total(k){let c=KIDS[k].base;S.entries.forEach(e=>{if(e.kid===k&&e.status==="approved")c+=task(e.task).cents});
+function earned(k){let c=0;S.entries.forEach(e=>{if(e.kid===k&&e.status==="approved")c+=task(e.task).cents});
   S.extras.forEach(x=>{if(x.kid===k&&x.status==="approved")c+=x.cents||0});return c}
+function total(k){return KIDS[k].carried+earned(k)+S.bank.filter(b=>b.kid===k).reduce((a,b)=>a+b.cents,0)}
 function pending(k){let c=0;S.entries.forEach(e=>{if(e.kid===k&&e.status==="waiting")c+=task(e.task).cents});S.extras.forEach(x=>{if(x.kid===k&&x.status==="waiting")c+=x.cents||0});return c}
-function split(c){const save=Math.round(c*.3),give=Math.round(c*.1);return{spend:c-save-give,save,give}}
 function waiting(){return S.entries.filter(e=>e.status==="waiting").length+S.extras.filter(x=>x.status==="waiting").length}
 function say(text,icon="check",tone="done"){S.toast={text,icon,tone}}
 
 function renderBoard(){
   let h=`<div class="dh corner"></div>`;
   DAYS.forEach((d,i)=>h+=`<div class="dh${i===TODAY?" today":""}">${d}</div>`);
-  h+=`<div class="dh tot">Week</div>`;
+  h+=`<div class="dh tot">Credit</div>`;
   for(const k of ["gaia","luca"]){
     const K=KIDS[k];
     h+=`<button class="kidcell ${k}${S.active===k?" active":""}" data-act="kid" data-kid="${k}" aria-label="${K.name}">${av(k)}<span class="nm">${K.name}</span></button>`;
@@ -402,14 +403,15 @@ function renderLock(){
    <div class="wrow">
     <div class="wc" aria-label="Gaia practice ${g} of ${G.goal} minutes">${ring(g,G.goal)}<span class="in">${ic("sun")}<b>G</b></span></div>
     <div class="wc" aria-label="Luca practice ${l} of ${L.goal} minutes">${ring(l,L.goal)}<span class="in">${ic("moon")}<b>L</b></span></div>
-    <div class="wr"><span class="h">Today</span><span class="l">${pstat(G,g)} · ${pstat(L,l)} · <span class="num">${w}</span> waiting</span><span class="l">This week: ${amt}</span></div>
+    <div class="wr"><span class="h">Today</span><span class="l">${pstat(G,g)} · ${pstat(L,l)} · <span class="num">${w}</span> waiting</span><span class="l">Bank: ${amt}</span></div>
    </div>
    <div class="note">Drawn the way iPadOS renders it: monochrome vibrancy, so kid colors never show. Kids are told apart by the sun and moon-wave marks and their initials. Widgets refresh on the system's budget, so this is as of 4:10. Amounts stay hidden as $— unless a grown-up turns them on in Parent view → Settings.</div>`;
 }
 
 const TICONS=["star","dish","bed","trash","shirt","broom","book","heart","jar","bag"];
 const stepper=(act,extra,val,lessLab,moreLab,dl,dm)=>`<span class="step"><button data-act="${act}" ${extra} data-d="${dl}" aria-label="${lessLab}">${ic("minus")}</button><span class="v num">${val}</span><button data-act="${act}" ${extra} data-d="${dm}" aria-label="${moreLab}">${ic("plus")}</button></span>`;
-function owed(k){return S.paid[k]?0:total(k)}
+function bkCents(){const v=parseFloat(S.bk.amt);return isFinite(v)&&v>0?Math.round(v*100):0}
+function bkLabel(){return (S.bk.mode==="deduct"?"Deduct ":"Add ")+$$(bkCents())}
 function parentTab(){
   let h="";
   if(S.ptab==="review"){
@@ -439,24 +441,27 @@ function parentTab(){
       <span class="t2">Up to</span>${stepper("ntm","",n.max+" a week","Lower limit","Raise limit",-1,1)}</div>
       <div class="iconpick" role="group" aria-label="Icon">${TICONS.map(i=>`<button data-act="nti" data-i="${i}" aria-pressed="${n.icon===i}" aria-label="${i} icon">${ic(i)}</button>`).join("")}</div>
       <div><button class="btn main" data-act="ntAdd">${ic("plus")}Add to the board</button></div></div>`;
-    h+=`<h3>Base allowance &amp; practice goals</h3>`;
+    h+=`<h3>Practice goals</h3>`;
     for(const k of ["gaia","luca"]){const K=KIDS[k];
-      h+=`<div class="row">${av(k,1)}<span class="grow t1">${K.name}</span><span class="t2">Base</span>${stepper("base",`data-kid="${k}"`,$$(K.base),"Less base","More base",-25,25)}
+      h+=`<div class="row">${av(k,1)}<span class="grow t1">${K.name}</span>
         <span class="t2">${K.inst} goal</span>${stepper("goal",`data-kid="${k}"`,K.goal+" min","Shorter goal","Longer goal",-1,1)}</div>`}
   }
-  if(S.ptab==="pay"){
-    h+=`<h3>What each kid is owed</h3><div class="payk">`;
-    for(const k of ["gaia","luca"]){const c=owed(k),sp=split(c),K=KIDS[k];
-      const tasks=S.entries.filter(e=>e.kid===k&&e.status==="approved").reduce((a,e)=>a+task(e.task).cents,0),xc=S.extras.filter(x=>x.kid===k&&x.status==="approved").reduce((a,x)=>a+(x.cents||0),0);
-      h+=`<div class="row" style="flex-direction:column;align-items:flex-start">
-        <span style="display:flex;align-items:center;gap:8px">${av(k,1)}<span class="t1">${K.name}</span>${S.paid[k]?`<span class="paidtag">${ic("check")}Paid</span>`:""}</span>
-        <span class="owed">${$$(c)}</span>
-        <span class="t2 num">${S.paid[k]?"All paid up this week.":`Base ${$$(K.base)} · Tasks ${$$(tasks)} · Extras ${$$(xc)}`}</span>
-        <span class="t2 num">Spend ${$$(sp.spend)} · Save ${$$(sp.save)} · Give ${$$(sp.give)}</span>
-        ${S.paid[k]?"":`<button class="btn ok" data-act="markPaid" data-kid="${k}">${ic("coin")}Mark paid (<span class="num">${$$(c)}</span>)</button>`}</div>`}
-    h+=`</div><h3>Paid history</h3>`;
-    h+=S.history.length?S.history.map(p=>`<div class="row">${av(p.kid,1)}<span class="grow"><span class="t1">${KIDS[p.kid].name} · <span class="num">${$$(p.cents)}</span></span><br><span class="t2 num">${p.when}</span></span></div>`).join(""):`<div class="row"><span class="grow t2">Nothing paid yet this week.</span></div>`;
-    h+=`<div class="acts"><button class="btn main" data-act="payout">${ic("sun")}${S.pay?"Tap again to start fresh":"Start fresh week"}</button></div>`;
+  if(S.ptab==="bank"){
+    h+=`<h3>Credit</h3><div class="payk">`;
+    for(const k of ["gaia","luca"])h+=`<div class="row" style="flex-direction:column;align-items:flex-start">
+        <span style="display:flex;align-items:center;gap:8px">${av(k,1)}<span class="t1">${KIDS[k].name}'s credit</span></span>
+        <span class="owed">${$$(total(k))}</span></div>`;
+    const B=S.bk,dd=B.mode==="deduct";
+    h+=`</div><h3>${dd?"Deduct a purchase":"Add credit"}</h3><div class="row" style="flex-direction:column;align-items:stretch;gap:16px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap">${[["deduct","Deduct purchase"],["add","Add credit"]].map(([m,l])=>`<button class="btn plain" data-act="bkMode" data-m="${m}" aria-pressed="${B.mode===m}"${B.mode===m?` style="box-shadow:inset 0 0 0 2px var(--berry);color:var(--berry-i)"`:""}>${esc(l)}</button>`).join("")}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">${["gaia","luca"].map(k=>`<button class="kt ${k}" data-act="bkKid" data-kid="${k}" aria-pressed="${B.kid===k}">${av(k,1)}${KIDS[k].name}</button>`).join("")}</div>
+      <label class="t1" style="display:flex;flex-direction:column;gap:8px">${dd?"What was bought":"What it's for"}<input type="text" id="bkWhat" placeholder="${dd?"e.g. LEGO mini set, Ice cream":"e.g. Birthday money"}" value="${esc(B.what)}"></label>
+      <label class="t1" style="display:flex;flex-direction:column;gap:8px">Amount<input type="text" inputmode="decimal" id="bkAmt" class="num" placeholder="e.g. 5.50" value="${esc(B.amt)}"></label>
+      <span class="t2" id="bkMsg" aria-live="polite"></span>
+      <div><button class="btn main" data-act="bkGo">${ic(dd?"bag":"coin")}<span id="bkLab">${bkLabel()}</span></button></div></div>`;
+    h+=`<h3>Bank history</h3>`;
+    h+=S.bank.length?S.bank.map(p=>`<div class="row">${av(p.kid,1)}<span class="ico" style="background:var(${p.cents<0?"--berry-w":"--done-w"});color:var(${p.cents<0?"--berry-i":"--done-i"})">${ic(p.cents<0?"bag":"coin")}</span><span class="grow"><span class="t1">${KIDS[p.kid].name} · <span class="num">${p.cents<0?"-":"+"}${$$(Math.abs(p.cents))}</span> · ${esc(p.note)}</span><br><span class="t2 num">${p.when}</span></span></div>`).join(""):`<div class="row"><span class="grow t2">No purchases yet.</span></div>`;
+    h+=`<div class="acts"><button class="btn main" data-act="payout">${ic("sun")}${S.pay?"Tap again to start the new week":"Start new week"}</button></div>`;
   }
   if(S.ptab==="settings"){
     h+=`<h3>Lock Screen</h3><div class="row"><span class="ico" style="background:var(--full-w);color:var(--full-i)">${ic("tablet")}</span><span class="grow"><span class="t1">Show amounts on Lock Screen</span><br><span class="t2">Off shows $— so passers-by can't see money.</span></span><button class="sw" role="switch" aria-checked="${S.showAmt}" data-act="amt" aria-label="Show amounts on Lock Screen"></button></div>`;
@@ -479,7 +484,7 @@ function renderSheet(){
   if(t==="parent"){
     const w=waiting();
     h=head("Parent view",w?`${w===1?"1 thing is":w+" things are"} waiting. Look them over?`:"All caught up. Nothing waiting right now.");
-    const tabs=[["review","Review"],["tasks","Tasks & prices"],["pay","Payouts"],["settings","Settings"]];
+    const tabs=[["review","Review"],["tasks","Tasks & prices"],["bank","Bank"],["settings","Settings"]];
     h+=`<div class="tabs" role="tablist">${tabs.map(([id,l])=>`<button class="tab" role="tab" data-act="ptab" data-t="${id}" aria-selected="${S.ptab===id}">${esc(l)}${id==="review"&&w?` <span class="cnt num">${w}</span>`:""}</button>`).join("")}</div>`;
     h+=parentTab();
   }
@@ -578,16 +583,22 @@ document.addEventListener("click",ev=>{
       TASKS.push({id:"t"+uid++,name:nm,icon:S.nt.icon,cents:S.nt.cents,max:S.nt.max});
       say(`${nm} is on the board. ${cents(S.nt.cents)}, up to ${S.nt.max} a week.`,S.nt.icon,"wait");
       S.nt={name:"",cents:50,max:3,icon:"star"};break}
-    case "base":{const K=KIDS[d.kid];K.base=Math.max(0,Math.min(2000,K.base+ +d.d));break}
     case "goal":{const K=KIDS[d.kid];K.goal=Math.max(1,Math.min(90,K.goal+ +d.d));break}
-    case "markPaid":{const k=d.kid,c=total(k);
-      S.history.unshift({kid:k,cents:c,when:`Paid ${FULLDAYS[TODAY]} ${DATES[TODAY]} December · 4:10 pm`});S.paid[k]=true;
-      say(`${KIDS[k].name}'s ${$$(c)} is marked paid.`,"coin","done");break}
+    case "bkMode":S.bk.mode=d.m;break;
+    case "bkKid":S.bk.kid=d.kid;break;
+    case "bkGo":{const B=S.bk,c=bkCents(),K=KIDS[B.kid],what=B.what.trim(),msg=$("#bkMsg");
+      if(!what){$("#bkWhat").focus();msg.textContent=B.mode==="deduct"?"What was bought?":"What's the credit for?";return}
+      if(!c){$("#bkAmt").focus();msg.textContent="Add an amount, like 5.50.";return}
+      if(B.mode==="deduct"&&c>total(B.kid)){msg.textContent=`${K.name} has ${$$(total(B.kid))} in credit right now.`;return}
+      S.bank.unshift({kid:B.kid,cents:B.mode==="deduct"?-c:c,note:what,when:`${DAYS[TODAY]} ${DATES[TODAY]} December · 4:10 pm`});
+      say(B.mode==="deduct"?`${what} bought. ${$$(c)} came out of ${K.name}'s bank.`:`${$$(c)} added to ${K.name}'s bank.`,B.mode==="deduct"?"bag":"coin","done");
+      S.bk={mode:B.mode,kid:B.kid,what:"",amt:""};break}
     case "amt":S.showAmt=!S.showAmt;break;
     case "payout":
       if(!S.pay){S.pay=true;break}
-      S.entries=[];S.extras=[];S.practice={gaia:Array(7).fill(null),luca:Array(7).fill(null)};S.paid={gaia:false,luca:false};S.pay=false;S.sheet=null;S.unlocked=false;
-      say("New week! Tasks are fresh again.","sun","coral");break;
+      for(const k in KIDS)KIDS[k].carried+=earned(k);
+      S.entries=[];S.extras=[];S.practice={gaia:Array(7).fill(null),luca:Array(7).fill(null)};S.pay=false;S.sheet=null;S.unlocked=false;
+      say("New week! Tasks are fresh again. Your bank stays.","sun","coral");break;
     case "addExtra":S.exType="read";S.sheet="extra";break;
     case "exType":S.exType=d.t;break;
     case "exSave":{const v=$("#exInput").value.trim(),ty=S.exType;
@@ -599,7 +610,8 @@ document.addEventListener("click",ev=>{
   }
   render();
 });
-document.addEventListener("input",ev=>{if(ev.target.id==="ntName")S.nt.name=ev.target.value});
+document.addEventListener("input",ev=>{const id=ev.target.id;if(id==="ntName")S.nt.name=ev.target.value;
+  if(id==="bkWhat"||id==="bkAmt"){S.bk[id==="bkWhat"?"what":"amt"]=ev.target.value;$("#bkMsg").textContent="";$("#bkLab").textContent=bkLabel()}});
 document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"){if($("#lock").classList.contains("open")){$("#lock").classList.remove("open");return}if(S.sheet){S.sheet=null;render()}}
   if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches(".cell[data-act]")){ev.preventDefault();ev.target.click()}

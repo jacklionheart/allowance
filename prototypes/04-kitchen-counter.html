@@ -195,10 +195,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .addform label{display:block;font:500 14px/20px "Plus Jakarta Sans",sans-serif;color:var(--ink-soft);margin-bottom:4px}
 .addform .input{background:var(--white)}
 .addform select.input{width:100%}
-.rng{display:flex;align-items:center;gap:12px;padding:8px 0}
-.rng label{width:64px;font:600 15px/20px "Plus Jakarta Sans",sans-serif}
-.rng input{flex:1;accent-color:var(--money-ink);height:48px}
-.rng output{width:56px;text-align:right;font:700 15px/20px "Plus Jakarta Sans",sans-serif}
+.buyform{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:12px;align-items:end;padding:16px;border-radius:16px;background:var(--money-wash);margin-top:12px}
+.buyform label{display:block;font:500 14px/20px "Plus Jakarta Sans",sans-serif;color:var(--ink-soft);margin-bottom:4px}
+.buyform .input{background:var(--white);width:100%}
+.ptabs.mode{margin:0;max-width:360px}
+.hist li b.neg{color:var(--nudge-ink)} .hist li b.pos{color:var(--done-ink)}
 .owe{padding:20px;border-radius:16px;display:flex;flex-direction:column;gap:12px}
 .owe.coral{background:var(--coral-wash)} .owe.sky{background:var(--sky-wash)}
 .owe h4{margin:0;font:500 28px/34px "Outfit",sans-serif}
@@ -240,7 +241,7 @@ select.input{width:auto}
 .lnote p{margin:0 0 12px}
 .lnote .btn{width:100%;margin-top:8px}
 
-@media (max-width:980px){.station{grid-template-columns:1fr}.lock .lwrap{grid-template-columns:1fr;overflow:auto}.kgrid{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.addform{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+@media (max-width:980px){.station{grid-template-columns:1fr}.lock .lwrap{grid-template-columns:1fr;overflow:auto}.kgrid{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.addform,.buyform{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important}
   .squish:active{transform:none}
@@ -332,34 +333,39 @@ const AV = {
 /* ---------------- State (Thursday, mid-week) ---------------- */
 const S = {
   theme:'auto', eveningHour:19, showAmounts:false, sheet:null, pin:'', backNotes:{}, amounts:{},
-  ptab:'review', paidLog:[], newTask:{name:'',price:'0.50',max:'3',who:'both'},
+  ptab:'review', buy:{mode:'deduct',who:'gaia',what:'',amt:'',msg:''}, newTask:{name:'',price:'0.50',max:'3',who:'both'},
   kids:[
-    {id:'gaia',name:'Gaia',tone:'coral',avatar:'sun',initial:'G',instrument:'violin',goal:20,piece:'Minuet in G',base:500,
-     practice:'done',heardBy:'Dad',split:{spend:60,save:30,give:10},nudge:null,say:null,recent:null,bloom:null,
+    {id:'gaia',name:'Gaia',tone:'coral',avatar:'sun',initial:'G',instrument:'violin',goal:20,piece:'Minuet in G',carried:1750,
+     practice:'done',heardBy:'Dad',nudge:null,say:null,recent:null,bloom:null,
      tasks:[
       {id:'dishes',name:'Dishes',icon:'plate',value:50,max:5,ok:3,wait:0},
       {id:'bed',name:'Make bed',icon:'bed',value:25,max:7,ok:4,wait:0},
       {id:'cat',name:'Feed cat',icon:'paw',value:100,max:3,ok:3,wait:0},
       {id:'laundry',name:'Laundry',icon:'shirt',value:100,max:2,ok:1,wait:1}],
      extras:[{id:'x1',kind:'book',title:"Charlotte's Web",amount:100,status:'ok'}]},
-    {id:'luca',name:'Luca',tone:'sky',avatar:'moonwave',initial:'L',instrument:'piano',goal:15,piece:'Sonatina in C',base:400,
-     practice:'none',heardBy:null,split:{spend:50,save:40,give:10},nudge:null,say:null,recent:null,bloom:null,
+    {id:'luca',name:'Luca',tone:'sky',avatar:'moonwave',initial:'L',instrument:'piano',goal:15,piece:'Sonatina in C',carried:1425,
+     practice:'none',heardBy:null,nudge:null,say:null,recent:null,bloom:null,
      tasks:[
       {id:'dishes',name:'Dishes',icon:'plate',value:50,max:5,ok:2,wait:1},
       {id:'toys',name:'Toys',icon:'blocks',value:25,max:7,ok:5,wait:0},
       {id:'plants',name:'Plants',icon:'plant',value:50,max:3,ok:3,wait:0},
       {id:'table',name:'Set table',icon:'fork',value:50,max:5,ok:1,wait:0}],
      extras:[{id:'x2',kind:'feast',title:'Feast Academy Chapter 4',amount:100,status:'wait'}]}
-  ]
+  ],
+  /* Bank history: purchases (-) and deposits (+). rolled = already folded into carried credit */
+  ledger:[
+    {kid:'gaia',amount:-650,note:'Sketchbook',when:'Tue, Dec 29'},
+    {kid:'luca',amount:-450,note:'Comic book',when:'Wed, Dec 30'}]
 };
 const kidBy=id=>S.kids.find(k=>k.id===id);
 const fmt=c=>`$${(c/100).toFixed(2)}`;
 const fmtV=c=>c<100?`${c}¢`:fmt(c);
-const total=k=>k.base+k.tasks.reduce((a,t)=>a+t.ok*t.value,0)+k.extras.filter(e=>e.status==='ok').reduce((a,e)=>a+(e.amount||0),0);
+const earned=k=>k.tasks.reduce((a,t)=>a+t.ok*t.value,0)+k.extras.filter(e=>e.status==='ok').reduce((a,e)=>a+(e.amount||0),0);
+const moved=k=>S.ledger.filter(x=>x.kid===k.id&&!x.rolled).reduce((a,x)=>a+x.amount,0);
+/* Running bank credit: carried credit + approved chores + approved extra credit + deposits - purchases */
+const total=k=>k.carried+earned(k)+moved(k);
 const waitN=k=>k.tasks.reduce((a,t)=>a+t.wait,0)+(k.practice==='waiting'?1:0)+k.extras.filter(e=>e.status==='wait').length;
 const allWait=()=>S.kids.reduce((a,k)=>a+waitN(k),0);
-const owed=k=>Math.max(0,total(k)-(k.paid||0));
-const splitOf=(k,T=total(k))=>{const sp=Math.round(T*k.split.spend/100),sv=Math.round(T*k.split.save/100);return{spend:sp,save:sv,give:T-sp-sv}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const timers={};
 
@@ -391,7 +397,7 @@ function kidCol(k){
   return `<header class="khead">
     <div class="avatar">${AV[k.avatar]}</div>
     <h2 class="kname">${k.name}</h2>
-    <div class="ktotal" aria-label="${k.name}'s week, ${fmt(total(k))}">${fmt(total(k))}</div>
+    <div class="ktotal" aria-label="${k.name}'s bank,${fmt(total(k))}">${fmt(total(k))}</div>
   </header>
   <div class="kbody">
     <div class="tasks">${k.tasks.map(t=>taskBtn(k,t)).join('')}</div>
@@ -433,7 +439,7 @@ function renderLock(){
         <div class="wr" aria-label="Allowance widget">
           <div class="l1">${ic('coin',16)}Allowance · as of <span class="num">${t}</span></div>
           <div class="l2">${lglyph(g)} Gaia ${mark(g)} <span>·</span> ${lglyph(l)} Luca ${mark(l)} <span>·</span> <span class="num">${W} waiting</span></div>
-          <div class="l3">This week <span>G <span class="num">${amt(g)}</span></span><span>·</span><span>L <span class="num">${amt(l)}</span></span></div>
+          <div class="l3">Bank <span>G <span class="num">${amt(g)}</span></span><span>·</span><span>L <span class="num">${amt(l)}</span></span></div>
         </div>
       </div>
     </div>
@@ -494,11 +500,11 @@ function parentHTML(){
   const rows=reviewRows();
   const summary=S.kids.map(k=>{const n=waitN(k);return n?`${k.name} logged ${n} thing${n>1?'s':''}. Look them over?`:`${k.name} is all checked.`}).join(' ');
   const W=allWait();
-  const tabs=[['review','Review','checkc'],['tasks','Tasks & prices','list'],['payouts','Payouts','coin'],['settings','Settings','gear']];
+  const tabs=[['review','Review','checkc'],['tasks','Tasks & prices','list'],['bank','Bank','coin'],['settings','Settings','gear']];
   const head=`<div class="shead"><h2>Parent view</h2><button class="btn sm squish" data-act="close">${ic('lock',20)}Lock and close</button></div>
   <div class="ptabs" role="tablist">${tabs.map(([v,l,i])=>`<button role="tab" class="squish" data-act="ptab" data-v="${v}" aria-selected="${S.ptab===v}">${ic(i,20)}${l}${v==='review'&&W?`<span class="cnt num">${W}</span>`:''}</button>`).join('')}</div>`;
   if(S.ptab==='tasks') return head+tasksTab();
-  if(S.ptab==='payouts') return head+payoutsTab();
+  if(S.ptab==='bank') return head+bankTab();
   if(S.ptab==='settings') return head+settingsTab();
   return head+`<section class="psec"><p class="lead" style="margin:0 0 16px">${summary}</p>
     ${rows.length?rows.map(r=>`<div class="rv ${r.cls}">
@@ -528,34 +534,32 @@ function tasksTab(){
       <button class="btn sm go squish" data-act="addTask">${ic('plus',20)}Add task</button>
     </div>
     ${N.msg?`<p class="hint" aria-live="polite">${esc(N.msg)}</p>`:''}
-  </section>
-  <section class="psec"><h3>Base allowance</h3>
-    <div class="kgrid">${S.kids.map(k=>`<div class="${k.tone}"><div class="adj"><span class="an">${k.name} each week</span>
-      <div class="step"><button class="squish" data-act="base" data-kid="${k.id}" data-d="-1" aria-label="Lower base">${ic('minus',18)}</button><span class="v num">${fmt(k.base)}</span><button class="squish" data-act="base" data-kid="${k.id}" data-d="1" aria-label="Raise base">${ic('plus',18)}</button></div></div></div>`).join('')}</div>
-  </section>
-  <section class="psec"><h3>Spend, Save, Give</h3>
-    <div class="kgrid">${S.kids.map(k=>`<div class="${k.tone}"><h4>${k.name}</h4>
-      <div class="rng"><label for="sp-${k.id}">Spend</label><input type="range" id="sp-${k.id}" min="0" max="100" step="5" value="${k.split.spend}" data-split="spend" data-kid="${k.id}"><output class="num" id="o-sp-${k.id}">${k.split.spend}%</output></div>
-      <div class="rng"><label for="sv-${k.id}">Save</label><input type="range" id="sv-${k.id}" min="0" max="100" step="5" value="${k.split.save}" data-split="save" data-kid="${k.id}"><output class="num" id="o-sv-${k.id}">${k.split.save}%</output></div>
-      <div class="rng"><label>Give</label><span style="flex:1" class="quiet">What's left goes here</span><output class="num" id="o-gv-${k.id}">${k.split.give}%</output></div></div>`).join('')}</div>
   </section>`;
 }
-function payoutsTab(){
-  const W=allWait();
-  return `<section class="psec"><h3>What's owed</h3>
-    <div class="kgrid">${S.kids.map(k=>{const o=owed(k),sp=splitOf(k,o);return `<div class="owe ${k.tone}">
-      <h4>${k.name}</h4><div class="big">${fmt(o)}</div>
-      <p class="quiet num">Spend ${fmt(sp.spend)} · Save ${fmt(sp.save)} · Give ${fmt(sp.give)}</p>
-      ${k.paid?`<p class="hint num">Already paid this week: ${fmt(k.paid)}</p>`:''}
-      <button class="btn go squish" data-act="markPaid" data-kid="${k.id}" ${o?'':'disabled'}>${ic('check',20)}${o?`Mark ${k.name} paid (<span class="num">${fmt(o)}</span>)`:`${k.name} is all paid`}</button></div>`}).join('')}</div>
-    <p class="hint">${W?`${W} waiting item${W>1?'s':''} aren't counted until checked.`:'Everything is checked.'}</p>
+const buyAmt=()=>Math.round(parseFloat(S.buy.amt||0)*100)||0;
+const buyLabel=()=>`${S.buy.mode==='deduct'?'Deduct':'Add'} ${fmt(buyAmt())}`;
+function bankTab(){
+  const B=S.buy, W=allWait(), dd=B.mode==='deduct';
+  return `<section class="psec"><h3>Bank credit</h3>
+    <div class="kgrid">${S.kids.map(k=>`<div class="owe ${k.tone}"><h4>${k.name}'s credit</h4><div class="big">${fmt(total(k))}</div></div>`).join('')}</div>
+    <p class="hint">${W?`${W} waiting item${W>1?'s':''} will add to credit once checked.`:'Everything is checked.'}</p>
   </section>
-  <section class="psec"><h3>Paid history</h3>
-    ${S.paidLog.length?`<ul class="hist">${S.paidLog.map(p=>`<li>${ic('coin',22)}<span class="t">${p.name} · <span class="num">${p.when}</span><br><span class="hint num">Spend ${fmt(p.split.spend)} · Save ${fmt(p.split.save)} · Give ${fmt(p.split.give)}</span></span><b>${fmt(p.amount)}</b></li>`).join('')}</ul>`:'<p class="quiet">Nothing paid yet this season.</p>'}
+  <section class="psec"><h3>${dd?'Deduct a purchase':'Add credit'}</h3>
+    <div class="ptabs mode" role="tablist">${[['deduct','Deduct purchase'],['add','Add credit']].map(([v,l])=>`<button role="tab" class="squish" data-act="buyMode" data-v="${v}" aria-selected="${B.mode===v}">${l}</button>`).join('')}</div>
+    <div class="buyform">
+      <div><label for="byWho">Who</label><select class="input sm" id="byWho" data-by="who">${S.kids.map(k=>`<option value="${k.id}" ${B.who===k.id?'selected':''}>${k.name}</option>`).join('')}</select></div>
+      <div><label for="byWhat">${dd?'What was bought':'What for'}</label><input class="input sm" id="byWhat" data-by="what" placeholder="${dd?'e.g. LEGO mini set, Sketchbook':'e.g. Birthday money'}" maxlength="40" value="${esc(B.what)}" autocomplete="off"></div>
+      <div><label for="byAmt">Amount ($)</label><input class="input sm num" id="byAmt" data-by="amt" type="number" min="0.01" step="0.01" placeholder="e.g. 6.50" value="${esc(B.amt)}"></div>
+      <button class="btn sm go squish num" id="byGo" data-act="buy">${ic(dd?'minus':'plus',20)}<span>${buyLabel()}</span></button>
+    </div>
+    ${B.msg?`<p class="hint" aria-live="polite">${esc(B.msg)}</p>`:''}
   </section>
-  <section class="psec"><h3>Wrap up the week</h3>
-    <p class="quiet">Clears this week's tasks, practice and extras. Unpaid money isn't logged as paid.</p>
-    <div class="row"><button class="btn squish" data-act="wrap">${ic('undo',20)}Start fresh week</button></div>
+  <section class="psec"><h3>Bank history</h3>
+    ${S.ledger.length?`<ul class="hist">${S.ledger.map(x=>`<li>${ic(x.amount<0?'coin':'plus',22)}<span class="t">${kidBy(x.kid).name} · ${esc(x.note)}<br><span class="hint num">${x.when}</span></span><b class="num ${x.amount<0?'neg':'pos'}">${x.amount<0?'-':'+'}${fmt(Math.abs(x.amount))}</b></li>`).join('')}</ul>`:'<p class="quiet">No purchases yet.</p>'}
+  </section>
+  <section class="psec"><h3>Start new week</h3>
+    <p class="quiet">Task dots and music start fresh for Monday. Approved earnings roll into each kid's credit, so the bank never resets.</p>
+    <div class="row"><button class="btn squish" data-act="wrap">${ic('undo',20)}Start new week</button></div>
   </section>`;
 }
 function settingsTab(){
@@ -569,15 +573,7 @@ function settingsTab(){
   </section>`;
 }
 function bindParent(){
-  document.querySelectorAll('[data-split]').forEach(r=>r.addEventListener('input',e=>{
-    const k=kidBy(e.target.dataset.kid), which=e.target.dataset.split, v=+e.target.value;
-    if(which==='spend'){k.split.spend=v;if(v+k.split.save>100)k.split.save=100-v}
-    else{k.split.save=v;if(v+k.split.spend>100)k.split.spend=100-v}
-    k.split.give=100-k.split.spend-k.split.save;
-    document.getElementById('sp-'+k.id).value=k.split.spend;document.getElementById('sv-'+k.id).value=k.split.save;
-    document.getElementById('o-sp-'+k.id).textContent=k.split.spend+'%';document.getElementById('o-sv-'+k.id).textContent=k.split.save+'%';document.getElementById('o-gv-'+k.id).textContent=k.split.give+'%';
-    renderColumns();renderLock();
-  }));
+  document.querySelectorAll('[data-by]').forEach(i=>{const h=e=>{S.buy[e.target.dataset.by]=e.target.value;const g=document.querySelector('#byGo span');if(g)g.textContent=buyLabel()};i.addEventListener('input',h);i.addEventListener('change',h)});
   document.querySelectorAll('[data-note]').forEach(i=>i.addEventListener('input',e=>S.backNotes[e.target.dataset.note]=e.target.value));
   document.querySelectorAll('[data-amt]').forEach(i=>i.addEventListener('input',e=>S.amounts[e.target.dataset.amt]=Math.max(0,Math.round(parseFloat(e.target.value||0)*100))));
   const eve=document.getElementById('eve'); if(eve) eve.addEventListener('change',e=>{S.eveningHour=+e.target.value;applyTheme()});
@@ -637,7 +633,6 @@ document.addEventListener('click',e=>{
     case 'amounts': S.showAmounts=!S.showAmounts; renderSheet(); break;
     case 'ptab': S.ptab=b.dataset.v; renderSheet(); break;
     case 'rmTask': k.tasks=k.tasks.filter(x=>x.id!==b.dataset.task); renderSheet(); break;
-    case 'base': k.base=Math.min(2000,Math.max(0,k.base+25*(+b.dataset.d))); renderSheet(); break;
     case 'addTask': {
       const N=S.newTask, name=N.name.trim(), price=Math.round(parseFloat(N.price)*4)*25, max=Math.min(7,Math.max(1,parseInt(N.max,10)||0));
       if(!name){N.msg='Give the task a name first.';renderSheet();document.getElementById('ntName').focus();break}
@@ -646,13 +641,18 @@ document.addEventListener('click',e=>{
       who.forEach(kk=>kk.tasks.push({id,name,icon:'broom',value:price,max,ok:0,wait:0}));
       S.newTask={name:'',price:'0.50',max:'3',who:N.who,msg:`Added "${name}" for ${who.map(x=>x.name).join(' and ')}.`};
       renderSheet(); break; }
-    case 'markPaid': {
-      const o=owed(k); if(!o)break;
-      const d=new Date();
-      S.paidLog.unshift({name:k.name,amount:o,split:splitOf(k,o),when:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+now()});
-      k.paid=(k.paid||0)+o; renderSheet(); break; }
+    case 'buyMode': S.buy.mode=b.dataset.v; S.buy.msg=''; renderSheet(); break;
+    case 'buy': {
+      const B=S.buy, kk=kidBy(B.who), c=buyAmt(), what=B.what.trim(), dd=B.mode==='deduct';
+      if(!what){B.msg=dd?'Add what was bought first.':'Add what the credit is for first.';renderSheet();document.getElementById('byWhat').focus();break}
+      if(!(c>0)){B.msg='Enter an amount first.';renderSheet();document.getElementById('byAmt').focus();break}
+      if(dd&&c>total(kk)){B.msg=`${kk.name} has ${fmt(total(kk))} in credit right now.`;renderSheet();break}
+      S.ledger.unshift({kid:kk.id,amount:dd?-c:c,note:what,when:new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})});
+      S.buy={mode:B.mode,who:B.who,what:'',amt:'',msg:dd?`${what} bought. ${fmt(c)} came out of ${kk.name}'s bank.`:`${fmt(c)} added to ${kk.name}'s bank.`};
+      renderSheet(); break; }
     case 'wrap':
-      S.kids.forEach(kk=>{kk.tasks.forEach(t=>{t.ok=0;t.wait=0});kk.practice='none';kk.heardBy=null;kk.extras=[];kk.nudge=null;kk.recent=null;kk.lastLog=null;kk.paid=0});
+      S.kids.forEach(kk=>{kk.carried=total(kk);kk.tasks.forEach(t=>{t.ok=0;t.wait=0});kk.practice='none';kk.heardBy=null;kk.extras=[];kk.nudge=null;kk.recent=null;kk.lastLog=null});
+      S.ledger.forEach(x=>x.rolled=true);
       closeSheet(); break;
   }
   render();
