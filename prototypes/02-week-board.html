@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allowance · The week board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="light"] {
+  --desk:#F7F2EA; --stage:#FFFCF6; --muted:#EEE6DA; --border:#DCD1C1; --border-strong:#B9AC99;
+  --ink:#231B16; --ink2:#6B5F54; --accent:#722F37; --on-accent:#FFFCF6;
+  --done:#2D6A4F; --waiting:#7A5F24; --waiting-fill:#B0812A; --problem:#A64038;
+  --pencil-red:#C23B32; --pencil-blue:#2F5DA8; --in-tune:#2F7469;
+  --today:#F4EDE2;
+  --kid-pine:#1B4332; --kid-sienna:#9A4A20; --kid-prussian:#245A8A; --kid-plum:#7A4576;
+  --shadow-float:0 2px 8px rgba(35,27,22,0.12);
+  --scrim:rgba(35,27,22,0.28);
+}
+[data-theme="dark"] {
+  --desk:#1D1814; --stage:#29221C; --muted:#342B24; --border:#463B32; --border-strong:#65574A;
+  --ink:#F2EADF; --ink2:#B8AC9C; --accent:#D98A93; --on-accent:#1D1814;
+  --done:#8CC4A8; --waiting:#D9B36A; --waiting-fill:#9A7428; --problem:#E58A7F;
+  --pencil-red:#E58A7F; --pencil-blue:#8DB4E0; --in-tune:#86C2B6;
+  --today:#30281F;
+  --kid-pine:#7FB89A; --kid-sienna:#E0996B; --kid-prussian:#8DB4E0; --kid-plum:#CFA0CB;
+  --shadow-float:0 2px 8px rgba(0,0,0,0.32);
+  --scrim:rgba(0,0,0,0.45);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--desk); color:var(--ink); }
+body {
+  font-family:"Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-size:17px; line-height:1.4; font-variant-numeric:tabular-nums;
+  transition:background-color 100ms ease-out, color 100ms ease-out;
+}
+button, input, textarea { font:inherit; color:inherit; font-variant-numeric:tabular-nums; }
+button { cursor:pointer; }
+.num { font-variant-numeric:tabular-nums; }
+.display { font-family:"Old Standard TT", Georgia, serif; font-style:normal; line-height:1.15; text-wrap:balance; }
+.mono { font-family:"Spline Sans Mono", monospace; font-size:15px; }
+.meta { font-size:15px; color:var(--ink2); }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+
+/* Toolbar */
+.toolbar {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:8px 24px; min-height:60px;
+}
+.toolbar a { color:var(--ink2); text-decoration:underline; text-underline-offset:3px; min-height:44px; display:inline-flex; align-items:center; }
+.toolbar .modules { color:var(--ink2); font-size:15px; }
+.toolbar .modules b { color:var(--ink); font-weight:500; }
+.tb-group { display:flex; gap:8px; }
+.quiet {
+  min-height:44px; min-width:44px; padding:0 16px; border-radius:4px;
+  background:transparent; border:1px solid var(--border); color:var(--ink);
+  transition:background-color 100ms ease-out, border-color 100ms ease-out;
+}
+.quiet:hover { background:var(--muted); }
+.quiet[aria-pressed="true"] { background:var(--muted); border-color:var(--border-strong); }
+
+/* Stage */
+.stage {
+  margin:0 24px 24px; background:var(--stage); border:1px solid var(--border); border-radius:8px;
+  padding:24px 28px; position:relative; overflow-x:auto;
+}
+.head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:20px; }
+.head h1 { font-size:34px; font-weight:400; margin:0 0 4px; }
+.head .right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.parent-btn { min-height:52px; padding:0 24px; font-size:19px; font-weight:500; }
+
+/* Board */
+.board { display:grid; grid-template-columns:156px repeat(7, minmax(104px, 1fr)) 168px; min-width:1052px; }
+.dh { padding:10px 8px; font-size:17px; font-weight:500; color:var(--ink2); }
+.dh.today { color:var(--ink); background:var(--today); border-radius:4px 4px 0 0; }
+.dh small { display:block; font-size:15px; font-weight:400; color:var(--ink2); }
+.cell { padding:10px 8px; min-height:64px; min-width:0; }
+.band-top { border-top:1px solid var(--border); }
+.today { background:var(--today); }
+.kidcell { grid-row:span 2; padding:20px 12px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.kidname {
+  background:none; border:0; padding:0 0 4px; text-align:left; min-height:52px;
+  font-family:"Old Standard TT", Georgia, serif; font-size:34px; line-height:1.15;
+  border-bottom:1px solid currentColor; align-self:flex-start;
+}
+.kidname:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; }
+.kidcell .meta { margin-top:auto; }
+.chores { display:flex; flex-direction:column; gap:6px; padding-top:20px; }
+.entry { display:flex; align-items:center; gap:6px; font-size:15px; color:var(--ink2); white-space:nowrap; }
+.slot {
+  width:20px; height:20px; border-radius:4px; border:1px solid var(--border-strong);
+  background:var(--muted); position:relative; flex:none; overflow:hidden; display:inline-flex; align-items:center; justify-content:center;
+}
+.slot.approved { background:var(--done); border-color:var(--done); }
+.slot.approved svg { stroke:var(--stage); }
+.slot.waiting { background:var(--stage); border-color:var(--waiting-fill); }
+.slot.waiting::after { content:""; position:absolute; left:0; right:0; bottom:0; height:50%; background:var(--waiting-fill); }
+.slot.declined { background:transparent; border-color:var(--problem); }
+.slot.declined svg { stroke:var(--problem); }
+.slot.empty { background:var(--muted); }
+.log-today {
+  margin-top:8px; min-height:52px; width:100%; padding:8px 6px; border-radius:4px; font-size:17px; font-weight:500; line-height:1.2;
+  background:var(--stage); border:1px solid var(--border-strong);
+}
+.log-today:hover { background:var(--muted); }
+.practice { padding-bottom:20px; }
+.pbtn { all:unset; box-sizing:border-box; display:block; width:100%; min-height:52px; cursor:pointer; border-radius:4px; }
+.pbtn:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.pmin { font-size:19px; font-weight:500; }
+.pmin.none { color:var(--ink2); }
+.pbar { height:8px; border-radius:2px; border:1px solid var(--border-strong); background:transparent; margin-top:8px; overflow:hidden; }
+.pbar i { display:block; height:100%; background:var(--ink2); }
+.pbar.met i { background:var(--in-tune); }
+.pbar.met { border-color:var(--in-tune); }
+.pword { font-size:15px; color:var(--ink2); margin-top:4px; }
+.pword.met { color:var(--in-tune); }
+.plog { display:block; box-sizing:border-box; width:100%; font-size:17px; font-weight:500; line-height:1.2; padding:10px 6px; border:1px solid var(--border-strong); border-radius:4px; text-align:center; background:var(--stage); }
+.pbtn:hover .plog { background:var(--muted); }
+.total { padding:24px 0 12px 16px; text-align:right; }
+.balance { font-size:44px; font-weight:700; line-height:1.15; }
+.total .meta.wait { color:var(--waiting); }
+.total .paid { color:var(--done); font-size:19px; font-weight:500; }
+.ptotal { padding:12px 0 24px 16px; text-align:right; }
+.legend { display:flex; gap:24px; margin-top:24px; padding-top:16px; border-top:1px solid var(--border); flex-wrap:wrap; }
+.legend span { display:inline-flex; align-items:center; gap:8px; }
+.legend .pbar { width:40px; margin:0; }
+
+/* Toast */
+.toast {
+  position:fixed; left:50%; bottom:32px; transform:translate(-50%, 8px); opacity:0; pointer-events:none;
+  background:var(--stage); border:1px solid var(--border-strong); box-shadow:var(--shadow-float);
+  border-radius:8px; padding:16px 24px; font-size:19px; font-weight:500; max-width:720px; z-index:30;
+  transition:opacity 180ms ease-out, transform 180ms ease-out;
+}
+.toast.show { opacity:1; transform:translate(-50%, 0); }
+
+/* Float */
+.scrim { position:fixed; inset:0; background:var(--scrim); display:none; align-items:flex-start; justify-content:center; padding:48px 24px; overflow:auto; z-index:20; }
+.scrim.open { display:flex; }
+.float {
+  background:var(--stage); border:1px solid var(--border-strong); box-shadow:var(--shadow-float); border-radius:8px;
+  width:min(760px, 100%); padding:32px; position:relative;
+  opacity:0; transform:translateY(12px); transition:opacity 240ms ease-out, transform 240ms ease-out;
+}
+.scrim.open .float.in { opacity:1; transform:none; }
+.close { position:absolute; top:16px; right:16px; }
+.float h2 { font-size:24px; font-weight:700; margin:32px 0 12px; text-wrap:balance; }
+.float h2:first-of-type { margin-top:0; }
+.fname { font-size:34px; font-weight:400; margin:0 0 8px; padding-bottom:4px; border-bottom:1px solid currentColor; display:inline-block; }
+.trow { padding:16px 0; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr auto; gap:12px 24px; align-items:center; }
+.trow .label { font-size:19px; font-weight:500; }
+.strip { display:flex; gap:8px; flex-wrap:wrap; grid-column:1 / -1; }
+.strip .cellwrap { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:15px; color:var(--ink2); }
+.strip .slot { width:40px; height:40px; }
+.strip.closed { padding-bottom:8px; border-bottom:2px solid var(--ink); align-self:flex-start; }
+.act {
+  min-height:52px; min-width:160px; padding:0 24px; border-radius:4px; font-size:19px; font-weight:500;
+  background:var(--stage); border:1px solid var(--border-strong);
+}
+.act:hover { background:var(--muted); }
+.act.full { border-color:var(--ink); }
+.primary {
+  min-height:52px; padding:0 24px; border-radius:4px; border:1px solid var(--accent);
+  background:var(--accent); color:var(--on-accent); font-size:19px; font-weight:700;
+}
+.msg { grid-column:1 / -1; font-size:19px; }
+.msg.problem { color:var(--problem); }
+.msg.ink { color:var(--ink); }
+.field { background:var(--muted); border:1px solid var(--border); border-radius:4px; min-height:52px; padding:12px 16px; width:100%; font-size:19px; }
+textarea.field { min-height:96px; resize:vertical; color:var(--pencil-blue); text-wrap:pretty; }
+.stepper { display:flex; align-items:center; gap:8px; }
+.stepper button { min-width:52px; min-height:52px; border-radius:4px; border:1px solid var(--border-strong); background:var(--stage); font-size:24px; }
+.stepper button:hover { background:var(--muted); }
+.stepper.small button { min-width:44px; min-height:44px; font-size:19px; }
+.bigmin { font-size:64px; font-weight:500; min-width:180px; text-align:center; line-height:1.15; }
+.rowflex { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.sessions { margin:0; padding:0; list-style:none; }
+.sessions li { padding:12px 0; border-top:1px solid var(--border); display:grid; grid-template-columns:120px 1fr; gap:12px; }
+.note-kid { color:var(--pencil-blue); text-wrap:pretty; }
+.note-parent { color:var(--pencil-red); text-wrap:pretty; }
+.rv { padding:16px 0; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr auto; gap:12px 16px; align-items:center; }
+.rv .label { font-size:19px; font-weight:500; }
+.rv .state-w { color:var(--waiting); font-size:15px; }
+.btns { display:flex; gap:8px; }
+.count-focal { font-size:44px; font-weight:700; line-height:1.15; margin:0 0 8px; }
+.limits { width:100%; border-collapse:collapse; }
+.limits td { padding:8px 0; border-top:1px solid var(--border); }
+.limits td:first-child { font-size:19px; font-weight:500; }
+.pad { display:grid; grid-template-columns:repeat(3, 72px); gap:8px; margin:16px 0; }
+.pad button { min-height:60px; font-size:24px; border-radius:4px; border:1px solid var(--border-strong); background:var(--stage); }
+.dots { display:flex; gap:12px; margin:16px 0 0; }
+.dots span { width:20px; height:20px; border:1px solid var(--border-strong); border-radius:4px; background:var(--muted); }
+.dots span.on { background:var(--ink); border-color:var(--ink); }
+
+/* Lock screen */
+.lock { position:relative; margin:0 24px 24px; min-width:1100px; height:780px; border-radius:8px; overflow:hidden; background:#151a1f; color:rgba(255,255,255,0.94);
+  font-family:-apple-system, "SF Pro Text", system-ui, sans-serif; }
+.lock svg.wall { position:absolute; inset:0; width:100%; height:100%; }
+.lock .col { position:absolute; left:48px; top:40px; width:360px; }
+.lk-status { position:absolute; top:12px; right:24px; font-size:15px; opacity:.9; }
+.lk-inline { font-size:17px; font-weight:600; opacity:.92; }
+.lk-date { font-size:22px; font-weight:600; margin-top:8px; }
+.lk-clock { font-size:124px; font-weight:700; line-height:1; letter-spacing:-2px; margin:4px 0 24px; font-variant-numeric:tabular-nums; }
+.lk-widgets { display:flex; flex-direction:column; gap:12px; }
+.w-rect { background:rgba(255,255,255,0.13); border-radius:8px; padding:12px 16px; }
+.w-rect .l1 { display:flex; justify-content:space-between; font-size:19px; font-weight:700; }
+.w-days { display:flex; gap:6px; margin:8px 0 4px; align-items:flex-end; }
+.w-day { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; opacity:.85; }
+.w-day i { width:14px; height:14px; border:1.5px solid rgba(255,255,255,0.9); border-radius:2px; position:relative; overflow:hidden; display:block; }
+.w-day i.met { background:rgba(255,255,255,0.94); }
+.w-day i.part::after { content:""; position:absolute; left:0; right:0; bottom:0; height:50%; background:rgba(255,255,255,0.94); }
+.w-day i.future { border-style:dotted; opacity:.55; }
+.w-rect .l3 { font-size:15px; opacity:.85; }
+.w-circles { display:flex; gap:12px; }
+.w-circ { width:72px; height:72px; border-radius:50%; background:rgba(255,255,255,0.13); display:flex; align-items:center; justify-content:center; position:relative; }
+.w-circ svg { position:absolute; inset:0; }
+.w-circ b { font-size:26px; font-weight:700; }
+.lk-asof { font-size:13px; opacity:.75; margin-top:8px; }
+.lk-hint { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); font-size:15px; opacity:.75; }
+
+[hidden] { display:none; }
+@media (prefers-reduced-motion: reduce) {
+  .float, .toast { transform:none; transition:opacity 100ms ease-out; }
+  .scrim.open .float.in, .toast.show { transform:translate(0,0); }
+  .toast, .toast.show { transform:translateX(-50%); }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="navigation" aria-label="Prototype">
+  <div class="tb-group" style="align-items:center;gap:24px">
+    <a href="../index.html">All prototypes</a>
+    <span class="modules"><b>Allowance</b> · Schedule, later</span>
+  </div>
+  <div class="tb-group">
+    <button class="quiet" id="themeBtn" aria-pressed="false">Evening</button>
+    <button class="quiet" id="lockBtn" aria-pressed="false">Lock Screen</button>
+  </div>
+</div>
+
+<main class="stage" id="appView">
+  <div class="head">
+    <div>
+      <h1 class="display">Week of 14 December</h1>
+      <div class="meta" id="subline"></div>
+    </div>
+    <div class="right">
+      <button class="quiet parent-btn" id="parentBtn"></button>
+      <div class="meta" id="sync">Saved on this iPad. Synced with the household server at 6:40 pm.</div>
+    </div>
+  </div>
+  <div class="board" id="board" role="grid" aria-label="Week board"></div>
+  <div class="legend meta">
+    <span><span class="slot approved"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="2"><path d="M3 7.5l2.5 2.5L11 4"/></svg></span>Approved</span>
+    <span><span class="slot waiting"></span>Waiting for a parent</span>
+    <span><span class="slot declined"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="2"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>Not approved</span>
+    <span><span class="pbar met"><i style="width:100%"></i></span>Practice goal met</span>
+    <span><span class="pbar"><i style="width:50%"></i></span>Practiced, under goal</span>
+    <span><span class="pbar"></span>No practice</span>
+    <span>Practice is recorded here and never added to the balance.</span>
+  </div>
+</main>
+
+<section class="lock" id="lockView" hidden aria-label="iPad Lock Screen preview"></section>
+
+<div class="scrim" id="scrim"><div class="float" id="float" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYFULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DATES = [14,15,16,17,18,19,20];
+const TODAY = 3;
+const CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="2"><path d="M3 7.5l2.5 2.5L11 4"/></svg>';
+const CHECK_BIG = '<svg width="24" height="24" viewBox="0 0 14 14" fill="none" stroke-width="1.8"><path d="M3 7.5l2.5 2.5L11 4"/></svg>';
+const CROSS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke-width="2"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
+
+const S = {
+  base: 5,
+  parent: false,
+  parentName: 'Dad',
+  paid: false,
+  tasks: {
+    dish:  { name:'Unload dishwasher',      short:'Dishes',   log:'Log dishes',   cap:3, rate:1.5 },
+    dog:   { name:'Feed and brush the dog', short:'Dog care', log:'Log dog care', cap:7, rate:1 },
+    play:  { name:'Tidy playroom',          short:'Playroom', log:'Log playroom', cap:2, rate:2 },
+    bed:   { name:'Make bed',               short:'Bed',      log:'Log bed',      cap:5, rate:0.5 },
+    table: { name:'Set dinner table',       short:'Table',    log:'Log table',    cap:4, rate:1 }
+  },
+  kids: [
+    { id:'ada',  name:'Ada',  pig:'--kid-pine',     inst:'Violin', goal:20, piece:'Minuet in G',   tasks:['dish','dog','bed','table'] },
+    { id:'theo', name:'Theo', pig:'--kid-sienna',   inst:'Piano',  goal:15, piece:'Sonatina in C', tasks:['dish','play','bed','table'] },
+    { id:'mila', name:'Mila', pig:'--kid-prussian', inst:'Cello',  goal:15, piece:'Lightly Row',   tasks:['dog','bed','play'] }
+  ],
+  entries: [],
+  practice: {
+    ada:  [{m:25,note:'Shifts to third position felt cleaner.',pnote:'Lovely tone on the opening.'},{m:20,note:'Bow kept drifting toward the bridge.'},{m:18,note:'Ran out of time before scales.'},{m:22,note:'Bars 9 to 12 are almost there.'},null,null,null],
+    theo: [{m:15,note:'Left hand in bar 4 is slow.'},{m:0},{m:12,note:'Played it hands together once.',pnote:'Heard it from the kitchen. Steady.'},null,null,null,null],
+    mila: [{m:15,note:'Open strings sound even.'},{m:16,note:'Fourth finger is getting stronger.'},{m:0},null,null,null,null]
+  }
+};
+let uid = 1;
+function add(kid, task, day, status) { S.entries.push({ id:uid++, kid, task, day, status, note:'' }); }
+[['dish',0,'approved'],['dish',1,'approved'],['dish',2,'approved'],['dog',0,'approved'],['dog',1,'approved'],['dog',2,'approved'],['dog',3,'waiting'],['bed',0,'approved'],['bed',1,'approved'],['bed',3,'waiting'],['table',1,'approved']].forEach(e=>add('ada',...e));
+[['play',0,'approved'],['play',2,'approved'],['bed',0,'approved'],['bed',2,'approved'],['table',0,'approved'],['table',1,'approved'],['table',3,'waiting'],['dish',1,'approved']].forEach(e=>add('theo',...e));
+[['dog',1,'approved'],['dog',2,'approved'],['bed',0,'approved'],['bed',1,'approved'],['bed',2,'approved'],['bed',3,'approved'],['play',2,'waiting']].forEach(e=>add('mila',...e));
+
+const $ = s => document.querySelector(s);
+const money = n => '$' + n.toFixed(2);
+const kidById = id => S.kids.find(k => k.id === id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function counted(kid, task) { return S.entries.filter(e => e.kid === kid && e.task === task && e.status !== 'declined'); }
+function approvedSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'approved').reduce((a, e) => a + S.tasks[e.task].rate, 0); }
+function waitingSum(kid) { return S.entries.filter(e => e.kid === kid && e.status === 'waiting').reduce((a, e) => a + S.tasks[e.task].rate, 0); }
+function waitingAll() { return S.entries.filter(e => e.status === 'waiting'); }
+function balance(kid) { return S.base + approvedSum(kid); }
+function practicedDays(k) { return S.practice[k.id].slice(0, TODAY + 1).filter(p => p && p.m > 0).length; }
+function practicedToday(k) { const p = S.practice[k.id][TODAY]; return p && p.m > 0; }
+
+function slot(st, big) { return `<span class="slot ${st}">${st==='approved'?(big?CHECK_BIG:CHECK):st==='declined'?CROSS:''}</span>`; }
+function stateWord(st) { return st==='approved'?'approved':st==='waiting'?'waiting for a parent':'not approved'; }
+
+/* ---------- Board ---------- */
+function renderBoard() {
+  const b = $('#board');
+  let h = '<div></div>';
+  DAYS.forEach((d, i) => { h += `<div class="dh ${i===TODAY?'today':''}" role="columnheader">${d} ${DATES[i]}<small>${i===TODAY?'Today':'&nbsp;'}</small></div>`; });
+  h += '<div class="dh" style="text-align:right" role="columnheader">Week total<small>Base plus approved tasks</small></div>';
+  S.kids.forEach(k => {
+    h += `<div class="kidcell band-top">
+      <button class="kidname" style="color:var(${k.pig})" data-sheet="${k.id}" aria-label="Open ${k.name}'s week">${k.name}</button>
+      <span class="meta">Open ${k.name}'s tasks</span>
+      <span class="meta">${k.inst} practice<br>Goal ${k.goal} min a day</span>
+    </div>`;
+    for (let i = 0; i < 7; i++) {
+      const es = S.entries.filter(e => e.kid === k.id && e.day === i);
+      let inner = es.map(e => `<span class="entry" title="${S.tasks[e.task].name}, ${stateWord(e.status)}">${slot(e.status)}<span>${S.tasks[e.task].short}</span></span>`).join('');
+      if (i === TODAY && !S.paid) inner += `<button class="log-today" data-sheet="${k.id}">Log a task</button>`;
+      h += `<div class="cell chores band-top ${i===TODAY?'today':''}" aria-label="${k.name}, ${DAYFULL[i]} chores">${inner}</div>`;
+    }
+    const w = waitingSum(k.id);
+    h += `<div class="total band-top">
+      <div class="balance num">${money(balance(k.id))}</div>
+      <div class="meta">${money(S.base)} base + ${money(approvedSum(k.id))} tasks</div>
+      ${S.paid ? '<div class="paid">Paid for the week</div>' : (w ? `<div class="meta wait">${money(w)} waiting for a parent</div>` : '')}
+    </div>`;
+    for (let i = 0; i < 7; i++) {
+      const p = S.practice[k.id][i];
+      let inner = '';
+      if (i > TODAY) inner = '';
+      else if (i === TODAY && !p) inner = `<button class="pbtn" data-practice="${k.id}"><span class="plog">Log practice</span></button>`;
+      else if (!p || p.m === 0) inner = `<div class="pmin none">None</div><div class="pbar"></div><div class="pword">No practice</div>`;
+      else {
+        const met = p.m >= k.goal, pct = Math.min(100, Math.round(p.m / k.goal * 100));
+        const body = `<div class="pmin num">${p.m} min</div><div class="pbar ${met?'met':''}"><i style="width:${pct}%"></i></div><div class="pword ${met?'met':''}">${met?'Goal met':'Under goal'}</div>`;
+        inner = i === TODAY ? `<button class="pbtn" data-practice="${k.id}" aria-label="Edit today's practice">${body}</button>` : body;
+      }
+      h += `<div class="cell practice ${i===TODAY?'today':''}" aria-label="${k.name}, ${DAYFULL[i]} practice">${inner}</div>`;
+    }
+    h += `<div class="ptotal"><div style="font-size:19px;font-weight:500" class="num">${practicedDays(k)} of ${TODAY+1} days</div><div class="meta">Practice, not paid</div></div>`;
+  });
+  b.innerHTML = h;
+  const n = waitingAll().length;
+  $('#parentBtn').textContent = S.parent ? (n ? `Review: ${n} waiting` : 'Parent review') : (n ? `${n} ${n===1?'item':'items'} waiting for a parent` : 'Parent review');
+  $('#subline').textContent = `Thursday 17 December · Base allowance ${money(S.base)} each week`;
+}
+
+/* ---------- Float ---------- */
+let floatType = null, floatArg = null;
+function openFloat(type, arg) {
+  floatType = type; floatArg = arg;
+  renderFloat();
+  $('#scrim').classList.add('open');
+  requestAnimationFrame(() => $('#float').classList.add('in'));
+  setTimeout(() => { const f = $('#float').querySelector('[data-autofocus]') || $('#float').querySelector('button'); f && f.focus(); }, 30);
+}
+function closeFloat() {
+  $('#float').classList.remove('in'); $('#scrim').classList.remove('open'); floatType = null;
+}
+function renderFloat() {
+  const f = $('#float');
+  const close = '<button class="quiet close" data-close>Close</button>';
+  if (floatType === 'sheet') f.innerHTML = close + sheetHTML(kidById(floatArg));
+  if (floatType === 'practice') f.innerHTML = close + practiceHTML(kidById(floatArg));
+  if (floatType === 'pass') f.innerHTML = close + passHTML();
+  if (floatType === 'review') f.innerHTML = close + reviewHTML();
+  f.setAttribute('aria-label', floatType);
+}
+
+let msgs = {};
+function sheetHTML(k) {
+  const w = waitingSum(k.id);
+  let h = `<h2 class="display fname" style="color:var(${k.pig})">${k.name}</h2>
+    <div class="balance num" style="margin-top:12px">${money(balance(k.id))} this week</div>
+    <div class="meta" style="margin-bottom:24px">${money(S.base)} base + ${money(approvedSum(k.id))} approved tasks${w?` · ${money(w)} waiting for a parent`:''}</div>`;
+  k.tasks.forEach(tid => {
+    const t = S.tasks[tid], used = counted(k.id, tid), full = used.length >= t.cap;
+    let strip = '';
+    for (let i = 0; i < t.cap; i++) {
+      const e = used[i];
+      strip += `<span class="cellwrap">${e ? slot(e.status, true) : slot('empty', true)}<span>${e ? DAYS[e.day] : '&nbsp;'}</span></span>`;
+    }
+    const m = msgs[k.id + tid];
+    h += `<div class="trow">
+      <div><div class="label">${t.name}</div><div class="meta num">${money(t.rate)} each · ${used.length} of ${t.cap} this week</div></div>
+      ${S.paid ? '<span class="meta">Week settled</span>' : full
+        ? `<button class="act full" data-full="${k.id}|${tid}">Full this week</button>`
+        : `<button class="act" data-log="${k.id}|${tid}">${t.log}</button>`}
+      <div class="strip ${full?'closed':''}" aria-label="${used.length} of ${t.cap} used">${strip}</div>
+      ${full && !m ? `<div class="msg ink">${t.short} is full for this week. It opens again Monday.</div>` : ''}
+      ${m ? `<div class="msg ${m.tone}">${m.text}</div>` : ''}
+    </div>`;
+  });
+  h += `<h2>Practice</h2>
+    <div class="rowflex" style="justify-content:space-between">
+      <div><div style="font-size:19px;font-weight:500" class="num">${practicedDays(k)} of ${TODAY+1} days so far · ${k.piece}</div>
+      <div class="meta">Practice is recorded, not paid. It never changes the balance.</div></div>
+      <button class="act" data-practice="${k.id}">${practicedToday(k)?'Edit today\u2019s practice':'Log practice'}</button>
+    </div>`;
+  return h;
+}
+
+let draft = null;
+function practiceHTML(k) {
+  const cur = S.practice[k.id][TODAY];
+  if (!draft || draft.kid !== k.id) draft = { kid:k.id, m: cur ? cur.m : k.goal, piece: cur && cur.piece || k.piece, note: cur && cur.note || '' };
+  let sess = '';
+  for (let i = TODAY; i >= 0; i--) {
+    const p = S.practice[k.id][i];
+    if (i === TODAY && !p) continue;
+    sess += `<li><span class="num" style="font-weight:500">${DAYFULL[i]}</span><div>${!p || p.m === 0 ? `${DAYFULL[i]}: no practice.` : `<span class="num">${p.m} minutes</span> on ${esc(p.piece || k.piece)}. Goal was ${k.goal}.`}
+      ${p && p.note ? `<div class="note-kid">${esc(p.note)}</div>` : ''}${p && p.pnote ? `<div class="note-parent">Parent: ${esc(p.pnote)}</div>` : ''}</div></li>`;
+  }
+  return `<h2 class="display fname" style="color:var(${k.pig})">${k.name}</h2>
+    <div class="meta" style="margin-bottom:24px">${k.inst} · goal ${k.goal} minutes · practice is not paid</div>
+    <h2>Minutes today</h2>
+    <div class="stepper">
+      <button data-min="-5" aria-label="5 fewer minutes">−5</button><button data-min="-1" aria-label="1 fewer minute">−1</button>
+      <div class="bigmin num" aria-live="polite">${draft.m}</div>
+      <button data-min="1" aria-label="1 more minute">+1</button><button data-min="5" aria-label="5 more minutes">+5</button>
+    </div>
+    <div class="meta" style="margin-top:8px">${draft.m >= k.goal ? 'At or above the goal.' : `${k.goal - draft.m} minutes under the goal. That still counts as practice.`}</div>
+    <h2>Piece</h2>
+    <input class="field" id="pPiece" value="${esc(draft.piece)}" aria-label="Piece">
+    <h2>Note</h2>
+    <textarea class="field" id="pNote" placeholder="What went well? What needs work?" aria-label="Practice note">${esc(draft.note)}</textarea>
+    <div class="rowflex" style="margin-top:24px;justify-content:space-between">
+      <button class="primary" data-savepractice="${k.id}" data-autofocus>Log ${draft.m} minutes on ${esc(draft.piece)}</button>
+      ${cur ? `<button class="quiet" data-clearpractice="${k.id}">Remove today\u2019s entry</button>` : ''}
+    </div>
+    <h2>This week</h2><ul class="sessions">${sess || '<li><span></span><span>Nothing logged yet this week.</span></li>'}</ul>`;
+}
+
+let code = '';
+function passHTML() {
+  let dots = ''; for (let i = 0; i < 4; i++) dots += `<span class="${i < code.length ? 'on' : ''}"></span>`;
+  let pad = ''; [1,2,3,4,5,6,7,8,9].forEach(n => pad += `<button data-digit="${n}">${n}</button>`);
+  pad += `<button data-digit="back" aria-label="Delete">⌫</button><button data-digit="0">0</button><span></span>`;
+  return `<h2>Parent review</h2>
+    <div class="meta">Enter the parent passcode. Passcode 1234 for this prototype.</div>
+    <div class="dots" aria-label="${code.length} of 4 digits">${dots}</div>
+    ${msgs.pass ? `<div class="msg problem" style="margin-top:12px">${msgs.pass}</div>` : ''}
+    <div class="pad">${pad}</div>
+    <div class="rowflex"><button class="primary" data-unlock>Unlock</button><button class="quiet" data-unlockfast>Unlock without passcode, for testing</button></div>`;
+}
+
+function reviewHTML() {
+  const w = waitingAll();
+  let h = `<div class="count-focal num">${w.length ? `${w.length} ${w.length===1?'item':'items'} waiting for a parent` : 'Nothing waiting for a parent'}</div>
+    <div class="rowflex meta" style="margin-bottom:8px">Reviewing as
+      <button class="quiet" data-who="Dad" aria-pressed="${S.parentName==='Dad'}">Dad</button>
+      <button class="quiet" data-who="Mom" aria-pressed="${S.parentName==='Mom'}">Mom</button></div>`;
+  w.forEach(e => {
+    const k = kidById(e.kid), t = S.tasks[e.task];
+    h += `<div class="rv">
+      <div><div class="label">${k.name}: ${t.name}</div><div class="state-w num">${DAYFULL[e.day]} · ${money(t.rate)} · waiting for a parent</div></div>
+      <div class="btns"><button class="act" style="min-width:120px" data-approve="${e.id}">Approve</button><button class="act" style="min-width:120px" data-decline="${e.id}">Decline</button></div>
+      <input class="field" id="note${e.id}" placeholder="Optional note for ${k.name}" aria-label="Note for ${k.name}" style="grid-column:1/-1;min-height:44px;font-size:17px">
+    </div>`;
+  });
+  h += `<h2>Allowance and weekly limits</h2>
+    <table class="limits"><tr><td>Base allowance</td><td class="meta">per kid, each week</td><td>${stepper('base', money(S.base))}</td><td></td></tr>`;
+  Object.entries(S.tasks).forEach(([id, t]) => {
+    h += `<tr><td>${t.name}</td><td class="meta num">${t.cap} a week</td><td>${stepper('cap:'+id, t.cap + ' a week')}</td><td>${stepper('rate:'+id, money(t.rate))}</td></tr>`;
+  });
+  h += `</table><h2>Weekly payout</h2>`;
+  S.kids.forEach(k => {
+    h += `<div class="rv"><div class="label">${S.paid ? `Paid ${k.name}` : `Pay ${k.name}`} <span class="num">${money(balance(k.id))}</span> for the week of 14 December</div><div class="meta num">${money(S.base)} + ${money(approvedSum(k.id))}</div></div>`;
+  });
+  if (msgs.settle) h += `<div class="msg problem" style="margin:12px 0">${msgs.settle}</div>`;
+  h += `<div class="rowflex" style="margin-top:16px">${S.paid ? '<span style="color:var(--done);font-size:19px;font-weight:500">Paid. The week of 14 December is ruled off.</span>' : '<button class="primary" data-settle>Settle the week of 14 December</button>'}
+      <button class="quiet" data-lockparent>Leave parent review</button></div>
+    <div class="mono meta" style="margin-top:24px">server home.lan:8420 · ledger 7c3e91a</div>`;
+  return h;
+}
+function stepper(key, label) {
+  return `<div class="stepper small"><button data-step="${key}|-1" aria-label="Decrease">−</button><span class="num" style="min-width:96px;text-align:center">${label}</span><button data-step="${key}|1" aria-label="Increase">+</button></div>`;
+}
+
+/* ---------- Toast ---------- */
+let tt;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 3600); }
+
+/* ---------- Actions ---------- */
+function refresh() { renderBoard(); if (floatType) renderFloat(); renderLock(); }
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) { if (ev.target.id === 'scrim') closeFloat(); return; }
+  const d = t.dataset;
+  if ('close' in d) return closeFloat();
+  if (d.sheet) { msgs = {}; return openFloat('sheet', d.sheet); }
+  if (d.practice) { draft = null; return openFloat('practice', d.practice); }
+  if (d.log) {
+    const [kid, tid] = d.log.split('|'), task = S.tasks[tid];
+    if (counted(kid, tid).length >= task.cap) { msgs[kid+tid] = { tone:'problem', text:`${task.short} is full this week. Ask a parent if this one should count.` }; return refresh(); }
+    add(kid, tid, TODAY, 'waiting'); msgs[kid+tid] = { tone:'ink', text:`${task.short} logged. Waiting for a parent.` };
+    toast(`${task.short} logged. Waiting for a parent.`); return refresh();
+  }
+  if (d.full) { const [kid, tid] = d.full.split('|'); msgs[kid+tid] = { tone:'problem', text:`${S.tasks[tid].short} is full this week. Ask a parent if this one should count.` }; return refresh(); }
+  if (d.min) { const k = kidById(floatArg); syncDraft(); draft.m = Math.max(0, Math.min(180, draft.m + +d.min)); return renderFloat(); }
+  if (d.savepractice) {
+    const k = kidById(d.savepractice); syncDraft();
+    const prev = S.practice[k.id][TODAY];
+    S.practice[k.id][TODAY] = { m:draft.m, piece:draft.piece || k.piece, note:draft.note, pnote: prev && prev.pnote };
+    closeFloat(); draft = null;
+    toast(S.practice[k.id][TODAY].m ? `${S.practice[k.id][TODAY].m} minutes on ${S.practice[k.id][TODAY].piece}. Goal was ${k.goal}.` : 'No practice logged today.');
+    return refresh();
+  }
+  if (d.clearpractice) { S.practice[d.clearpractice][TODAY] = null; draft = null; closeFloat(); toast('No practice logged today.'); return refresh(); }
+  if (t.id === 'parentBtn') { if (S.parent) return openFloat('review'); code = ''; msgs = {}; return openFloat('pass'); }
+  if (d.digit) { if (d.digit === 'back') code = code.slice(0, -1); else if (code.length < 4) code += d.digit; msgs.pass = ''; if (code.length === 4) return tryUnlock(); return renderFloat(); }
+  if ('unlock' in d) return tryUnlock();
+  if ('unlockfast' in d) { S.parent = true; msgs = {}; renderBoard(); return openFloat('review'); }
+  if (d.who) { S.parentName = d.who; return renderFloat(); }
+  if (d.approve) {
+    const e = S.entries.find(x => x.id === +d.approve); e.status = 'approved';
+    toast(`Approved by ${S.parentName}. ${money(S.tasks[e.task].rate)} added to ${kidById(e.kid).name}'s week.`); return refresh();
+  }
+  if (d.decline) {
+    const e = S.entries.find(x => x.id === +d.decline); const n = ($('#note' + e.id).value || '').trim();
+    e.status = 'declined'; e.note = n;
+    toast(n ? `Not approved. ${S.parentName}'s note: ${n}` : `Not approved. ${S.tasks[e.task].short} opens a slot again for ${kidById(e.kid).name}.`); return refresh();
+  }
+  if (d.step) {
+    const [key, dir] = d.step.split('|'), s = +dir;
+    if (key === 'base') S.base = Math.max(0, S.base + s * 0.5);
+    else { const [f, id] = key.split(':'); const tk = S.tasks[id];
+      if (f === 'cap') { const minCap = Math.max(1, ...S.kids.map(k => counted(k.id, id).length)); tk.cap = Math.max(minCap, Math.min(14, tk.cap + s)); }
+      if (f === 'rate') tk.rate = Math.max(0, Math.round((tk.rate + s * 0.25) * 100) / 100); }
+    return refresh();
+  }
+  if ('settle' in d) {
+    const w = waitingAll().length;
+    if (w) { msgs.settle = `${w} ${w===1?'item is':'items are'} still waiting for a parent. Approve or decline them first.`; return renderFloat(); }
+    S.paid = true; msgs.settle = ''; toast('Paid for the week of 14 December.'); return refresh();
+  }
+  if ('lockparent' in d) { S.parent = false; closeFloat(); return refresh(); }
+});
+document.addEventListener('input', ev => { if (ev.target.id === 'pPiece' || ev.target.id === 'pNote') syncDraft(); });
+function syncDraft() { if (!draft) return; const p = $('#pPiece'), n = $('#pNote'); if (p) draft.piece = p.value; if (n) draft.note = n.value;
+  const b = document.querySelector('[data-savepractice]'); if (b) b.textContent = `Log ${draft.m} minutes on ${draft.piece || 'this piece'}`; }
+function tryUnlock() {
+  if (code === '1234') { S.parent = true; code = ''; msgs = {}; renderBoard(); return openFloat('review'); }
+  msgs.pass = 'That passcode didn\u2019t match. Try again.'; code = ''; renderFloat();
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && floatType) closeFloat();
+  if (floatType === 'pass' && /^[0-9]$/.test(ev.key)) { if (code.length < 4) code += ev.key; if (code.length === 4) tryUnlock(); else renderFloat(); }
+});
+
+/* ---------- Theme & lock ---------- */
+$('#themeBtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#themeBtn').textContent = dark ? 'Day' : 'Evening';
+  $('#themeBtn').setAttribute('aria-pressed', dark);
+};
+$('#lockBtn').onclick = () => {
+  const on = $('#lockView').hidden;
+  $('#lockView').hidden = !on; $('#appView').hidden = on;
+  $('#lockBtn').textContent = on ? 'Back to the app' : 'Lock Screen';
+  $('#lockBtn').setAttribute('aria-pressed', on);
+  renderLock();
+};
+
+function renderLock() {
+  const L = $('#lockView'); if (L.hidden) return;
+  const practiced = S.kids.filter(practicedToday).length, w = waitingAll().length;
+  let rects = '', circs = '';
+  S.kids.forEach(k => {
+    let cells = '';
+    for (let i = 0; i < 7; i++) {
+      const p = S.practice[k.id][i];
+      const cls = i > TODAY || (i === TODAY && !p) ? (i > TODAY ? 'future' : '') : (p.m >= k.goal ? 'met' : p.m > 0 ? 'part' : '');
+      cells += `<span class="w-day"><i class="${cls}"></i>${'MTWTFSS'[i]}</span>`;
+    }
+    const kw = S.entries.filter(e => e.kid === k.id && e.status === 'waiting').length;
+    const p = S.practice[k.id][TODAY];
+    rects += `<div class="w-rect" aria-label="${k.name} widget"><div class="l1"><span>${k.name}</span><span class="num">${money(balance(k.id))}</span></div>
+      <div class="w-days">${cells}</div>
+      <div class="l3 num">${p && p.m ? `Practiced ${p.m} min today` : 'No practice logged today'}${kw ? ` · ${kw} waiting` : ''}</div></div>`;
+    const frac = Math.min(1, (p ? p.m : 0) / k.goal), C = 2 * Math.PI * 32;
+    circs += `<div class="w-circ" aria-label="${k.name}, ${p ? p.m : 0} of ${k.goal} minutes today"><svg viewBox="0 0 72 72" width="72" height="72">
+      <circle cx="36" cy="36" r="32" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="5"/>
+      <circle cx="36" cy="36" r="32" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="5" stroke-linecap="butt"
+        stroke-dasharray="${C * frac} ${C}" transform="rotate(-90 36 36)"/></svg><b>${k.name[0]}</b></div>`;
+  });
+  L.innerHTML = `<svg class="wall" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1200" height="780" fill="#151a1f"/>
+      <path d="M0 520 C200 440 360 470 560 420 C760 370 960 430 1200 380 L1200 780 L0 780Z" fill="#1c2329"/>
+      <path d="M0 610 C240 560 420 600 640 560 C860 520 1020 580 1200 540 L1200 780 L0 780Z" fill="#222a31"/>
+      <path d="M0 690 C300 660 560 700 820 670 C1000 650 1100 680 1200 660 L1200 780 L0 780Z" fill="#283139"/>
+      <circle cx="930" cy="170" r="46" fill="#2a3239"/></svg>
+    <div class="lk-status num">6:40 pm · Wi-Fi · 82%</div>
+    <div class="col">
+      <div class="lk-inline num">${practiced} of ${S.kids.length} practiced · ${w} waiting for a parent</div>
+      <div class="lk-date">Thursday 17 December</div>
+      <div class="lk-clock">6:40</div>
+      <div class="lk-widgets">${rects}<div class="w-circles">${circs}</div></div>
+      <div class="lk-asof">Allowance, as of 6:40 pm</div>
+    </div>
+    <div class="lk-hint">Widgets are read-only. Unlock to log or approve.</div>`;
+}
+
+renderBoard();
+</script>
+</body>
+</html>

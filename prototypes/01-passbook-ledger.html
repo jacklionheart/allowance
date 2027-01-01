@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allowance · The passbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --desk:#F7F2EA;--stage:#FFFCF6;--muted:#EEE6DA;--border:#DCD1C1;--border-strong:#B9AC99;
+  --ink:#231B16;--ink2:#6B5F54;--accent:#722F37;--on-accent:#FFFCF6;
+  --done:#2D6A4F;--waiting:#7A5F24;--waiting-fill:#B0812A;--problem:#A64038;
+  --pencil-red:#C23B32;--pencil-blue:#2F5DA8;--in-tune:#2F7469;
+  --kid-pine:#1B4332;--kid-sienna:#9A4A20;--kid-prussian:#245A8A;--kid-plum:#7A4576;
+  --scrim:rgba(35,27,22,0.32);
+}
+[data-theme="dark"]{
+  --desk:#1D1814;--stage:#29221C;--muted:#342B24;--border:#463B32;--border-strong:#65574A;
+  --ink:#F2EADF;--ink2:#B8AC9C;--accent:#D98A93;--on-accent:#1D1814;
+  --done:#8CC4A8;--waiting:#D9B36A;--waiting-fill:#9A7428;--problem:#E58A7F;
+  --pencil-red:#E58A7F;--pencil-blue:#8DB4E0;--in-tune:#8CC4A8;
+  --kid-pine:#7FB89A;--kid-sienna:#E0996B;--kid-prussian:#8DB4E0;--kid-plum:#CFA0CB;
+  --scrim:rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:17px;line-height:1.4;font-variant-numeric:tabular-nums;transition:background-color 100ms ease-out,color 100ms ease-out}
+button,input,textarea{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.display{font-family:"Old Standard TT",Georgia,serif;font-style:normal;line-height:1.15;font-weight:400}
+.mono{font-family:"Spline Sans Mono",ui-monospace,monospace;font-size:15px}
+
+.app{display:grid;grid-template-columns:340px 1fr;gap:24px;min-height:100vh;padding:20px 24px}
+/* Left column */
+.side{display:flex;flex-direction:column;gap:8px;position:sticky;top:20px;height:calc(100vh - 40px)}
+.house{padding:4px 12px 4px}
+.house h1{font-size:32px;text-wrap:balance}
+.house p{font-size:17px;color:var(--ink2);margin-top:2px}
+.kids{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.kid{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:4px;min-height:52px;transition:background-color 100ms ease-out}
+.kid:hover{background:color-mix(in srgb,var(--muted) 55%,transparent)}
+.kid[aria-current="true"]{background:var(--muted)}
+.kid .name{font-size:30px;padding-bottom:4px;border-bottom:1px solid currentColor;display:block}
+.kid .bal{display:block;font-size:38px;font-weight:700;margin-top:6px;line-height:1.1;color:var(--ink)}
+.kid .bal small{font-size:17px;font-weight:400;color:var(--ink2)}
+.kid .meta{display:block;font-size:16px;color:var(--ink2);margin-top:2px}
+.kid .meta.w{color:var(--waiting)}
+.side .spacer{flex:1}
+.quiet{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:4px;border:1px solid var(--border-strong);font-size:17px;font-weight:500;color:var(--ink);background:transparent;transition:background-color 100ms ease-out}
+.btn:hover{background:var(--muted)}
+.btn.big{min-height:52px;font-size:19px}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent)}
+.btn.plain{border-color:transparent;color:var(--ink2)}
+.btn.plain:hover{color:var(--ink)}
+a.btn{text-decoration:none}
+
+/* Stage */
+.stage{background:var(--stage);border:1px solid var(--border);border-radius:8px;padding:32px 40px 48px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.head .who .name{font-size:34px;display:inline-block;padding-bottom:4px;border-bottom:1px solid currentColor}
+.head .who h2{font-size:24px;margin-top:12px}
+.head .who p{color:var(--ink2);font-size:17px;margin-top:4px}
+.head .total{text-align:right}
+.head .total .bal{font-size:44px;font-weight:700;line-height:1.1}
+.head .total .lbl{font-size:19px;color:var(--ink2)}
+.head .total .btn{margin-top:12px}
+h3.section{font-size:19px;font-weight:700;margin:48px 0 16px}
+h3.section.first{margin-top:32px}
+
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:grid;grid-template-columns:minmax(180px,1.2fr) auto minmax(150px,auto);align-items:center;gap:24px;width:100%;min-height:60px;padding:8px 12px;border-radius:4px;text-align:left;transition:background-color 100ms ease-out}
+.task:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}
+.task .label{font-size:19px;font-weight:500;text-wrap:pretty}
+.task .label small{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
+.slots{display:flex;gap:8px;align-items:flex-end}
+.slotcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slotcol span{font-size:15px;color:var(--ink2)}
+.cell{width:32px;height:32px;border-radius:4px;background:var(--muted);border:1px solid var(--border-strong);position:relative;overflow:hidden;transition:background-color 100ms ease-out}
+.cell.done{background:var(--done);border-color:var(--done)}
+.cell.done::after{content:"";position:absolute;left:11px;top:6px;width:7px;height:14px;border:solid var(--stage);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cell.wait{border-color:var(--waiting-fill)}
+.cell.wait::before{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--waiting-fill)}
+.cell.today{border:2px solid var(--ink)}
+.closing{width:1px;align-self:stretch;background:var(--ink);margin-left:4px}
+.count{font-size:19px;font-weight:500;text-align:right;white-space:nowrap}
+.count small{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
+.count.full small{color:var(--ink)}
+
+.msg{margin:8px 12px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:19px;min-height:44px}
+.msg.problem{color:var(--problem)}
+.msg.waiting{color:var(--waiting)}
+.msg.done{color:var(--done)}
+
+.pform{margin:8px 12px 8px;padding:24px 0 8px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
+.field label{display:block;font-size:17px;color:var(--ink2);margin-bottom:8px}
+.field input,.field textarea{width:100%;min-height:52px;padding:12px;border-radius:4px;border:1px solid var(--border);background:var(--muted);font-size:19px}
+.field textarea{min-height:88px;resize:vertical;color:var(--pencil-blue);font-size:17px;text-wrap:pretty}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .btn{min-width:52px;min-height:52px;padding:0;font-size:24px}
+.stepper output{min-width:120px;text-align:center;font-size:24px;font-weight:700}
+.stepper.small .btn{min-width:44px;min-height:44px;font-size:19px}
+.stepper.small output{min-width:80px;font-size:19px}
+.pform .full{grid-column:1 / -1}
+.pform .actions{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
+
+/* Ledger */
+table.ledger{width:100%;border-collapse:collapse;font-size:17px}
+.ledger th{text-align:left;font-weight:500;color:var(--ink2);font-size:15px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.ledger td{padding:12px;vertical-align:top}
+.ledger .r{text-align:right;white-space:nowrap}
+.ledger tr.wait td{color:var(--waiting)}
+.ledger tr.declined td{color:var(--ink2)}
+.ledger tr.declined .amt{text-decoration:line-through}
+.ledger tr.open td{color:var(--ink2)}
+.ledger tr.rule td{border-top:1px solid var(--ink)}
+.ledger tr.rule2 td{border-bottom:3px double var(--ink)}
+.ledger .note-k{display:block;color:var(--pencil-blue);font-size:15px;margin-top:4px}
+.ledger .note-p{display:block;color:var(--pencil-red);font-size:15px;margin-top:4px}
+.st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.glyph{width:16px;height:16px;flex:none}
+.empty{color:var(--ink2);font-size:19px;padding:16px 12px}
+
+/* Review */
+.focal{font-size:44px;font-weight:700;line-height:1.1;text-wrap:balance}
+.rv-kid{margin-top:48px}
+.rv-kid .name{font-size:24px;display:inline-block;border-bottom:1px solid currentColor;padding-bottom:4px;margin-bottom:8px}
+.rv-row{display:grid;grid-template-columns:110px 1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.rv-row:last-child{border-bottom:0}
+.rv-row .amt{font-weight:700;color:var(--waiting);font-size:19px}
+.rv-row .acts{display:flex;gap:8px}
+.rv-row .decl{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rv-row .decl input{flex:1;min-width:220px;min-height:44px;padding:8px 12px;border-radius:4px;border:1px solid var(--border);background:var(--muted);color:var(--pencil-red)}
+.seg{display:inline-flex;gap:8px;align-items:center;color:var(--ink2)}
+.seg .btn[aria-pressed="true"]{background:var(--muted);color:var(--ink);border-color:var(--ink)}
+.limits{width:100%;border-collapse:collapse}
+.limits td,.limits th{padding:8px 12px;text-align:left}
+.limits th{font-weight:500;color:var(--ink2);font-size:15px;border-bottom:1px solid var(--border)}
+.limits td:first-child{font-size:19px;font-weight:500}
+.payrow{display:flex;gap:8px;flex-wrap:wrap}
+.diag{margin-top:48px;color:var(--ink2);font-size:15px}
+.switch{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px}
+.switch input{width:24px;height:24px;accent-color:var(--ink)}
+
+/* Floats */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:20;padding:24px}
+.scrim.on{display:flex}
+.float{background:var(--stage);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 2px 8px rgba(35,27,22,0.12);padding:32px;width:min(460px,100%);animation:rise 240ms ease-out}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.float h2{font-size:24px;font-weight:700;text-wrap:balance}
+.float p{color:var(--ink2);margin-top:8px}
+.pins{display:flex;gap:12px;justify-content:center;margin:24px 0}
+.pin{width:44px;height:52px;border-radius:4px;background:var(--muted);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys .btn{min-height:60px;font-size:24px}
+.float .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.float .line{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:19px}
+.float .err{color:var(--problem);min-height:24px;margin-top:8px;text-align:center}
+
+/* Lock screen */
+.lock{position:fixed;inset:0;z-index:30;display:none;background:#15181B;color:rgba(255,255,255,0.94);font-family:-apple-system,"SF Pro Display","Atkinson Hyperlegible Next",system-ui,sans-serif;overflow:hidden}
+.lock.on{display:block}
+.lock svg.wall{position:absolute;inset:0;width:100%;height:100%}
+.lock .inner{position:relative;height:100%;padding:56px 64px;display:flex;flex-direction:column;max-width:520px}
+.lock .date{font-size:24px;font-weight:500;opacity:.86}
+.lock .inline{font-size:19px;font-weight:500;margin-top:4px;opacity:.86}
+.lock .clock{font-size:120px;font-weight:700;line-height:1;letter-spacing:-2px;margin:8px 0 32px}
+.lock .widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wr{background:rgba(255,255,255,0.13);border-radius:8px;padding:12px 16px;min-height:88px}
+.wr b{display:block;font-size:19px;line-height:1.2}
+.wr span{display:block;font-size:15px;line-height:1.3;opacity:.86}
+.lock .bar{position:absolute;top:16px;right:16px;display:flex;gap:8px}
+.lock .bar .btn{color:#fff;border-color:rgba(255,255,255,0.4)}
+.lock .bar .btn:hover{background:rgba(255,255,255,0.12)}
+.lock .hint{position:absolute;bottom:32px;left:0;right:0;text-align:center;font-size:15px;opacity:.7}
+.lock .note{position:absolute;right:32px;bottom:72px;width:300px;font-size:15px;opacity:.7}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .kids{flex-direction:row;flex-wrap:wrap}
+  .kid{flex:1 1 220px}
+  .task{grid-template-columns:1fr;gap:8px}
+  .count{text-align:left}
+  .pform{grid-template-columns:1fr}
+  .rv-row{grid-template-columns:1fr}
+  .stage{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .float{animation:none}
+  *{transition-property:background-color,color,border-color !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Household">
+    <div class="house">
+      <h1 class="display">Heart Family</h1>
+      <p>Week of 14 December · Thursday</p>
+    </div>
+    <nav class="kids" id="kids" aria-label="Kids"></nav>
+    <div class="spacer"></div>
+    <div class="quiet" id="parentCtl"></div>
+    <div class="quiet">
+      <button class="btn plain" id="themeBtn">Evening</button>
+      <button class="btn plain" id="lockBtn">Lock Screen</button>
+      <a class="btn plain" href="../index.html">All prototypes</a>
+    </div>
+  </aside>
+  <main class="stage" id="stage" aria-live="polite"></main>
+</div>
+
+<div class="scrim" id="scrim"><div class="float" id="float" role="dialog" aria-modal="true"></div></div>
+
+<div class="lock" id="lock" aria-label="Lock Screen preview">
+  <svg class="wall" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="1180" height="820" fill="#171B1F"/>
+    <path d="M0 560 C220 500 380 540 560 500 C760 455 960 520 1180 470 L1180 820 L0 820Z" fill="#1F2529"/>
+    <path d="M0 650 C260 610 460 660 700 620 C900 590 1040 630 1180 610 L1180 820 L0 820Z" fill="#262C30"/>
+    <circle cx="930" cy="230" r="70" fill="#22282C"/>
+  </svg>
+  <div class="bar"><button class="btn" id="unlockBtn">Back to the app</button></div>
+  <div class="inner">
+    <div class="date">Thursday 17 December</div>
+    <div class="inline" id="lkInline"></div>
+    <div class="clock num" id="lkClock">5:14</div>
+    <div class="widgets" id="lkWidgets"></div>
+  </div>
+  <p class="note">Widgets render in monochrome vibrancy. Kids are named, never colored. Reloads are requested after each change, so the time shown is when the data was last written.</p>
+  <div class="hint">Read-only. Logging and approval stay in the app.</div>
+</div>
+
+<script>
+const DAYS=["Mon 14 Dec","Tue 15 Dec","Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Sun 20 Dec"];
+const LETTERS=["M","T","W","T","F","S","S"];
+const TODAY=3;
+const TASKS={
+  dishes:{name:"Unload dishwasher",short:"Dishes",cap:3,rate:1.5},
+  dog:{name:"Feed and brush the dog",short:"The dog",cap:7,rate:1.0},
+  playroom:{name:"Tidy playroom",short:"Playroom",cap:2,rate:2.0},
+  bed:{name:"Make bed",short:"Make bed",cap:5,rate:0.5},
+  table:{name:"Set dinner table",short:"Dinner table",cap:4,rate:1.0},
+  practice:{name:"Music practice",short:"Practice",cap:7,rate:0.5}
+};
+const KIDS=[
+  {id:"ada",name:"Ada",pig:"--kid-pine",inst:"Violin",goal:20,piece:"Minuet in G",opening:18.00,tasks:["dishes","dog","bed","practice"]},
+  {id:"theo",name:"Theo",pig:"--kid-sienna",inst:"Piano",goal:15,piece:"Sonatina in C",opening:6.50,tasks:["table","playroom","bed","practice"]},
+  {id:"mila",name:"Mila",pig:"--kid-prussian",inst:"Cello",goal:15,piece:"Lightly Row",opening:11.25,tasks:["dog","bed","playroom","practice"]}
+];
+let seq=0;
+const E=[];
+function add(kid,task,day,status,extra={}){const e=Object.assign({id:++seq,kid,task,day,status,amount:TASKS[task].rate,by:status==="approved"?(seq%2?"Dad":"Mom"):null},extra);E.push(e);return e;}
+// Ada
+[0,1,2].forEach(d=>add("ada","dishes",d,"approved"));
+[0,1,2].forEach(d=>add("ada","dog",d,"approved"));add("ada","dog",3,"waiting");
+[0,1,2].forEach(d=>add("ada","bed",d,"approved"));
+add("ada","practice",0,"approved",{min:22,piece:"Minuet in G",note:"Bowing in bar 9 is smoother."});
+add("ada","practice",1,"approved",{min:20,piece:"Minuet in G"});
+add("ada","practice",2,"waiting",{min:25,piece:"Minuet in G",note:"Slow runs with the metronome at 80."});
+// Theo
+add("theo","table",0,"approved");add("theo","table",2,"approved");add("theo","table",3,"waiting");
+add("theo","playroom",1,"approved");
+add("theo","bed",0,"approved");add("theo","bed",1,"approved");
+add("theo","practice",0,"approved",{min:15,piece:"Sonatina in C"});
+add("theo","practice",2,"approved",{min:18,piece:"Sonatina in C",pnote:"Left hand is steadier this week."});
+add("theo","practice",3,"waiting",{min:16,piece:"Sonatina in C",note:"Second page still needs work."});
+// Mila
+add("mila","dog",0,"approved");add("mila","dog",1,"approved");
+[0,1,2].forEach(d=>add("mila","bed",d,"approved"));
+add("mila","playroom",2,"waiting");
+add("mila","practice",0,"approved",{min:15,piece:"Lightly Row"});
+add("mila","practice",1,"approved",{min:17,piece:"Lightly Row"});
+add("mila","practice",2,"approved",{min:15,piece:"Lightly Row"});
+
+const S={sel:"ada",parent:false,view:"kid",reviewer:"Dad",msg:null,pform:null,declining:null,rvMsg:null,ruled:{},showBal:true,lastChange:Date.now(),pin:"",pinErr:""};
+const T0=Date.now();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toFixed(2);
+const kid=id=>KIDS.find(k=>k.id===id);
+const live=(k,t)=>E.filter(e=>e.kid===k&&e.task===t&&e.status!=="declined");
+const waitingOf=k=>E.filter(e=>e.kid===k&&e.status==="waiting");
+const allWaiting=()=>E.filter(e=>e.status==="waiting");
+const earned=k=>E.filter(e=>e.kid===k&&e.status==="approved").reduce((a,e)=>a+e.amount,0);
+const balance=k=>{const r=S.ruled[k];return r?r.carry:kid(k).opening+earned(k);};
+const practiceToday=k=>E.find(e=>e.kid===k&&e.task==="practice"&&e.day===TODAY&&e.status!=="declined");
+function clock(ts){const d=new Date(2026,11,17,17,14);d.setTime(d.getTime()+(ts-T0));let h=d.getHours(),m=d.getMinutes();const ap=h>=12?"pm":"am";h=h%12||12;return {t:h+":"+String(m).padStart(2,"0"),ap};}
+function touch(){S.lastChange=Date.now();}
+
+function glyph(st){
+  if(st==="approved")return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="var(--done)" stroke="var(--done)"/><path d="M4.5 8.2l2.3 2.3 4.7-5" fill="none" stroke="var(--stage)" stroke-width="2"/></svg>`;
+  if(st==="waiting")return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--waiting-fill)"/><rect x="1" y="8" width="14" height="7.5" fill="var(--waiting-fill)"/></svg>`;
+  return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--problem)"/><path d="M5 5l6 6M11 5l-6 6" stroke="var(--problem)" stroke-width="1.6"/></svg>`;
+}
+function entryName(e){const t=TASKS[e.task];return e.task==="practice"?`${t.name}, ${e.min} min · ${esc(e.piece)}`:t.name;}
+
+/* ---------- Left column ---------- */
+function renderSide(){
+  $("#kids").innerHTML=KIDS.map(k=>{
+    const w=waitingOf(k.id).length,p=practiceToday(k.id);
+    const cur=(S.view==="kid"&&S.sel===k.id);
+    return `<button class="kid" data-kid="${k.id}" aria-current="${cur}">
+      <span class="name display" style="color:var(${k.pig})">${k.name}</span>
+      <span class="bal num">${fmt(balance(k.id))} <small>this week</small></span>
+      ${w?`<span class="meta w">${w} waiting for a parent</span>`:""}
+      <span class="meta">${p?`Practiced today, ${p.min} min`:"No practice logged today."}</span>
+    </button>`;}).join("");
+  const n=allWaiting().length;
+  $("#parentCtl").innerHTML=S.parent
+    ?`<button class="btn big" data-act="review" ${S.view==="review"?'aria-pressed="true"':""}>Parent review (${n})</button><button class="btn plain" data-act="leaveParent">Leave parent mode</button>`
+    :`<button class="btn big" data-act="openParent">Parent review (${n})</button>`;
+  $("#themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"Day":"Evening";
+}
+
+/* ---------- Kid page ---------- */
+function taskRow(k,tid){
+  const t=TASKS[tid],used=live(k.id,tid),full=used.length>=t.cap,ruled=S.ruled[k.id];
+  let cells="";
+  if(tid==="practice"){
+    cells=DAYS.map((d,i)=>{const e=E.find(x=>x.kid===k.id&&x.task==="practice"&&x.day===i&&x.status!=="declined");
+      const c=e?(e.status==="approved"?"done":"wait"):"";
+      return `<span class="slotcol"><i class="cell ${c} ${i===TODAY&&!e?"today":""}"></i><span>${LETTERS[i]}</span></span>`;}).join("");
+  }else{
+    const sorted=[...used].sort((a,b)=>(a.status==="approved"?0:1)-(b.status==="approved"?0:1));
+    const n=Math.max(t.cap,used.length);
+    for(let i=0;i<n;i++){const e=sorted[i];cells+=`<i class="cell ${e?(e.status==="approved"?"done":"wait"):""}"></i>`;}
+    if(full)cells+=`<i class="closing" aria-hidden="true"></i>`;
+  }
+  const sub=tid==="practice"?`${k.goal} min, ${fmt(t.rate)} a day · ${esc(k.piece)}`:`${fmt(t.rate)} each`;
+  const pt=tid==="practice"&&practiceToday(k.id);
+  const state=full?"Full for this week":(pt?"Logged today":(ruled?"Page ruled off":"Tap to log"));
+  const label=tid==="practice"?`Log practice`:`Log ${t.name.toLowerCase()}`;
+  return `<button class="task" data-task="${tid}" aria-label="${label}. ${used.length} of ${t.cap} this week. ${state}.">
+    <span class="label">${t.name}<small>${sub}</small></span>
+    <span class="slots" aria-hidden="true">${cells}</span>
+    <span class="count num ${full?"full":""}">${used.length} of ${t.cap}<small>${state}</small></span>
+  </button>
+  ${S.msg&&S.msg.task===tid&&S.msg.kid===k.id?`<div class="msg ${S.msg.tone||""}" role="status"><span>${S.msg.text}</span>${S.msg.undo?`<button class="btn" data-act="undo">Undo</button>`:""}</div>`:""}
+  ${tid==="practice"&&S.pform&&S.pform.kid===k.id?practiceForm(k):""}`;
+}
+function practiceForm(k){
+  const f=S.pform;
+  return `<div class="pform">
+    <div class="field"><label for="pPiece">Piece</label><input id="pPiece" value="${esc(f.piece)}"></div>
+    <div class="field"><label>Minutes · goal is ${k.goal}</label>
+      <div class="stepper"><button class="btn" data-act="minDown" aria-label="Five minutes fewer">−</button><output class="num">${f.min} min</output><button class="btn" data-act="minUp" aria-label="Five minutes more">+</button></div></div>
+    <div class="field full"><label for="pNote">What went well? What needs work?</label><textarea id="pNote" placeholder="One honest line">${esc(f.note)}</textarea></div>
+    <div class="actions"><button class="btn primary big" data-act="logPractice">Log ${f.min} minutes, ${fmt(TASKS.practice.rate)}</button><button class="btn big" data-act="cancelPractice">Cancel</button></div>
+  </div>`;
+}
+function ledger(k){
+  const rows=[];let run=k.opening;
+  rows.push(`<tr class="open"><td>${DAYS[0]}</td><td>Carried forward from the week of 7 December</td><td></td><td class="r"></td><td class="r">${fmt(run)}</td></tr>`);
+  const list=E.filter(e=>e.kid===k.id).sort((a,b)=>a.day-b.day||a.id-b.id);
+  list.forEach(e=>{
+    let st,cls="";
+    if(e.status==="approved"){run+=e.amount;st=`<span class="st">${glyph("approved")}Approved by ${e.by}</span>`;}
+    else if(e.status==="waiting"){cls="wait";st=`<span class="st">${glyph("waiting")}Waiting for a parent</span>`;}
+    else{cls="declined";st=`<span class="st">${glyph("declined")}Not approved</span>`;}
+    const notes=(e.note?`<span class="note-k">${esc(e.note)}</span>`:"")+(e.pnote?`<span class="note-p">${e.pby?e.pby+"’s note: ":""}${esc(e.pnote)}</span>`:"");
+    rows.push(`<tr class="${cls}"><td>${DAYS[e.day]}</td><td>${entryName(e)}${notes}</td><td>${st}</td><td class="r amt">${fmt(e.amount)}</td><td class="r">${e.status==="approved"?fmt(run):"—"}</td></tr>`);
+  });
+  const r=S.ruled[k.id];
+  if(r){
+    rows.push(`<tr class="rule"><td>${DAYS[TODAY]}</td><td>Paid out to ${k.name} by ${r.by}</td><td></td><td class="r">${fmt(-r.paid)}</td><td class="r">${fmt(r.carry)}</td></tr>`);
+    rows.push(`<tr class="rule2"><td></td><td>Ruled off. ${fmt(r.carry)} carries forward to the week of 21 December.</td><td></td><td></td><td class="r"><b>${fmt(r.carry)}</b></td></tr>`);
+  }
+  return `<table class="ledger"><thead><tr><th>Date</th><th>Entry</th><th>Status</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+  ${list.length?"":`<p class="empty">Nothing logged yet this week.</p>`}`;
+}
+function kidPage(k){
+  const w=waitingOf(k.id).length,r=S.ruled[k.id];
+  const sub=r?`Ruled off. ${fmt(r.paid)} paid out, ${fmt(r.carry)} saved.`:`Opened with ${fmt(k.opening)} · ${fmt(earned(k.id))} earned${w?` · ${w} waiting for a parent`:""}`;
+  return `<header class="head">
+    <div class="who"><span class="name display" style="color:var(${k.pig})">${k.name}’s passbook</span>
+      <h2 class="display">Week of 14 December</h2><p class="num">${sub}</p></div>
+    <div class="total"><div class="bal num">${fmt(balance(k.id))}</div><div class="lbl">this week</div>
+      ${S.parent&&!r?`<button class="btn big" data-act="payout" data-kid="${k.id}">Rule off and pay out</button>`:""}</div>
+  </header>
+  <h3 class="section first">This week’s limits</h3>
+  <div class="tasks">${k.tasks.map(t=>taskRow(k,t)).join("")}</div>
+  <h3 class="section">Ledger</h3>
+  ${ledger(k)}`;
+}
+
+/* ---------- Review ---------- */
+function reviewPage(){
+  const n=allWaiting().length;
+  let h=`<header class="head"><div><div class="focal num">${n?`${n} ${n===1?"item":"items"} waiting for a parent`:"Nothing waiting for a parent."}</div>
+    ${S.rvMsg?`<p class="msg ${S.rvMsg.tone}" role="status">${S.rvMsg.text}</p>`:""}</div>
+    <div class="seg">Reviewing as <button class="btn" data-act="rev" data-who="Dad" aria-pressed="${S.reviewer==="Dad"}">Dad</button><button class="btn" data-act="rev" data-who="Mom" aria-pressed="${S.reviewer==="Mom"}">Mom</button></div></header>`;
+  KIDS.forEach(k=>{
+    const w=waitingOf(k.id);if(!w.length)return;
+    h+=`<section class="rv-kid"><span class="name display" style="color:var(${k.pig})">${k.name}</span>`;
+    w.sort((a,b)=>a.day-b.day).forEach(e=>{
+      h+=`<div class="rv-row"><span>${DAYS[e.day]}</span><span>${entryName(e)}${e.note?`<span class="note-k" style="display:block;color:var(--pencil-blue);font-size:15px">${esc(e.note)}</span>`:""}</span>
+        <span class="amt num">${fmt(e.amount)}</span>
+        <span class="acts"><button class="btn" data-act="approve" data-id="${e.id}">Approve</button><button class="btn" data-act="decline" data-id="${e.id}">Decline</button></span>
+        ${S.declining===e.id?`<div class="decl"><input id="declNote" placeholder="One line for ${k.name}, optional" aria-label="Note for ${k.name}"><button class="btn" data-act="confirmDecline" data-id="${e.id}">Decline with note</button><button class="btn plain" data-act="cancelDecline">Cancel</button></div>`:""}
+      </div>`;});
+    h+=`</section>`;
+  });
+  h+=`<h3 class="section">Weekly limits and rates</h3><table class="limits"><thead><tr><th>Task</th><th>Times a week</th><th>Pays</th></tr></thead><tbody>`+
+    Object.entries(TASKS).map(([id,t])=>`<tr><td>${t.name}</td>
+      <td><div class="stepper small"><button class="btn" data-act="cap" data-t="${id}" data-d="-1" aria-label="Lower ${t.name} limit">−</button><output class="num">${t.cap}</output><button class="btn" data-act="cap" data-t="${id}" data-d="1" aria-label="Raise ${t.name} limit">+</button></div></td>
+      <td><div class="stepper small"><button class="btn" data-act="rate" data-t="${id}" data-d="-0.25" aria-label="Lower ${t.name} pay">−</button><output class="num">${fmt(t.rate)}</output><button class="btn" data-act="rate" data-t="${id}" data-d="0.25" aria-label="Raise ${t.name} pay">+</button></div></td></tr>`).join("")+`</tbody></table>
+  <p style="color:var(--ink2);font-size:15px;margin-top:8px">New rates apply to entries logged from now on. Existing ledger lines keep their price.</p>
+  <h3 class="section">Pay out the week</h3>
+  <div class="payrow">${KIDS.map(k=>S.ruled[k.id]?`<span class="btn" style="border-color:transparent;color:var(--done)">${k.name}: paid, ${fmt(S.ruled[k.id].paid)}</span>`:`<button class="btn big" data-act="payout" data-kid="${k.id}">Rule off ${k.name}’s week</button>`).join("")}</div>
+  <h3 class="section">Lock Screen</h3>
+  <label class="switch"><input type="checkbox" id="showBal" ${S.showBal?"checked":""}> Show balances on the Lock Screen</label>
+  <div class="diag">Household server <span class="mono">hearth.local · node 7f3a·c21e</span><br>Synced at ${clock(S.lastChange).t} ${clock(S.lastChange).ap}. Changes are saved on this iPad first.</div>`;
+  return h;
+}
+
+function renderStage(){$("#stage").innerHTML=S.view==="review"?reviewPage():kidPage(kid(S.sel));}
+
+/* ---------- Lock Screen ---------- */
+function renderLock(){
+  const c=clock(Date.now()),a=clock(S.lastChange),n=allWaiting().length;
+  $("#lkClock").textContent=c.t;
+  $("#lkInline").textContent=`${n} waiting for a parent · as of ${a.t} ${a.ap}`;
+  $("#lkWidgets").innerHTML=KIDS.map(k=>{const p=practiceToday(k.id),w=waitingOf(k.id).length;
+    return `<div class="wr"><b>${k.name}</b><span class="num">${S.showBal?fmt(balance(k.id)):"Balance hidden"}${w?` · ${w} waiting`:""}</span><span class="num">${p?`Practiced ${p.min} min`:"No practice today"}</span></div>`;}).join("")+
+    `<div class="wr"><b>Household</b><span class="num">${KIDS.filter(k=>practiceToday(k.id)).length} of ${KIDS.length} practiced</span><span>as of ${a.t} ${a.ap}</span></div>`;
+}
+
+function render(){renderSide();renderStage();renderLock();}
+
+/* ---------- Floats ---------- */
+function openFloat(html){$("#float").innerHTML=html;$("#scrim").classList.add("on");const b=$("#float").querySelector("button");b&&b.focus();}
+function closeFloat(){$("#scrim").classList.remove("on");}
+function pinFloat(){
+  openFloat(`<h2>Parent review</h2><p>Enter the parent passcode. Passcode 1234</p>
+    <div class="pins" aria-label="Passcode, ${S.pin.length} of 4 entered">${[0,1,2,3].map(i=>`<span class="pin">${S.pin[i]?"•":""}</span>`).join("")}</div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn num" data-pin="${d}">${d}</button>`).join("")}<button class="btn" data-act="pinBack">Delete</button><button class="btn num" data-pin="0">0</button><button class="btn" data-act="closeFloat">Cancel</button></div>
+    <p class="err" role="status">${S.pinErr}</p>
+    <div class="row"><button class="btn plain" data-act="skipPin">Unlock without passcode (prototype)</button></div>`);
+}
+function enterParent(){S.parent=true;S.view="review";S.pin="";S.pinErr="";closeFloat();render();}
+function payoutFloat(kidId){
+  const k=kid(kidId),w=waitingOf(kidId).length,total=k.opening+earned(kidId);
+  if(w){openFloat(`<h2>${k.name} has ${w} ${w===1?"item":"items"} waiting for a parent</h2><p>Review ${w===1?"it":"them"} first, so this page closes with every entry settled.</p><div class="row"><button class="btn big" data-act="goReview">Review waiting items</button><button class="btn big plain" data-act="closeFloat">Cancel</button></div>`);return;}
+  if(S.pay==null||S.payKid!==kidId){S.payKid=kidId;S.pay=Math.round(earned(kidId)*100)/100;}
+  const pay=S.pay,carry=total-pay;
+  openFloat(`<h2>Pay ${k.name} ${fmt(pay)} for the week of 14 December</h2>
+    <div class="line"><span>Opened with</span><span class="num">${fmt(k.opening)}</span></div>
+    <div class="line"><span>Approved this week</span><span class="num">${fmt(earned(kidId))}</span></div>
+    <div class="line"><span>Pay out now</span><span class="stepper small"><button class="btn" data-act="payAdj" data-d="-0.5" aria-label="Pay 50 cents less">−</button><output class="num">${fmt(pay)}</output><button class="btn" data-act="payAdj" data-d="0.5" aria-label="Pay 50 cents more">+</button></span></div>
+    <div class="line"><span>Carries forward as savings</span><b class="num">${fmt(carry)}</b></div>
+    <div class="row"><button class="btn primary big" data-act="confirmPay" data-kid="${kidId}">Pay ${fmt(pay)} and rule off</button><button class="btn big plain" data-act="closeFloat">Cancel</button></div>`);
+}
+
+/* ---------- Actions ---------- */
+function tapTask(tid){
+  const k=kid(S.sel),t=TASKS[tid];
+  S.msg=null;
+  if(S.ruled[k.id]){S.msg={kid:k.id,task:tid,text:"This page is ruled off. A new page opens Monday 21 December."};return render();}
+  const used=live(k.id,tid);
+  if(tid==="practice"){
+    if(practiceToday(k.id)){S.msg={kid:k.id,task:tid,text:"Practice is logged for today. It opens again tomorrow."};S.pform=null;return render();}
+    S.pform=S.pform?null:{kid:k.id,piece:k.piece,min:k.goal,note:""};return render();
+  }
+  if(used.length>=t.cap){S.msg={kid:k.id,task:tid,tone:"problem",text:`${t.short} is full this week. Ask a parent if this one should count.`};return render();}
+  const e=add(k.id,tid,TODAY,"waiting");touch();
+  S.msg={kid:k.id,task:tid,tone:"waiting",text:`${t.short} logged. Waiting for a parent.`,undo:e.id};render();
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button,[data-kid]");if(!b)return;
+  if(ev.target===$("#scrim")){closeFloat();return;}
+  const a=b.dataset.act;
+  if(b.dataset.pin!==undefined){S.pin+=b.dataset.pin;if(S.pin.length===4){if(S.pin==="1234")return enterParent();S.pin="";S.pinErr="That passcode didn’t match. Try again.";}pinFloat();return;}
+  if(b.classList.contains("kid")){S.sel=b.dataset.kid;S.view="kid";S.msg=null;S.pform=null;return render();}
+  if(b.classList.contains("task")&&!a)return tapTask(b.dataset.task);
+  switch(a){
+    case "undo":{const i=E.findIndex(e=>e.id===S.msg.undo);if(i>=0)E.splice(i,1);touch();S.msg=null;break;}
+    case "minDown":S.pform.min=Math.max(5,S.pform.min-5);keepForm();break;
+    case "minUp":S.pform.min=Math.min(120,S.pform.min+5);keepForm();break;
+    case "cancelPractice":S.pform=null;break;
+    case "logPractice":{keepForm();const k=kid(S.sel),f=S.pform,piece=f.piece.trim()||k.piece;
+      const e=add(k.id,"practice",TODAY,"waiting",{min:f.min,piece,note:f.note.trim()});touch();S.pform=null;
+      S.msg={kid:k.id,task:"practice",tone:"waiting",text:`${f.min} minutes on ${esc(piece)}. Goal was ${k.goal}. Waiting for a parent.`,undo:e.id};break;}
+    case "openParent":S.pin="";S.pinErr="";pinFloat();return;
+    case "pinBack":S.pin=S.pin.slice(0,-1);pinFloat();return;
+    case "skipPin":return enterParent();
+    case "closeFloat":closeFloat();S.pay=null;return;
+    case "review":S.view="review";S.rvMsg=null;break;
+    case "leaveParent":S.parent=false;S.view="kid";S.rvMsg=null;break;
+    case "rev":S.reviewer=b.dataset.who;break;
+    case "approve":{const e=E.find(x=>x.id==b.dataset.id);e.status="approved";e.by=S.reviewer;touch();S.declining=null;
+      S.rvMsg={tone:"done",text:`Approved by ${S.reviewer}. ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`};break;}
+    case "decline":S.declining=+b.dataset.id;render();const inp=$("#declNote");inp&&inp.focus();return;
+    case "cancelDecline":S.declining=null;break;
+    case "confirmDecline":{const e=E.find(x=>x.id==b.dataset.id),note=($("#declNote").value||"").trim();
+      e.status="declined";e.pnote=note||null;e.pby=note?S.reviewer:null;touch();S.declining=null;
+      S.rvMsg={tone:"",text:note?`Not approved. ${S.reviewer}’s note: ${esc(note)}`:`Not approved by ${S.reviewer}.`};break;}
+    case "cap":{const t=TASKS[b.dataset.t];t.cap=Math.max(1,Math.min(14,t.cap+ +b.dataset.d));touch();break;}
+    case "rate":{const t=TASKS[b.dataset.t];t.rate=Math.max(0,Math.min(10,Math.round((t.rate+ +b.dataset.d)*100)/100));touch();break;}
+    case "payout":S.pay=null;payoutFloat(b.dataset.kid);return;
+    case "payAdj":{const k=kid(S.payKid),total=k.opening+earned(k.id);S.pay=Math.max(0,Math.min(total,Math.round((S.pay+ +b.dataset.d)*100)/100));payoutFloat(S.payKid);return;}
+    case "confirmPay":{const k=kid(b.dataset.kid),total=k.opening+earned(k.id);
+      S.ruled[k.id]={paid:S.pay,carry:Math.round((total-S.pay)*100)/100,by:S.reviewer};touch();S.pay=null;closeFloat();
+      S.rvMsg={tone:"done",text:`Paid ${k.name} ${fmt(S.ruled[k.id].paid)} for the week of 14 December.`};break;}
+    case "goReview":closeFloat();S.view="review";break;
+    default:return;
+  }
+  render();
+});
+function keepForm(){const p=$("#pPiece"),n=$("#pNote");if(S.pform&&p){S.pform.piece=p.value;S.pform.note=n.value;}}
+document.addEventListener("input",ev=>{if(ev.target.id==="pPiece"||ev.target.id==="pNote")keepForm();});
+document.addEventListener("change",ev=>{if(ev.target.id==="showBal"){S.showBal=ev.target.checked;touch();render();}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("#scrim").classList.contains("on"))closeFloat();else if($("#lock").classList.contains("on"))$("#lock").classList.remove("on");}});
+$("#scrim").addEventListener("click",ev=>{if(ev.target.id==="scrim"){closeFloat();S.pay=null;}});
+$("#themeBtn").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";renderSide();};
+$("#lockBtn").onclick=()=>{renderLock();$("#lock").classList.add("on");$("#unlockBtn").focus();};
+$("#unlockBtn").onclick=()=>$("#lock").classList.remove("on");
+setInterval(renderLock,15000);
+render();
+</script>
+</body>
+</html>

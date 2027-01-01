@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Allowance — Design Prototypes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root,
+    [data-theme="light"] {
+      --desk: #F7F2EA;
+      --stage: #FFFCF6;
+      --surface-muted: #EEE6DA;
+      --border: #DCD1C1;
+      --border-strong: #B9AC99;
+      --ink: #231B16;
+      --ink-secondary: #6B5F54;
+      --accent: #722F37;
+      --on-accent: #FFFCF6;
+      --done: #2D6A4F;
+      --waiting: #7A5F24;
+      --in-tune: #2F7469;
+      --kid-pine: #1B4332;
+      --kid-sienna: #9A4A20;
+      --kid-prussian: #245A8A;
+      --kid-plum: #7A4576;
+    }
+
+    [data-theme="dark"] {
+      --desk: #1D1814;
+      --stage: #29221C;
+      --surface-muted: #342B24;
+      --border: #463B32;
+      --border-strong: #65574A;
+      --ink: #F2EADF;
+      --ink-secondary: #B8AC9C;
+      --accent: #D98A93;
+      --on-accent: #1D1814;
+      --done: #8CC4A8;
+      --waiting: #D9B36A;
+      --in-tune: #8CC4A8;
+      --kid-pine: #7FB89A;
+      --kid-sienna: #E0996B;
+      --kid-prussian: #8DB4E0;
+      --kid-plum: #CFA0CB;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--desk);
+      color: var(--ink);
+      font-family: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 24px 64px;
+      background: var(--desk);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.4;
+      transition: background-color 100ms ease-out, color 100ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+      }
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Old Standard TT", Georgia, serif;
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 17px;
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button,
+    a.action-link {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.2;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--stage);
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 100ms ease-out, border-color 100ms ease-out;
+    }
+
+    button:hover,
+    a.action-link:hover {
+      background: var(--surface-muted);
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .stage {
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .proto-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .proto-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.1fr) minmax(240px, 1.4fr) minmax(220px, 1.2fr) auto;
+      gap: 24px;
+      align-items: start;
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 100ms ease-out;
+    }
+
+    .proto-row:last-child {
+      border-bottom: none;
+    }
+
+    .proto-row:hover {
+      background: var(--surface-muted);
+    }
+
+    .proto-title {
+      margin: 0 0 8px;
+      font-family: "Old Standard TT", Georgia, serif;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.15;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      text-wrap: balance;
+    }
+
+    .proto-row[data-accent="pine"] .proto-title {
+      color: var(--kid-pine);
+      border-bottom-color: var(--kid-pine);
+    }
+
+    .proto-row[data-accent="sienna"] .proto-title {
+      color: var(--kid-sienna);
+      border-bottom-color: var(--kid-sienna);
+    }
+
+    .proto-row[data-accent="prussian"] .proto-title {
+      color: var(--kid-prussian);
+      border-bottom-color: var(--kid-prussian);
+    }
+
+    .proto-row[data-accent="plum"] .proto-title {
+      color: var(--kid-plum);
+      border-bottom-color: var(--kid-plum);
+    }
+
+    .proto-meta {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    .col-heading {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .col-text {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .open-btn {
+      align-self: center;
+      min-width: 148px;
+      min-height: 52px;
+      font-size: 17px;
+      background: var(--stage);
+    }
+
+    .open-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .open-btn.primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    .notes {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding: 0 8px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-family: "Old Standard TT", Georgia, serif;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .notes p,
+    .notes li {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin: 0 0 8px;
+      text-wrap: pretty;
+    }
+
+    .notes ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .notes a {
+      color: var(--ink);
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 920px) {
+      .proto-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 24px;
+      }
+      .open-btn {
+        justify-self: start;
+      }
+      .notes {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Allowance</h1>
+        <p class="subtitle">Four interactive iPad prototypes built to the principles in DESIGN.md. Each tests a different spatial layout, Lock Screen presentation, and stance on paying for music practice.</p>
+      </div>
+      <div class="controls">
+        <button type="button" id="themeToggle" aria-pressed="false">Switch to Evening</button>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Prototype directions">
+      <ol class="proto-list">
+        <li class="proto-row" data-accent="pine">
+          <div>
+            <h2 class="proto-title">The passbook</h2>
+            <p class="proto-meta">Landscape split view · savings ledger</p>
+          </div>
+          <div>
+            <p class="col-heading">Music practice: paid work</p>
+            <p class="col-text">Daily practice sits beside chores at $0.50 per session, capped once per day. Approved tasks enter a running passbook ledger; savings carry forward week to week.</p>
+          </div>
+          <div>
+            <p class="col-heading">Lock Screen</p>
+            <p class="col-text">One rectangular widget per kid showing name, balance, and pending count, plus an inline household review total.</p>
+          </div>
+          <a class="action-link open-btn primary" href="prototypes/01-passbook-ledger.html">Open passbook</a>
+        </li>
+
+        <li class="proto-row" data-accent="sienna">
+          <div>
+            <h2 class="proto-title">The week board</h2>
+            <p class="proto-meta">Full-width landscape grid · Mon–Sun</p>
+          </div>
+          <div>
+            <p class="col-heading">Music practice: unpaid separate row</p>
+            <p class="col-text">Chores span weekly cap slots across the seven days alongside a fixed weekly base. Practice occupies its own minutes-against-goal row beneath each kid and never adds money.</p>
+          </div>
+          <div>
+            <p class="col-heading">Lock Screen</p>
+            <p class="col-text">Rectangular widgets with seven geometric practice cells per kid and balance as text, paired with circular practice rings.</p>
+          </div>
+          <a class="action-link open-btn" href="prototypes/02-week-board.html">Open week board</a>
+        </li>
+
+        <li class="proto-row" data-accent="prussian">
+          <div>
+            <h2 class="proto-title">The practice room</h2>
+            <p class="proto-meta">Portrait music stand · timer &amp; metronome</p>
+          </div>
+          <div>
+            <p class="col-heading">Music practice: heard craft</p>
+            <p class="col-text">Opens to a 64 pt practice timer, working metronome, and kid/parent pencil notes. Practice earns no money; parents mark sessions Heard with one written line. Allowance is one tab away.</p>
+          </div>
+          <div>
+            <p class="col-heading">Lock Screen</p>
+            <p class="col-text">Live Activity banner while practicing (piece, live timer, goal), shifting to rectangular session status and circular rings when idle.</p>
+          </div>
+          <a class="action-link open-btn" href="prototypes/03-practice-room.html">Open practice room</a>
+        </li>
+
+        <li class="proto-row" data-accent="plum">
+          <div>
+            <h2 class="proto-title">The kitchen counter</h2>
+            <p class="proto-meta">Always-on landscape station · Guided Access</p>
+          </div>
+          <div>
+            <p class="col-heading">Music practice: household checkpoint</p>
+            <p class="col-text">One column per kid legible from 3 m, with 44 pt balances split into Spend, Save, and Give, and 52 pt tap buttons. Practice is a daily yes/no with minutes shown calmly beside weekly payout.</p>
+          </div>
+          <div>
+            <p class="col-heading">Lock Screen</p>
+            <p class="col-text">Inline summary above the clock, rectangular Spend balance and practice status per kid, and a circular count of items waiting for a parent.</p>
+          </div>
+          <a class="action-link open-btn" href="prototypes/04-kitchen-counter.html">Open kitchen counter</a>
+        </li>
+      </ol>
+    </section>
+
+    <section class="notes" aria-label="How to test">
+      <div>
+        <h2>How to test each prototype</h2>
+        <ul>
+          <li>Tap any open task to log it as a kid; tap a full task to see the weekly cap behavior.</li>
+          <li>Open Parent review (passcode 1234 where prompted) to approve, decline with a note, adjust weekly limits, or pay out the week.</li>
+          <li>Toggle Lock Screen inside any prototype to inspect live-synced monochrome iPadOS widgets and Live Activities.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What we are comparing</h2>
+        <p>Every prototype uses the exact tokens, copy rules, and anti-slop laws defined in <a href="DESIGN.md">DESIGN.md</a>. Test time to log a task (target: two taps, under 5 seconds), kitchen-counter legibility at 3 m, Lock Screen clarity in monochrome, and which music-practice model feels right after two weeks.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('allowance-theme');
+    if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      root.setAttribute('data-theme', 'dark');
+      toggle.textContent = 'Switch to Day';
+      toggle.setAttribute('aria-pressed', 'true');
+    }
+    toggle.addEventListener('click', () => {
+      const dark = root.getAttribute('data-theme') === 'dark';
+      const next = dark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('allowance-theme', next);
+      toggle.textContent = dark ? 'Switch to Evening' : 'Switch to Day';
+      toggle.setAttribute('aria-pressed', String(!dark));
+    });
+  </script>
+</body>
+</html>

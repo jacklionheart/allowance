@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allowance · 04 The kitchen counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{
+  --desk:#F7F2EA;--stage:#FFFCF6;--muted:#EEE6DA;--border:#DCD1C1;--border-strong:#B9AC99;
+  --ink:#231B16;--ink2:#6B5F54;--accent:#722F37;--on-accent:#FFFCF6;
+  --done:#2D6A4F;--waiting:#7A5F24;--waiting-fill:#B0812A;--problem:#A64038;--in-tune:#2F7469;
+  --kid-pine:#1B4332;--kid-sienna:#9A4A20;--kid-prussian:#245A8A;--kid-plum:#7A4576;
+  --scrim:rgba(35,27,22,0.36);--shadow:0 2px 8px rgba(35,27,22,0.12);
+}
+[data-theme="dark"]{
+  --desk:#1D1814;--stage:#29221C;--muted:#342B24;--border:#463B32;--border-strong:#65574A;
+  --ink:#F2EADF;--ink2:#B8AC9C;--accent:#D98A93;--on-accent:#1D1814;
+  --done:#8CC4A8;--waiting:#D9B36A;--waiting-fill:#9A7428;--problem:#E58A7F;--in-tune:#8CC4A8;
+  --kid-pine:#7FB89A;--kid-sienna:#E0996B;--kid-prussian:#8DB4E0;--kid-plum:#CFA0CB;
+  --scrim:rgba(0,0,0,0.5);--shadow:0 2px 8px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--desk);color:var(--ink)}
+body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:17px;line-height:1.4;font-variant-numeric:tabular-nums;transition:background-color 100ms ease-out,color 100ms ease-out;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.display{font-family:"Old Standard TT",Georgia,serif;font-style:normal;font-weight:400;line-height:1.15}
+.mono{font-family:"Spline Sans Mono",monospace;font-size:15px}
+
+/* Prototype toolbar */
+.toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:4px 24px;border-bottom:1px solid var(--border);font-size:15px;color:var(--ink2)}
+.toolbar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.toolbar .spacer{flex:1}
+.seg{display:inline-flex;gap:8px;align-items:center}
+.seg button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--border);background:transparent;border-radius:4px;color:var(--ink2);font-size:15px;transition:background-color 100ms ease-out,color 100ms ease-out}
+.seg button[aria-pressed="true"]{background:var(--muted);color:var(--ink);border-color:var(--border-strong)}
+
+/* Header */
+.header{display:flex;align-items:center;gap:24px;padding:16px 24px 8px}
+.header h1{margin:0;font-size:24px;text-wrap:balance}
+.header .today{color:var(--ink2);font-size:19px}
+.header .spacer{flex:1}
+.btn{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--stage);font-size:17px;font-weight:500;transition:background-color 100ms ease-out}
+.btn:hover{background:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent);opacity:.92}
+.btn.quiet{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+.btn.quiet:hover{background:var(--muted)}
+.waiting-word{color:var(--waiting)}
+
+/* Board */
+.board{flex:1;display:grid;gap:24px;padding:16px 24px 24px;align-items:start}
+.col{background:var(--stage);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;min-width:0}
+.col h2{margin:0;font-size:34px;color:var(--pig);padding-bottom:8px;border-bottom:1px solid var(--pig)}
+.balance-row{margin-top:24px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.balance{font-size:44px;font-weight:700;line-height:1.1}
+.balance-cap{font-size:19px;color:var(--ink2)}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0;padding:0}
+.split div{margin:0}
+.split dt{font-size:17px;color:var(--ink2)}
+.split dd{margin:0;font-size:19px;font-weight:500}
+.rule{height:1px;background:var(--border);margin:24px 0}
+.practice-line{display:flex;align-items:flex-start;gap:8px;font-size:19px;font-weight:500}
+.practice-line svg{flex:none;margin-top:3px}
+.practice-meta{font-size:17px;color:var(--ink2);margin-top:4px}
+.practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kidbtn{min-height:52px;padding:0 16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--stage);font-size:19px;font-weight:500;transition:background-color 100ms ease-out}
+.kidbtn:hover{background:var(--muted)}
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.picker .kidbtn{padding:0 4px}
+.picker-q{font-size:19px;margin-top:12px}
+.tasks{display:flex;flex-direction:column;gap:8px;margin-top:32px}
+.task{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--stage);transition:background-color 100ms ease-out}
+.task:hover{background:var(--muted)}
+.task .r1,.task .r2{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.task .r2{margin-top:8px}
+.task .tname{font-size:19px;font-weight:500}
+.task .pay{font-size:19px;color:var(--ink2)}
+.task .count{font-size:19px}
+.task.full{border-color:transparent;background:transparent;padding-left:0;padding-right:0}
+.task.full:hover{background:var(--muted);padding-left:16px;padding-right:16px}
+.task.full .state{font-size:19px;font-weight:700;color:var(--ink)}
+.slots{display:inline-flex;gap:4px;align-items:center}
+.slot{width:16px;height:16px;border-radius:4px;background:var(--muted);border:1px solid var(--border-strong);position:relative;overflow:hidden;flex:none}
+.slot.approved{background:var(--done);border-color:var(--done)}
+.slot.approved svg{position:absolute;inset:0}
+.slot.waiting::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--waiting-fill)}
+.slot.waiting{border-color:var(--waiting-fill)}
+.close-rule{width:1px;height:20px;background:var(--ink);margin-left:4px}
+.more{align-self:flex-start;margin-top:4px}
+.msg{min-height:44px;margin-top:16px;font-size:19px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-wrap:pretty}
+.msg.waiting{color:var(--waiting)}.msg.done{color:var(--done)}.msg.problem{color:var(--problem)}.msg.ink{color:var(--ink)}.msg.intune{color:var(--in-tune)}
+.msg .btn.quiet{color:var(--ink);font-size:19px;min-height:44px}
+
+/* Floats */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px;z-index:20;animation:fade 240ms ease-out}
+.float{background:var(--stage);border:1px solid var(--border-strong);box-shadow:var(--shadow);border-radius:8px;max-height:88vh;overflow:auto;animation:rise 240ms ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.float-head{display:flex;align-items:center;gap:16px;padding:24px 24px 12px}
+.float-head h2{margin:0;font-size:24px}
+.float-head .spacer{flex:1}
+.float-body{padding:0 24px 24px}
+.passcode{width:360px;text-align:center}
+.dots{display:flex;gap:16px;justify-content:center;margin:12px 0}
+.dot{width:16px;height:16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--muted)}
+.dot.on{background:var(--ink);border-color:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,64px);gap:12px;justify-content:center;margin-top:16px}
+.keypad button{height:64px;border-radius:4px;border:1px solid var(--border);background:var(--desk);font-size:24px;font-weight:500}
+.keypad button:hover{background:var(--muted)}
+.hint{color:var(--ink2);font-size:15px;margin-top:12px}
+.err{color:var(--problem);font-size:17px;min-height:24px}
+.parent{width:min(960px,96vw)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 16px;border-bottom:1px solid var(--border)}
+.tabs button{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid transparent;background:transparent;font-size:17px;color:var(--ink2)}
+.tabs button[aria-selected="true"]{background:var(--muted);color:var(--ink);font-weight:500}
+.focal{font-size:24px;font-weight:700;margin:24px 0 8px}
+.sub{color:var(--ink2);font-size:15px;margin:0 0 16px}
+.item{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--border)}
+.item:first-of-type{border-top:0}
+.item .who{font-size:19px;font-weight:500}
+.item .meta{color:var(--ink2);font-size:15px}
+.item .acts{display:flex;gap:8px}
+.item input[type=text]{grid-column:1 / -1;min-height:44px;border:1px solid var(--border);background:var(--muted);color:var(--ink);border-radius:4px;padding:0 12px;font:inherit}
+.payline{display:grid;grid-template-columns:140px 110px 1fr auto;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--border)}
+.payline:first-of-type{border-top:0}
+.payline .kname{font-size:24px}
+.payline .amt{font-size:24px;font-weight:700}
+.payline .prac{color:var(--ink2)}
+.payfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
+.field{display:grid;grid-template-columns:120px auto auto 1fr;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.field:first-of-type{border-top:0}
+.stepper{display:inline-flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:4px;border:1px solid var(--border-strong);background:var(--stage);font-size:19px}
+.stepper output{min-width:72px;text-align:center;font-size:19px;font-weight:500}
+.trow{display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.trow:first-of-type{border-top:0}
+.trow .tn{font-size:19px;font-weight:500}
+.lbl{font-size:15px;color:var(--ink2);display:block;margin-bottom:4px}
+.sheet-kid{width:min(520px,94vw)}
+.sheet-kid .tasks{margin-top:0}
+
+/* Lock Screen */
+.lock-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--desk)}
+.ipad{position:relative;width:min(1180px,calc((100vh - 120px) * 1.43),94vw);aspect-ratio:1.43;border-radius:8px;overflow:hidden;background:#1B2226;border:12px solid #0E0F10;color:#fff;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+.ipad svg.wall{position:absolute;inset:0;width:100%;height:100%}
+.lock{position:absolute;inset:0;display:grid;grid-template-columns:minmax(300px,38%) 1fr;padding:5% 4%}
+.lock-left{display:flex;flex-direction:column;gap:12px}
+.l-inline{font-size:15px;font-weight:600;color:rgba(255,255,255,.78)}
+.l-date{font-size:19px;font-weight:600;color:rgba(255,255,255,.78)}
+.l-clock{font-size:clamp(64px,9vw,112px);font-weight:700;line-height:1;color:rgba(255,255,255,.9);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.l-widgets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.w-rect{background:rgba(255,255,255,.14);border-radius:8px;padding:8px 12px;min-height:72px;font-size:13px;line-height:1.3;color:rgba(255,255,255,.72)}
+.w-rect b{display:block;font-size:15px;color:rgba(255,255,255,.95)}
+.w-rect .l2{color:rgba(255,255,255,.88);font-weight:600}
+.w-circ{display:flex;align-items:center;gap:12px;background:transparent}
+.l-stale{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.l-bottom{position:absolute;bottom:4%;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+
+@media (max-width:900px){.board{grid-template-columns:1fr !important}}
+@media (prefers-reduced-motion:reduce){
+  .scrim,.float{animation:none}
+  *{scroll-behavior:auto}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="toolbar" role="toolbar" aria-label="Prototype controls">
+  <span>Prototype 04 · The kitchen counter</span>
+  <a href="../index.html">All prototypes</a>
+  <span class="spacer"></span>
+  <span class="seg" aria-label="Theme">
+    <button data-act="theme" data-v="auto">Auto at sunset</button>
+    <button data-act="theme" data-v="light">Day</button>
+    <button data-act="theme" data-v="dark">Evening</button>
+  </span>
+  <span class="seg" aria-label="View">
+    <button data-act="view" data-v="app">iPad app</button>
+    <button data-act="view" data-v="lock">Lock Screen</button>
+  </span>
+</div>
+<div id="app" style="display:flex;flex-direction:column;flex:1"></div>
+<div id="lock" class="lock-wrap" hidden></div>
+<div id="float-root"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const TODAY=3;
+const CHECK='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="var(--stage)" stroke-width="2" stroke-linecap="square"/></svg>';
+const CHECK_TUNE='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="var(--in-tune)" stroke-width="2.5" stroke-linecap="square"/></svg>';
+let uid=100;
+const L=(task,day,status,amount)=>({id:++uid,task,day,status,amount});
+const S={
+  theme:'auto',view:'app',week:'14 December',
+  split:{spend:50,save:35,give:15},
+  tasks:{
+    dish:{name:'Unload dishwasher',cap:3,rate:1.5},
+    dog:{name:'Feed & brush dog',cap:7,rate:1},
+    play:{name:'Tidy playroom',cap:2,rate:2},
+    bed:{name:'Make bed',cap:5,rate:0.5},
+    table:{name:'Set dinner table',cap:4,rate:1}
+  },
+  kids:[
+    {id:'ada',name:'Ada',pig:'pine',inst:'Violin',goal:20,piece:'Minuet in G',tasks:['dish','dog','bed','play','table'],
+      practice:[20,25,0,22,null,null,null],
+      logs:[L('dish',0,'approved',1.5),L('dish',1,'approved',1.5),L('dish',2,'approved',1.5),L('dog',0,'approved',1),L('dog',1,'approved',1),L('dog',2,'approved',1),L('dog',3,'waiting',1),L('bed',0,'approved',.5),L('bed',1,'approved',.5),L('bed',3,'approved',.5),L('table',1,'approved',1)]},
+    {id:'theo',name:'Theo',pig:'sienna',inst:'Piano',goal:15,piece:'Sonatina in C',tasks:['table','play','bed','dog'],
+      practice:[15,0,18,15,null,null,null],
+      logs:[L('table',0,'approved',1),L('table',2,'approved',1),L('table',3,'waiting',1),L('play',1,'approved',2),L('bed',0,'approved',.5),L('bed',1,'approved',.5)]},
+    {id:'mila',name:'Mila',pig:'prussian',inst:'Cello',goal:15,piece:'Lightly Row',tasks:['bed','play','table'],
+      practice:[15,15,0,0,null,null,null],
+      logs:[L('bed',0,'approved',.5),L('bed',1,'approved',.5),L('bed',2,'approved',.5),L('bed',3,'approved',.5),L('play',2,'waiting',2),L('table',1,'approved',1)]}
+  ],
+  ui:{picker:{},msg:{},more:null,parentOpen:false,unlocked:false,code:'',codeErr:'',tab:'review',as:'Mom',notes:{},payMsg:''},
+  lastChange:new Date()
+};
+const $=s=>document.querySelector(s);
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kid=id=>S.kids.find(k=>k.id===id);
+const live=l=>l.status==='approved'||l.status==='waiting';
+const count=(k,t)=>k.logs.filter(l=>l.task===t&&live(l)).length;
+const balance=k=>k.logs.filter(l=>l.status==='approved').reduce((a,l)=>a+l.amount,0);
+const waitingAll=()=>S.kids.flatMap(k=>k.logs.filter(l=>l.status==='waiting').map(l=>({k,l})));
+function splitOf(b){const c=Math.round(b*100);const sp=Math.round(c*S.split.spend/100),sv=Math.round(c*S.split.save/100);return{spend:sp/100,save:sv/100,give:(c-sp-sv)/100};}
+const pracToday=k=>k.practice[TODAY]||0;
+const pracDays=k=>k.practice.filter(m=>m>0).length;
+const touch=()=>{S.lastChange=new Date();};
+const clock=d=>{let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;};
+
+function themeApply(){
+  let t=S.theme;
+  if(t==='auto'){const h=new Date().getHours();t=(h>=18||h<7)?'dark':'light';}
+  document.documentElement.dataset.theme=t;
+  document.querySelectorAll('[data-act=theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.theme));
+  document.querySelectorAll('[data-act=view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+}
+
+function slotsHTML(k,t){
+  const cap=S.tasks[t].cap;
+  const logs=k.logs.filter(l=>l.task===t&&live(l));
+  const ap=logs.filter(l=>l.status==='approved').length, wt=logs.length-ap;
+  let h='<span class="slots" aria-hidden="true">';
+  for(let i=0;i<cap;i++){h+=i<ap?'<span class="slot approved">'+CHECK+'</span>':i<ap+wt?'<span class="slot waiting"></span>':'<span class="slot"></span>';}
+  if(logs.length>=cap)h+='<span class="close-rule"></span>';
+  return h+'</span>';
+}
+function taskHTML(k,t){
+  const T=S.tasks[t],n=count(k,t);
+  const w=k.logs.filter(l=>l.task===t&&l.status==='waiting').length;
+  const label=`${n} of ${T.cap}`;
+  if(n>=T.cap){
+    return `<button class="task full" data-act="full" data-k="${k.id}" data-t="${t}" aria-label="${esc(T.name)}: full this week, ${label}">
+      <span class="r1"><span class="tname">${esc(T.name)}</span><span class="state">Full this week</span></span>
+      <span class="r2">${slotsHTML(k,t)}<span class="count">${label}</span></span></button>`;
+  }
+  return `<button class="task" data-act="log" data-k="${k.id}" data-t="${t}" aria-label="Log ${esc(T.name)}, ${money(T.rate)}, ${label}${w?', '+w+' waiting for a parent':''}">
+    <span class="r1"><span class="tname">${esc(T.name)}</span><span class="pay">${money(T.rate)}</span></span>
+    <span class="r2">${slotsHTML(k,t)}<span class="count">${label}</span></span></button>`;
+}
+function msgHTML(k){
+  const m=S.ui.msg[k.id];
+  if(!m)return '<div class="msg" aria-live="polite"></div>';
+  return `<div class="msg ${m.tone}" aria-live="polite"><span>${esc(m.text)}</span>${m.undo?`<button class="btn quiet" data-act="undo" data-k="${k.id}">Undo</button>`:''}</div>`;
+}
+function colHTML(k){
+  const b=balance(k),sp=splitOf(b),pm=pracToday(k);
+  let prac;
+  if(S.ui.picker[k.id]){
+    prac=`<div class="practice-line">Today's practice on ${esc(k.inst.toLowerCase())}</div>
+      <div class="picker-q">How many minutes? Goal is ${k.goal}.</div>
+      <div class="picker">${[10,15,20,30].map(m=>`<button class="kidbtn" data-act="prac" data-k="${k.id}" data-m="${m}">${m} min</button>`).join('')}</div>
+      <div class="practice-actions"><button class="btn quiet" data-act="pracCancel" data-k="${k.id}">Cancel</button></div>`;
+  }else if(pm>0){
+    prac=`<div class="practice-line">${CHECK_TUNE}<span>Practiced ${pm} min today</span></div>
+      <div class="practice-meta">${esc(k.inst)} · ${esc(k.piece)} · goal ${k.goal} min</div>
+      <div class="practice-actions"><button class="btn quiet" data-act="pracOpen" data-k="${k.id}">Change minutes</button></div>`;
+  }else{
+    prac=`<div class="practice-line"><span>No practice logged today.</span></div>
+      <div class="practice-meta">${esc(k.inst)} · ${esc(k.piece)} · goal ${k.goal} min</div>
+      <div class="practice-actions"><button class="kidbtn" data-act="pracOpen" data-k="${k.id}">Log practice</button></div>`;
+  }
+  const shown=k.tasks.slice(0,3),extra=k.tasks.length-3;
+  return `<section class="col" style="--pig:var(--kid-${k.pig})" aria-label="${k.name}">
+    <h2 class="display">${k.name}</h2>
+    <div class="balance-row"><span class="balance num">${money(b)}</span><span class="balance-cap">this week</span></div>
+    <dl class="split">
+      <div><dt>Spend</dt><dd class="num">${money(sp.spend)}</dd></div>
+      <div><dt>Save</dt><dd class="num">${money(sp.save)}</dd></div>
+      <div><dt>Give</dt><dd class="num">${money(sp.give)}</dd></div>
+    </dl>
+    <div class="rule"></div>
+    ${prac}
+    <div class="tasks">${shown.map(t=>taskHTML(k,t)).join('')}
+    ${extra>0?`<button class="btn quiet more" data-act="more" data-k="${k.id}">More tasks (${extra})</button>`:''}</div>
+    ${msgHTML(k)}
+  </section>`;
+}
+function renderApp(){
+  const w=waitingAll().length;
+  $('#app').innerHTML=`<header class="header">
+      <h1 class="display">Heart Family · Week of ${S.week}</h1>
+      <span class="today">Thursday 17 December</span>
+      <span class="spacer"></span>
+      ${w?`<span class="waiting-word" style="font-size:17px">${w} waiting for a parent</span>`:''}
+      <button class="btn" data-act="parent">Parent corner</button>
+    </header>
+    <main class="board" style="grid-template-columns:repeat(${S.kids.length},minmax(0,1fr))">${S.kids.map(colHTML).join('')}</main>`;
+}
+
+function renderLock(){
+  const w=waitingAll().length,prac=S.kids.filter(k=>pracToday(k)>0).length,now=new Date();
+  let h=now.getHours()%12||12,m=String(now.getMinutes()).padStart(2,'0');
+  const rects=S.kids.map(k=>{
+    const sp=splitOf(balance(k)).spend,pm=pracToday(k);
+    const kw=k.logs.filter(l=>l.status==='waiting').length;
+    const full=k.tasks.filter(t=>count(k,t)>=S.tasks[t].cap).map(t=>S.tasks[t].name);
+    const l3=[full.length?full[0]+' full':'',kw?kw+' waiting':''].filter(Boolean).join(' · ')||'Nothing waiting';
+    return `<div class="w-rect" aria-label="${k.name} widget"><b>${k.name}</b><div class="l2 num">Spend ${money(sp)} · ${pm?'practiced '+pm+' min':'no practice yet'}</div><div>${esc(l3)}</div></div>`;
+  }).join('');
+  const r=22,c=2*Math.PI*r,frac=Math.min(w/6,1);
+  $('#lock').innerHTML=`<div class="ipad" role="img" aria-label="iPad Lock Screen preview">
+    <svg class="wall" viewBox="0 0 1430 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1430" height="1000" fill="#1B2226"/>
+      <path d="M0 720 L260 560 L470 660 L760 470 L1040 640 L1240 540 L1430 620 L1430 1000 L0 1000Z" fill="#222B2F"/>
+      <path d="M0 830 L340 700 L620 790 L930 660 L1200 770 L1430 720 L1430 1000 L0 1000Z" fill="#263033"/>
+      <circle cx="1120" cy="260" r="70" fill="#2A3438"/>
+    </svg>
+    <div class="lock"><div class="lock-left">
+      <div class="l-inline num">${prac} of ${S.kids.length} practiced · ${w} waiting for a parent</div>
+      <div class="l-date">Thursday 17 December</div>
+      <div class="l-clock">${h}:${m}</div>
+      <div class="l-widgets">${rects}
+        <div class="w-rect w-circ" aria-label="Waiting widget">
+          <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="${r}" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.25)" stroke-width="5"/>
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="5" stroke-dasharray="${c*frac} ${c}" transform="rotate(-90 28 28)"/>
+            <text x="28" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${w}</text>
+          </svg><div><b>${w} waiting</b>for a parent</div>
+        </div>
+      </div>
+      <div class="l-stale num">Allowance · as of ${clock(S.lastChange)}</div>
+    </div><div></div></div>
+    <div class="l-bottom">Swipe up to open · logging and approvals happen in the app</div>
+  </div>`;
+}
+
+function renderFloat(){
+  const root=$('#float-root');const u=S.ui;
+  if(u.more){
+    const k=kid(u.more);
+    root.innerHTML=`<div class="scrim" data-act="closeMore"><div class="float sheet-kid" role="dialog" aria-modal="true" aria-label="${k.name}'s other tasks" onclick="event.stopPropagation()">
+      <div class="float-head"><h2 class="display" style="color:var(--kid-${k.pig})">${k.name}</h2><span style="font-size:19px;color:var(--ink2)">more tasks</span><span class="spacer"></span><button class="btn" data-act="closeMore">Done</button></div>
+      <div class="float-body"><div class="tasks">${k.tasks.slice(3).map(t=>taskHTML(k,t)).join('')}</div>${msgHTML(k)}</div></div></div>`;
+    return;
+  }
+  if(!u.parentOpen){root.innerHTML='';return;}
+  if(!u.unlocked){
+    root.innerHTML=`<div class="scrim" data-act="closeParent"><div class="float passcode" role="dialog" aria-modal="true" aria-label="Parent passcode" onclick="event.stopPropagation()">
+      <div class="float-head" style="justify-content:center"><h2 class="display">Parent corner</h2></div>
+      <div class="float-body"><div style="font-size:17px">Enter the parent passcode.</div>
+      <div class="dots" aria-label="${u.code.length} of 4 digits entered">${[0,1,2,3].map(i=>`<span class="dot ${i<u.code.length?'on':''}"></span>`).join('')}</div>
+      <div class="err" aria-live="assertive">${esc(u.codeErr)}</div>
+      <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="key" data-v="${n}">${n}</button>`).join('')}<button data-act="closeParent" style="font-size:15px">Cancel</button><button data-act="key" data-v="0">0</button><button data-act="key" data-v="del" style="font-size:15px">Delete</button></div>
+      <div class="hint">Passcode 1234 · prototype only</div></div></div></div>`;
+    return;
+  }
+  const W=waitingAll();
+  const tabs=[['review',`Review (${W.length})`],['payout','Weekly payout'],['split','Spend, Save, Give'],['tasks','Tasks and limits'],['house','Household']];
+  let body='';
+  if(u.tab==='review'){
+    body=`<div class="focal num">${W.length===0?'Nothing waiting for a parent.':W.length+(W.length===1?' item':' items')+' waiting for a parent'}</div>
+      <p class="sub">Approving adds the money to this week. Declining keeps the slot open and shows your note to the kid.</p>
+      ${W.map(({k,l})=>`<div class="item"><div><div class="who">${k.name} · ${esc(S.tasks[l.task].name)} · <span class="num">${money(l.amount)}</span></div>
+        <div class="meta">${DAYS[l.day]} · <span class="waiting-word">Waiting for a parent</span></div></div>
+        <div class="acts"><button class="btn" data-act="approve" data-k="${k.id}" data-l="${l.id}">Approve</button><button class="btn" data-act="decline" data-k="${k.id}" data-l="${l.id}">Decline</button></div>
+        <input type="text" data-note="${l.id}" value="${esc(u.notes[l.id]||'')}" placeholder="Optional note for ${k.name}" aria-label="Note for ${k.name} about ${esc(S.tasks[l.task].name)}"></div>`).join('')}`;
+  }else if(u.tab==='payout'){
+    const tot=S.kids.reduce((a,k)=>a+balance(k),0);
+    body=`<div class="focal display" style="font-weight:400">Week of ${S.week}</div>
+      <p class="sub">Approved work only. Practice is shown for the record; it doesn't change the amount.</p>
+      ${S.kids.map(k=>{const b=balance(k),s=splitOf(b);return `<div class="payline"><span class="kname display">${k.name}</span><span class="amt num">${money(b)}</span>
+        <span class="num">Spend ${money(s.spend)} · Save ${money(s.save)} · Give ${money(s.give)}</span><span class="prac num">Practiced ${pracDays(k)} of 7 days</span></div>`;}).join('')}
+      ${W.length?`<p class="sub waiting-word" style="margin-top:16px">${W.length} ${W.length===1?'item is':'items are'} still waiting for a parent and not included.</p>`:''}
+      <div class="payfoot"><button class="btn primary" data-act="pay" style="min-height:52px">Pay ${money(tot)} for the week of ${S.week}</button>
+      <span aria-live="polite">${esc(u.payMsg)}</span></div>`;
+  }else if(u.tab==='split'){
+    const ex=splitOf(10);
+    body=`<div class="focal">Split every payout three ways</div><p class="sub">The three parts always add up to 100%. Every kid's column updates as you change them.</p>
+      ${['spend','save','give'].map(a=>`<div class="field"><span style="font-size:19px;font-weight:500">${a[0].toUpperCase()+a.slice(1)}</span>
+        <span class="stepper"><button data-act="split" data-a="${a}" data-d="-5" aria-label="Less to ${a}">−</button><output class="num">${S.split[a]}%</output><button data-act="split" data-a="${a}" data-d="5" aria-label="More to ${a}">+</button></span><span></span><span class="num" style="color:var(--ink2)">$10.00 → ${money(ex[a])}</span></div>`).join('')}
+      <p class="sub" style="margin-top:12px">Adding to one part takes from Give first, then Save.</p>`;
+  }else if(u.tab==='tasks'){
+    body=`<div class="focal">Tasks and weekly limits</div><p class="sub">A limit is how many times a task can count in one week. It opens again Monday.</p>
+      ${Object.entries(S.tasks).map(([id,T])=>`<div class="trow"><span class="tn">${esc(T.name)}</span>
+        <span><span class="lbl">Pay</span><span class="stepper"><button data-act="rate" data-t="${id}" data-d="-0.25" aria-label="Lower pay for ${esc(T.name)}">−</button><output class="num">${money(T.rate)}</output><button data-act="rate" data-t="${id}" data-d="0.25" aria-label="Raise pay for ${esc(T.name)}">+</button></span></span>
+        <span><span class="lbl">Per week</span><span class="stepper"><button data-act="cap" data-t="${id}" data-d="-1" aria-label="Lower limit for ${esc(T.name)}">−</button><output class="num">${T.cap}</output><button data-act="cap" data-t="${id}" data-d="1" aria-label="Raise limit for ${esc(T.name)}">+</button></span></span></div>`).join('')}
+      <p class="sub" style="margin-top:12px">New pay applies to tasks logged from now on.</p>`;
+  }else{
+    body=`<div class="focal">Household</div>
+      <p style="font-size:17px">Not synced since ${clock(S.lastChange)}. Changes are saved on this iPad.</p>
+      <p class="sub">Household server <span class="mono">hh-kitchen-01.local</span> · last sync <span class="mono">3f9a2c7</span></p>
+      <p style="font-size:17px">Modules: Allowance. Schedules, meal plans and shared lists will get their own place in the navigation when they arrive.</p>
+      <p class="sub">Dock mode: Guided Access keeps this iPad on Allowance. Set Auto-Lock to Never while docked.</p>`;
+  }
+  root.innerHTML=`<div class="scrim" data-act="closeParent"><div class="float parent" role="dialog" aria-modal="true" aria-label="Parent corner" onclick="event.stopPropagation()">
+    <div class="float-head"><h2 class="display">Parent corner</h2><span class="spacer"></span>
+      <span class="seg" aria-label="Reviewing as"><span style="font-size:15px;color:var(--ink2)">Reviewing as</span>${['Mom','Dad'].map(p=>`<button data-act="as" data-v="${p}" aria-pressed="${u.as===p}">${p}</button>`).join('')}</span>
+      <button class="btn" data-act="closeParent">Close and lock</button></div>
+    <div class="tabs" role="tablist">${tabs.map(([id,l])=>`<button role="tab" aria-selected="${u.tab===id}" data-act="tab" data-v="${id}">${l}</button>`).join('')}</div>
+    <div class="float-body" role="tabpanel">${body}</div></div></div>`;
+}
+
+function render(){
+  themeApply();
+  $('#app').hidden=S.view!=='app';$('#app').style.display=S.view==='app'?'flex':'none';
+  $('#lock').hidden=S.view!=='lock';
+  renderApp();renderLock();renderFloat();
+}
+const timers={};
+function setMsg(k,text,tone,undo){
+  S.ui.msg[k.id]={text,tone,undo};$('#live').textContent=text;
+  clearTimeout(timers[k.id]);
+  if(undo)timers[k.id]=setTimeout(()=>{const m=S.ui.msg[k.id];if(m&&m.undo===undo){m.undo=null;render();}},5000);
+}
+
+document.addEventListener('input',e=>{const n=e.target.dataset.note;if(n)S.ui.notes[n]=e.target.value;});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  if(el.classList.contains('scrim')&&e.target!==el)return;
+  const a=el.dataset.act,k=el.dataset.k?kid(el.dataset.k):null,u=S.ui;
+  switch(a){
+    case 'theme':S.theme=el.dataset.v;break;
+    case 'view':S.view=el.dataset.v;u.more=null;u.parentOpen=false;break;
+    case 'log':{const t=el.dataset.t,T=S.tasks[t];
+      if(count(k,t)>=T.cap){setMsg(k,`${T.name} is full this week. Ask a parent if this one should count.`,'problem');break;}
+      const l=L(t,TODAY,'waiting',T.rate);k.logs.push(l);touch();
+      setMsg(k,`${T.name} logged. Waiting for a parent.`,'waiting',l.id);break;}
+    case 'full':{const T=S.tasks[el.dataset.t];setMsg(k,`${T.name} is full this week. Ask a parent if this one should count.`,'problem');break;}
+    case 'undo':{const m=u.msg[k.id];k.logs=k.logs.filter(l=>l.id!==m.undo);touch();setMsg(k,'Removed. Nothing changed.','ink');break;}
+    case 'more':u.more=k.id;break;
+    case 'closeMore':u.more=null;break;
+    case 'pracOpen':u.picker[k.id]=true;break;
+    case 'pracCancel':u.picker[k.id]=false;break;
+    case 'prac':{const m=+el.dataset.m;k.practice[TODAY]=m;u.picker[k.id]=false;touch();
+      setMsg(k,`${m} minutes on ${k.piece}. Goal was ${k.goal}.`,'intune');break;}
+    case 'parent':u.parentOpen=true;u.code='';u.codeErr='';u.unlocked=false;u.payMsg='';break;
+    case 'closeParent':u.parentOpen=false;u.unlocked=false;break;
+    case 'key':{if(el.dataset.v==='del'){u.code=u.code.slice(0,-1);}else if(u.code.length<4){u.code+=el.dataset.v;}
+      u.codeErr='';
+      if(u.code.length===4){if(u.code==='1234'){u.unlocked=true;u.tab=waitingAll().length?'review':'payout';}else{u.codeErr="That passcode didn't match. Try again.";}u.code='';}
+      break;}
+    case 'tab':u.tab=el.dataset.v;u.payMsg='';break;
+    case 'as':u.as=el.dataset.v;break;
+    case 'approve':{const l=k.logs.find(x=>x.id==el.dataset.l);l.status='approved';touch();
+      const note=(u.notes[l.id]||'').trim();
+      setMsg(k,`${S.tasks[l.task].name}: approved by ${u.as}. ${money(l.amount)} added.${note?' '+u.as+"'s note: "+note:''}`,'done');break;}
+    case 'decline':{const l=k.logs.find(x=>x.id==el.dataset.l);l.status='declined';touch();
+      const note=(u.notes[l.id]||'').trim();
+      setMsg(k,`${S.tasks[l.task].name}: not approved.${note?' '+u.as+"'s note: "+note:' Ask '+u.as+' what needs doing.'}`,'ink');break;}
+    case 'split':{const ac=el.dataset.a,d=+el.dataset.d,s=S.split;const nv=s[ac]+d;if(nv<0||nv>100)break;
+      let need=d;s[ac]=nv;
+      const order=['give','save','spend'].filter(x=>x!==ac);
+      for(const o of order){if(need===0)break;const take=need>0?Math.min(need,s[o]):Math.max(need,s[o]-100);s[o]-=take;need-=take;}
+      if(need!==0)s[ac]-=need;touch();break;}
+    case 'rate':{const T=S.tasks[el.dataset.t];T.rate=Math.max(0.25,Math.round((T.rate+ +el.dataset.d)*100)/100);touch();break;}
+    case 'cap':{const T=S.tasks[el.dataset.t];T.cap=Math.max(1,Math.min(7,T.cap+ +el.dataset.d));touch();break;}
+    case 'pay':{const tot=S.kids.reduce((x,k)=>x+balance(k),0);const old=S.week;
+      S.kids.forEach(k=>{k.logs=k.logs.filter(l=>l.status==='waiting');k.practice=[null,null,null,null,null,null,null];S.ui.msg[k.id]=null;});
+      S.week='21 December';touch();
+      u.payMsg=`Paid ${money(tot)} for the week of ${old}. The page is ruled off; waiting items carry to the week of 21 December.`;break;}
+  }
+  render();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){S.ui.more=null;S.ui.parentOpen=false;S.ui.unlocked=false;render();}
+  if(S.ui.parentOpen&&!S.ui.unlocked&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`[data-act=key][data-v="${e.key}"]`);b&&b.click();}
+});
+setInterval(()=>{if(S.view==='lock')renderLock();if(S.theme==='auto')themeApply();},30000);
+render();
+</script>
+</body>
+</html>

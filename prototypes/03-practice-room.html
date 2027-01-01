@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allowance · The practice room (prototype 03)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root, :root[data-theme="light"] {
+  --desk:#F7F2EA; --stage:#FFFCF6; --muted:#EEE6DA; --border:#DCD1C1; --border-strong:#B9AC99;
+  --ink:#231B16; --ink-2:#6B5F54; --accent:#722F37; --on-accent:#FFFCF6;
+  --done:#2D6A4F; --waiting:#7A5F24; --waiting-fill:#B0812A; --problem:#A64038;
+  --pencil-red:#C23B32; --pencil-blue:#2F5DA8; --in-tune:#2F7469;
+  --kid-pine:#1B4332; --kid-sienna:#9A4A20; --kid-prussian:#245A8A; --kid-plum:#7A4576;
+  --shadow-float:0 2px 8px rgba(35,27,22,0.12);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --desk:#1D1814; --stage:#29221C; --muted:#342B24; --border:#463B32; --border-strong:#65574A;
+  --ink:#F2EADF; --ink-2:#B8AC9C; --accent:#D98A93; --on-accent:#1D1814;
+  --done:#8CC4A8; --waiting:#D9B36A; --waiting-fill:#9A7428; --problem:#E58A7F;
+  --pencil-red:#EE8F86; --pencil-blue:#97B6EA; --in-tune:#82C4B6;
+  --kid-pine:#7FB89A; --kid-sienna:#E0996B; --kid-prussian:#8DB4E0; --kid-plum:#CFA0CB;
+  --shadow-float:0 2px 8px rgba(0,0,0,0.4);
+  color-scheme: dark;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body {
+  background:var(--desk); color:var(--ink);
+  font-family:"Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-size:17px; line-height:1.4; font-variant-numeric:tabular-nums;
+  transition:background-color 100ms ease-out, color 100ms ease-out;
+}
+button, input, textarea, select { font:inherit; color:inherit; font-variant-numeric:tabular-nums; }
+button { cursor:pointer; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.num { font-variant-numeric:tabular-nums; }
+.display { font-family:"Old Standard TT", Georgia, serif; font-style:normal; font-weight:400; line-height:1.15; text-wrap:balance; }
+.mono { font-family:"Spline Sans Mono", ui-monospace, monospace; font-size:15px; }
+.meta { font-size:15px; color:var(--ink-2); }
+.sec { color:var(--ink-2); }
+
+/* Prototype toolbar */
+.toolbar { max-width:820px; margin:0 auto; padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.toolbar .label { font-size:15px; color:var(--ink-2); margin-right:auto; }
+.tbtn { min-height:44px; min-width:44px; padding:0 16px; border:1px solid var(--border); background:transparent; border-radius:4px; font-size:15px; color:var(--ink); transition:background-color 100ms ease-out; }
+.tbtn[aria-pressed="true"] { background:var(--muted); border-color:var(--border-strong); }
+.tlink { min-height:44px; display:inline-flex; align-items:center; padding:0 12px; font-size:15px; color:var(--ink); }
+
+/* iPad frame */
+.ipad { max-width:820px; margin:0 auto 48px; min-height:1100px; position:relative; }
+.app { padding:16px 24px 32px; }
+
+header.top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:8px 0 16px; }
+.wordmark { font-size:24px; margin-right:auto; }
+.sync { font-size:15px; color:var(--ink-2); }
+.kids { display:flex; gap:8px; flex-wrap:wrap; }
+.kidtab { min-height:52px; min-width:52px; padding:4px 12px 6px; background:transparent; border:0; border-radius:4px; font-family:"Old Standard TT", Georgia, serif; font-size:28px; color:var(--ink-2); border-bottom:1px solid transparent; border-radius:4px 4px 0 0; transition:background-color 100ms ease-out, color 100ms ease-out; }
+.kidtab[aria-selected="true"] { color:var(--pig); border-bottom-color:var(--pig); }
+.navrow { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.modes { display:flex; gap:8px; }
+.mode { min-height:52px; padding:0 16px; background:transparent; border:1px solid transparent; border-radius:4px; font-size:19px; font-weight:500; color:var(--ink-2); transition:background-color 100ms ease-out; }
+.mode[aria-selected="true"] { background:var(--muted); color:var(--ink); }
+
+.stage { background:var(--stage); border:1px solid var(--border); border-radius:8px; padding:32px; }
+h2.sh { font-size:19px; font-weight:700; margin:48px 0 16px; }
+h2.sh:first-child { margin-top:0; }
+.rule { border:0; border-top:1px solid var(--border); margin:48px 0 0; }
+
+/* Buttons */
+.btn { min-height:52px; min-width:52px; padding:0 24px; border-radius:4px; border:1px solid var(--border-strong); background:var(--stage); color:var(--ink); font-size:19px; font-weight:500; transition:background-color 100ms ease-out; }
+.btn:hover { background:var(--muted); }
+.btn.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700; }
+.btn.primary:hover { background:var(--accent); }
+.btn.small { min-height:44px; min-width:44px; padding:0 16px; font-size:17px; }
+.btn.quiet { border-color:transparent; background:transparent; color:var(--ink-2); font-size:15px; min-height:44px; padding:0 12px; }
+.btn.quiet:hover { background:var(--muted); }
+.btnrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+/* Practice stand */
+.piece { font-size:34px; margin:0 0 8px; }
+.pieceswitch { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.pieceswitch .btn.quiet { font-size:17px; color:var(--ink); }
+.timerwrap { text-align:center; padding:48px 0 32px; }
+.doing { font-size:19px; color:var(--ink-2); margin-bottom:8px; min-height:27px; }
+.timer { font-size:64px; font-weight:500; line-height:1; letter-spacing:0; }
+.goal { font-size:19px; margin-top:16px; color:var(--ink-2); }
+.goal.met { color:var(--in-tune); font-weight:700; }
+.goalbar { max-width:360px; height:12px; margin:12px auto 0; background:var(--muted); border:1px solid var(--border-strong); border-radius:4px; overflow:hidden; }
+.goalbar i { display:block; height:100%; width:0; background:var(--ink-2); transition:width 180ms ease-out; }
+.goalbar.met i { background:var(--in-tune); }
+.timeractions { justify-content:center; margin-top:32px; }
+.flash { min-height:27px; font-size:19px; margin-top:16px; text-align:center; }
+
+.metro { display:grid; grid-template-columns:1fr auto; gap:16px 24px; align-items:center; }
+.bpm { display:flex; align-items:center; gap:8px; }
+.bpm output { font-size:34px; font-weight:700; min-width:72px; text-align:center; }
+.bpm input[type=range] { width:220px; height:44px; accent-color:var(--ink); }
+.seg { display:inline-flex; gap:8px; }
+.seg button { min-height:44px; min-width:52px; border:1px solid var(--border); border-radius:4px; background:transparent; font-size:17px; }
+.seg button[aria-pressed="true"] { background:var(--muted); border-color:var(--border-strong); font-weight:700; }
+.beats { display:flex; gap:8px; }
+.beats span { width:20px; height:20px; border:1px solid var(--border-strong); border-radius:4px; background:var(--muted); transition:background-color 100ms ease-out; }
+.beats span.on { background:var(--ink); border-color:var(--ink); }
+
+textarea.notebook { width:100%; min-height:120px; padding:12px 16px; border:1px solid var(--border); border-radius:4px; background:var(--muted); color:var(--pencil-blue); font-size:19px; line-height:1.4; resize:vertical; text-wrap:pretty; }
+textarea.notebook::placeholder { color:var(--ink-2); }
+.pblue { color:var(--pencil-blue); }
+.pred { color:var(--pencil-red); }
+.parentline { margin-top:16px; font-size:19px; text-wrap:pretty; }
+
+.log { list-style:none; margin:0; padding:0; }
+.log li { display:grid; grid-template-columns:120px 1fr auto; gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--border); }
+.log li:last-child { border-bottom:0; }
+.log .d { font-size:17px; font-weight:500; }
+.log .p { font-size:19px; }
+.log .m { font-size:19px; font-weight:700; text-align:right; }
+.log .n { grid-column:2 / 4; font-size:17px; text-wrap:pretty; }
+.log .h { grid-column:2 / 4; font-size:17px; }
+.heard { color:var(--done); font-weight:700; }
+
+/* Allowance */
+.weekhead { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; }
+.weektitle { font-size:34px; margin:0; }
+.balance { font-size:44px; font-weight:700; line-height:1.1; }
+.tasks { list-style:none; padding:0; margin:0; }
+.task { padding:16px 0; border-bottom:1px solid var(--border); }
+.task:last-child { border-bottom:0; }
+.taskrow { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.taskname { font-size:19px; font-weight:500; }
+.taskinfo { flex:1 1 220px; }
+.slots { display:flex; gap:8px; align-items:center; }
+.slot { width:32px; height:32px; border-radius:4px; border:1px solid var(--border-strong); background:var(--muted); position:relative; overflow:hidden; display:grid; place-items:center; }
+.slot.approved { background:var(--done); border-color:var(--done); }
+.slot.approved svg { stroke:var(--stage); }
+.slot.waiting::after { content:""; position:absolute; left:0; right:0; bottom:0; height:50%; background:var(--waiting-fill); }
+.closing { width:2px; height:40px; background:var(--ink); margin-left:4px; }
+.fullline { width:100%; min-height:52px; text-align:left; background:transparent; border:0; border-radius:4px; padding:8px 0; font-size:19px; color:var(--ink); }
+.fullline:hover { background:var(--muted); }
+.msg { font-size:19px; margin-top:8px; text-wrap:pretty; }
+.msg.w { color:var(--waiting); }
+.msg.p { color:var(--problem); }
+.ledger { list-style:none; padding:0; margin:0; }
+.ledger li { display:grid; grid-template-columns:110px 1fr auto; gap:4px 16px; padding:12px 0; border-bottom:1px solid var(--border); font-size:17px; }
+.ledger li:last-child { border-bottom:0; }
+.ledger .amt { text-align:right; font-weight:700; }
+.ledger .st { grid-column:2 / 4; font-size:15px; }
+.st.approved { color:var(--done); } .st.waiting { color:var(--waiting); } .st.declined { color:var(--problem); } .st.paid { color:var(--ink-2); }
+
+/* Review */
+.bigcount { font-size:44px; font-weight:700; line-height:1.1; }
+.rv { list-style:none; padding:0; margin:0; }
+.rv li { padding:16px 0; border-bottom:1px solid var(--border); }
+.rv li:last-child { border-bottom:0; }
+.rvtop { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:19px; }
+.field { min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:4px; background:var(--muted); font-size:17px; flex:1 1 240px; }
+.field.red { color:var(--pencil-red); }
+.rvactions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.rules { width:100%; border-collapse:collapse; font-size:17px; }
+.rules td { padding:8px 0; border-bottom:1px solid var(--border); }
+.rules tr:last-child td { border-bottom:0; }
+.step { display:inline-flex; align-items:center; gap:8px; }
+.step b { min-width:64px; text-align:center; }
+.who { display:inline-flex; gap:8px; }
+
+/* Float */
+.scrim { position:fixed; inset:0; background:rgba(35,27,22,0.32); display:none; align-items:center; justify-content:center; padding:24px; z-index:20; }
+.scrim.open { display:flex; }
+.float { background:var(--stage); border:1px solid var(--border-strong); box-shadow:var(--shadow-float); border-radius:8px; padding:32px; width:min(420px,100%); }
+.float h3 { font-size:24px; margin:0 0 8px; font-weight:700; }
+.pin { width:100%; min-height:52px; font-size:34px; letter-spacing:12px; text-align:center; border:1px solid var(--border-strong); border-radius:4px; background:var(--muted); margin:16px 0 8px; }
+
+footer.household { margin-top:24px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:15px; color:var(--ink-2); }
+
+/* Lock Screen */
+.lock { display:none; position:relative; min-height:1100px; border-radius:8px; overflow:hidden; background:#161a1e; color:#fff; font-family:-apple-system, "SF Pro Text", system-ui, sans-serif; }
+.lock.on { display:block; }
+.lock .wall { position:absolute; inset:0; width:100%; height:100%; }
+.lock .inner { position:relative; padding:64px 48px 48px; display:flex; flex-direction:column; align-items:center; min-height:1100px; }
+.ls-status { position:absolute; top:12px; left:24px; right:24px; display:flex; justify-content:space-between; font-size:15px; color:rgba(255,255,255,0.82); }
+.ls-inline { font-size:19px; font-weight:600; color:rgba(255,255,255,0.86); margin-top:24px; }
+.ls-clock { font-size:128px; font-weight:700; line-height:1; color:rgba(255,255,255,0.92); letter-spacing:-2px; }
+.ls-row { display:flex; gap:16px; margin-top:32px; flex-wrap:wrap; justify-content:center; }
+.w-rect { width:230px; min-height:84px; padding:10px 14px; border-radius:8px; background:rgba(255,255,255,0.13); color:rgba(255,255,255,0.92); font-size:15px; line-height:1.3; }
+.w-rect b { font-size:17px; display:block; }
+.w-circ { width:84px; height:84px; border-radius:50%; background:rgba(255,255,255,0.13); display:grid; place-items:center; position:relative; }
+.w-circ svg { position:absolute; inset:0; }
+.w-circ span { font-size:26px; font-weight:700; color:rgba(255,255,255,0.92); }
+.w-circ small { position:absolute; bottom:12px; font-size:11px; color:rgba(255,255,255,0.8); }
+.ls-asof { margin-top:16px; font-size:15px; color:rgba(255,255,255,0.7); }
+.live { margin-top:auto; width:min(560px,100%); background:rgba(28,28,30,0.92); border-radius:8px; padding:20px 24px; color:#fff; }
+.live .l1 { display:flex; justify-content:space-between; font-size:17px; color:rgba(255,255,255,0.8); }
+.live .l2 { display:flex; justify-content:space-between; align-items:baseline; margin-top:4px; }
+.live .l2 b { font-size:24px; }
+.live .l2 .t { font-size:40px; font-weight:600; font-variant-numeric:tabular-nums; }
+.live .bar { height:8px; margin-top:12px; background:rgba(255,255,255,0.2); border-radius:4px; overflow:hidden; }
+.live .bar i { display:block; height:100%; background:rgba(255,255,255,0.9); }
+.live .l3 { margin-top:8px; font-size:15px; color:rgba(255,255,255,0.8); }
+.ls-hint { margin-top:24px; font-size:15px; color:rgba(255,255,255,0.7); text-align:center; }
+
+@media (max-width:640px) {
+  .stage { padding:24px 16px; } .app { padding:12px; }
+  .log li, .ledger li { grid-template-columns:1fr auto; } .log .n, .log .h, .ledger .st { grid-column:1 / 3; }
+  .metro { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property:background-color, color, border-color !important; transition-duration:100ms !important; animation:none !important; }
+  .goalbar i { transition:none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="toolbar" aria-label="Prototype controls">
+  <span class="label">Prototype 03 · The practice room</span>
+  <button class="tbtn" id="tDay" aria-pressed="true">Day</button>
+  <button class="tbtn" id="tEve" aria-pressed="false">Evening</button>
+  <button class="tbtn" id="tApp" aria-pressed="true">iPad app</button>
+  <button class="tbtn" id="tLock" aria-pressed="false">Lock Screen</button>
+  <a class="tlink" href="../index.html">All prototypes</a>
+</div>
+
+<div class="ipad">
+  <div class="app" id="app">
+    <header class="top">
+      <span class="wordmark display">Allowance</span>
+      <span class="sync" id="sync">Saved on this iPad · synced 4:52 pm</span>
+      <button class="btn small" id="parentBtn">Parent review</button>
+    </header>
+    <div class="navrow">
+      <div class="kids" role="tablist" aria-label="Kids" id="kids"></div>
+      <div class="modes" role="tablist" aria-label="View" id="modes"></div>
+    </div>
+    <main id="view"></main>
+    <footer class="household">
+      <span>Household: Practice and allowance · Schedule comes later</span>
+      <span>Thursday 17 December</span>
+    </footer>
+  </div>
+
+  <section class="lock" id="lock" aria-label="iPad Lock Screen preview">
+    <svg class="wall" viewBox="0 0 820 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="820" height="1100" fill="#161a1e"/>
+      <circle cx="610" cy="300" r="70" fill="#20262b"/>
+      <path d="M0 760 C160 690 300 720 430 670 C560 620 690 650 820 600 L820 1100 L0 1100Z" fill="#1c2226"/>
+      <path d="M0 860 C140 820 290 850 420 800 C560 750 700 800 820 770 L820 1100 L0 1100Z" fill="#20272b"/>
+      <path d="M0 960 C180 930 330 960 480 920 C620 885 720 920 820 900 L820 1100 L0 1100Z" fill="#252c30"/>
+    </svg>
+    <div class="inner">
+      <div class="ls-status"><span>iPad</span><span id="lsBatt">82%</span></div>
+      <div class="ls-inline" id="lsInline"></div>
+      <div class="ls-date" style="font-size:22px;font-weight:600;color:rgba(255,255,255,0.86);margin-top:4px">Thursday 17 December</div>
+      <div class="ls-clock" id="lsClock">4:52</div>
+      <div class="ls-row" id="lsCirc"></div>
+      <div class="ls-row" id="lsRect"></div>
+      <div class="ls-asof" id="lsAsof"></div>
+      <div class="live" id="lsLive" hidden></div>
+      <div class="ls-hint">Read-only. Logging and approval happen in the app.</div>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="float">
+    <h3 id="pinTitle">Parent review</h3>
+    <div class="meta">Enter the parent passcode. Passcode 1234.</div>
+    <input class="pin num" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Parent passcode">
+    <div class="msg p" id="pinMsg" style="min-height:27px;font-size:17px"></div>
+    <div class="btnrow" style="margin-top:16px">
+      <button class="btn primary" id="pinOk">Unlock review</button>
+      <button class="btn small" id="pinQuick">Unlock for testing</button>
+      <button class="btn quiet" id="pinCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const DAYS = ['Fri 11 Dec','Sat 12 Dec','Sun 13 Dec','Mon 14 Dec','Tue 15 Dec','Wed 16 Dec','Thu 17 Dec'];
+const LONG = ['Friday','Saturday','Sunday','Monday','Tuesday','Wednesday','Today'];
+const TODAY = 6;
+const money = c => '$' + (c/100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => { const s = Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+
+const S = {
+  kid:'ada', mode:'stand', parent:false, parentName:'Mom', lock:false,
+  tasks:[
+    {id:'dish', name:'Unload dishwasher', short:'Unload dishwasher', cap:3, rate:150},
+    {id:'dog',  name:'Feed and brush the dog', short:'Feed the dog', cap:7, rate:100},
+    {id:'play', name:'Tidy playroom', short:'Tidy playroom', cap:2, rate:200},
+    {id:'bed',  name:'Make bed', short:'Make bed', cap:5, rate:50},
+    {id:'table',name:'Set dinner table', short:'Set dinner table', cap:4, rate:100}
+  ],
+  kids:{
+    ada:{name:'Ada', pig:'--kid-pine', inst:'Violin', goal:20, pieces:['Minuet in G','Gavotte','Long, Long Ago'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
+      sessions:{0:{piece:'Minuet in G',min:22,note:'Bow stayed straighter on the long notes.',heard:true,by:'Dad',line:'The opening phrase sang today.'},
+        1:{piece:'Gavotte',min:25,note:'Shifting to third position still shaky.',heard:true,by:'Mom',line:'Slow the shift and it will come.'},
+        3:{piece:'Minuet in G',min:20,note:'Measure 12 keeps going flat.',heard:false},
+        4:{piece:'Minuet in G',min:18,note:'Used the tuner for measure 12.',heard:true,by:'Mom',line:'Measure 12 intonation sounded steadier today.'},
+        5:{piece:'Long, Long Ago',min:24,note:'Played it through twice without stopping.',heard:false}}},
+    theo:{name:'Theo', pig:'--kid-sienna', inst:'Piano', goal:15, pieces:['Sonatina in C','The Happy Farmer'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
+      sessions:{0:{piece:'Sonatina in C',min:15,note:'Left hand scales first.',heard:true,by:'Mom',line:'Nice even scales.'},
+        2:{piece:'The Happy Farmer',min:16,note:'Melody louder than the left hand now.',heard:true,by:'Dad',line:'I could hear the tune clearly.'},
+        3:{piece:'Sonatina in C',min:15,note:'Second page is hard.',heard:false},
+        4:{piece:'Sonatina in C',min:12,note:'Only did the first page.',heard:false},
+        5:{piece:'Sonatina in C',min:17,note:'Counted out loud on page two.',heard:true,by:'Mom',line:'Counting helped the rhythm.'},
+        6:{piece:'Sonatina in C',min:18,note:'Page two hands together, slowly.',heard:false}}},
+    mila:{name:'Mila', pig:'--kid-prussian', inst:'Cello', goal:15, pieces:['Lightly Row','Song of the Wind','Go Tell Aunt Rhody'], piece:0, draft:'', timer:{el:0,start:null}, paid:null, flash:'', taskMsg:{},
+      sessions:{0:{piece:'Lightly Row',min:15,note:'Bow hold felt better.',heard:true,by:'Dad',line:'Lovely big sound.'},
+        1:{piece:'Lightly Row',min:14,note:'Fourth finger is tired.',heard:true,by:'Mom',line:'Rest it and try again tomorrow.'},
+        2:{piece:'Song of the Wind',min:15,note:'Learned the first line.',heard:false},
+        3:{piece:'Song of the Wind',min:10,note:'Short day, had swimming.',heard:true,by:'Mom',line:'Ten good minutes count.'},
+        5:{piece:'Lightly Row',min:15,note:'Played for Grandma on the phone.',heard:false}}}
+  },
+  entries:[]
+};
+let eid = 1;
+function add(kid, task, day, status, by){ S.entries.push({id:eid++, kid, task, day, status, by:by||'Mom', note:'', paid:false}); }
+add('ada','dish','Mon','approved','Dad'); add('ada','dish','Tue','approved'); add('ada','dish','Wed','waiting');
+add('ada','dog','Mon','approved'); add('ada','dog','Tue','approved','Dad'); add('ada','dog','Wed','approved'); add('ada','dog','Thu','waiting');
+add('ada','bed','Mon','approved'); add('ada','bed','Tue','approved'); add('ada','bed','Wed','approved');
+add('ada','table','Tue','approved','Dad');
+add('theo','dish','Mon','approved'); add('theo','dog','Mon','approved'); add('theo','dog','Wed','approved','Dad');
+add('theo','play','Wed','waiting'); add('theo','bed','Mon','approved'); add('theo','bed','Tue','approved'); add('theo','bed','Wed','approved'); add('theo','bed','Thu','approved');
+add('theo','table','Mon','approved'); add('theo','table','Wed','declined'); S.entries[S.entries.length-1].note = 'Forks were missing, try again tomorrow.';
+add('mila','bed','Tue','approved'); add('mila','bed','Wed','approved','Dad'); add('mila','table','Thu','waiting'); add('mila','dog','Tue','approved');
+
+const task = id => S.tasks.find(t => t.id === id);
+const K = () => S.kids[S.kid];
+const counted = (kid, tid) => S.entries.filter(e => e.kid===kid && e.task===tid && e.status!=='declined');
+const balance = kid => S.entries.filter(e => e.kid===kid && e.status==='approved' && !e.paid).reduce((a,e)=>a+task(e.task).rate,0);
+const waitingCount = kid => S.entries.filter(e => (!kid || e.kid===kid) && e.status==='waiting').length;
+const unheard = () => { const out=[]; for (const k in S.kids) for (const d in S.kids[k].sessions) { const s=S.kids[k].sessions[d]; if(!s.heard) out.push({k, d:+d, s}); } return out; };
+const elapsed = kid => { const t=S.kids[kid].timer; return t.el + (t.start ? Date.now()-t.start : 0); };
+const todayMin = kid => { const s=S.kids[kid].sessions[TODAY]; return s ? s.min : 0; };
+const pieceOf = kid => S.kids[kid].pieces[S.kids[kid].piece];
+
+/* ---------- Header ---------- */
+function renderHeader(){
+  document.getElementById('kids').innerHTML = Object.keys(S.kids).map(k =>
+    `<button class="kidtab" role="tab" style="--pig:var(${S.kids[k].pig})" aria-selected="${k===S.kid}" data-kid="${k}">${S.kids[k].name}</button>`).join('');
+  const modes = [['stand','Practice stand'],['allow','Allowance']];
+  if (S.parent) modes.push(['review','Review']);
+  document.getElementById('modes').innerHTML = modes.map(([m,l]) =>
+    `<button class="mode" role="tab" aria-selected="${S.mode===m}" data-mode="${m}">${l}</button>`).join('');
+  document.getElementById('parentBtn').textContent = S.parent ? 'Lock parent review' : 'Parent review';
+}
+
+/* ---------- Practice stand ---------- */
+function renderStand(){
+  const k = K(), el = elapsed(S.kid), running = !!k.timer.start;
+  const others = k.pieces.map((p,i)=>i===k.piece?'':`<button class="btn quiet" data-piece="${i}">${esc(p)}</button>`).join('');
+  const last = [...Array(7).keys()].reverse().map(d => k.sessions[d]).find(s => s && s.heard);
+  const bpb = M.bpb;
+  return `<section class="stage" aria-label="Practice stand">
+    <div class="meta">${k.inst} · ${k.name}'s stand</div>
+    <h1 class="piece display" id="pieceName">${esc(pieceOf(S.kid))}</h1>
+    <div class="pieceswitch"><span class="meta">Also working on</span>${others}</div>
+
+    <div class="timerwrap">
+      <div class="doing" id="doing"></div>
+      <div class="timer num" id="timer" role="timer" aria-live="off">${fmt(el)}</div>
+      <div class="goal num" id="goal"></div>
+      <div class="goalbar" id="goalbar" aria-hidden="true"><i></i></div>
+      <div class="btnrow timeractions">
+        <button class="btn primary" id="startBtn" style="min-width:200px">${running ? 'Pause' : (el>0 ? 'Resume practice' : 'Start practice')}</button>
+        <button class="btn" id="logBtn" ${el>0?'':'hidden'}>Log session</button>
+      </div>
+      <div class="btnrow" style="justify-content:center;margin-top:8px">
+        <button class="btn quiet" id="ff">Add 5 minutes (testing)</button>
+        <button class="btn quiet" id="resetBtn" ${el>0?'':'hidden'}>Clear timer</button>
+      </div>
+      <div class="flash" id="flash" aria-live="polite">${esc(k.flash)}</div>
+    </div>
+
+    <h2 class="sh">Metronome</h2>
+    <div class="metro">
+      <div class="bpm">
+        <button class="btn small" id="bpmDown" aria-label="Slower">−</button>
+        <output id="bpmOut" class="num" aria-live="polite">${M.bpm}</output>
+        <button class="btn small" id="bpmUp" aria-label="Faster">+</button>
+        <input type="range" id="bpmRange" min="60" max="160" value="${M.bpm}" aria-label="Beats per minute">
+        <span class="meta">bpm</span>
+      </div>
+      <button class="btn" id="metroBtn">${M.on ? 'Stop metronome' : 'Start metronome'}</button>
+      <div class="seg" role="group" aria-label="Beats per bar">
+        <button data-bpb="3" aria-pressed="${bpb===3}">3/4</button>
+        <button data-bpb="4" aria-pressed="${bpb===4}">4/4</button>
+      </div>
+      <div class="beats" id="beats" aria-hidden="true">${'<span></span>'.repeat(bpb)}</div>
+    </div>
+
+    <h2 class="sh"><label for="note">Notebook</label></h2>
+    <textarea class="notebook" id="note" placeholder="What went well? What needs work?">${esc(k.draft)}</textarea>
+    <div class="meta" style="margin-top:8px">Your note is saved with the session when you log it.</div>
+    ${last ? `<p class="parentline"><span class="pred">${esc(last.by)}: ${esc(last.line)}</span> <span class="meta">on ${esc(last.piece)}</span></p>` : ''}
+
+    <hr class="rule">
+    <h2 class="sh" style="margin-top:48px">Last 7 days</h2>
+    <ul class="log">${[6,5,4,3,2,1,0].map(d => {
+      const s = k.sessions[d];
+      if (!s) return `<li><span class="d">${DAYS[d]}</span><span class="p sec">${d===TODAY ? 'No practice logged today.' : LONG[d] + ': no practice.'}</span><span></span></li>`;
+      return `<li><span class="d">${DAYS[d]}</span><span class="p">${esc(s.piece)}</span><span class="m num">${s.min} min</span>
+        ${s.note ? `<span class="n pblue">${esc(s.note)}</span>` : ''}
+        <span class="h">${s.heard ? `<span class="heard">Heard</span> <span class="pred">· ${esc(s.by)}: ${esc(s.line)}</span>` : '<span class="sec">Not heard yet</span>'}</span></li>`;
+    }).join('')}</ul>
+    <p class="meta" style="margin-top:24px">Practice earns no money. A parent listens and marks it heard.</p>
+  </section>`;
+}
+function tickStand(){
+  if (S.mode !== 'stand' || S.lock) return;
+  const k = K(), el = elapsed(S.kid), min = el/60000, met = min >= k.goal;
+  const t = document.getElementById('timer'); if (!t) return;
+  t.textContent = fmt(el);
+  const g = document.getElementById('goal');
+  g.textContent = met ? `Target reached · goal was ${k.goal} minutes` : `Goal: ${k.goal} minutes`;
+  g.classList.toggle('met', met);
+  const gb = document.getElementById('goalbar'); gb.classList.toggle('met', met);
+  gb.firstElementChild.style.width = Math.min(100, min/k.goal*100) + '%';
+  document.getElementById('doing').textContent = k.timer.start ? `Practicing ${pieceOf(S.kid)}` : (el>0 ? 'Paused' : '');
+}
+
+/* ---------- Allowance ---------- */
+function slotHtml(kid, t){
+  const es = counted(kid, t.id), cells = [];
+  for (let i=0;i<t.cap;i++){
+    const e = es[i];
+    if (e && e.status==='approved') cells.push(`<span class="slot approved" title="Approved"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke-width="2.2"><path d="M4 9.5l3.2 3L14 5.5"/></svg></span>`);
+    else if (e) cells.push(`<span class="slot waiting" title="Waiting for a parent"></span>`);
+    else cells.push(`<span class="slot"></span>`);
+  }
+  if (es.length >= t.cap) cells.push('<span class="closing" aria-hidden="true"></span>');
+  return `<div class="slots" role="img" aria-label="${Math.min(es.length,t.cap)} of ${t.cap} this week">${cells.join('')}</div>`;
+}
+function renderAllow(){
+  const k = K(), bal = balance(S.kid);
+  const rows = S.tasks.map(t => {
+    const n = counted(S.kid, t.id).length, full = n >= t.cap, m = k.taskMsg[t.id];
+    const msg = m ? `<div class="msg ${m.t}" aria-live="polite">${esc(m.s)}</div>` : '';
+    if (full) return `<li class="task"><button class="fullline" data-full="${t.id}">${esc(t.name)} — full for this week. Opens Monday.</button>${slotHtml(S.kid,t)}${msg}</li>`;
+    return `<li class="task"><div class="taskrow">
+      <div class="taskinfo"><div class="taskname">${esc(t.name)}</div><div class="meta num">${n} of ${t.cap} this week · ${money(t.rate)} each</div></div>
+      ${slotHtml(S.kid,t)}
+      <button class="btn" data-log="${t.id}">Log ${esc(t.short.toLowerCase())}</button></div>${msg}</li>`;
+  }).join('');
+  const led = S.entries.filter(e => e.kid===S.kid).slice().reverse().map(e => {
+    const t = task(e.task);
+    const st = e.paid ? ['paid','Paid out'] : e.status==='approved' ? ['approved',`Approved by ${e.by}`] : e.status==='waiting' ? ['waiting','Waiting for a parent'] : ['declined', `Not approved.${e.note ? ' ' + e.by + "'s note: " + e.note : ''}`];
+    return `<li><span>${e.day}</span><span>${esc(t.name)}</span><span class="amt num">${e.status==='declined'?'—':money(t.rate)}</span><span class="st ${st[0]}">${esc(st[1])}</span></li>`;
+  }).join('');
+  return `<section class="stage" aria-label="Allowance">
+    <div class="weekhead"><h1 class="weektitle display">Week of 14 December</h1>
+      <div style="text-align:right"><div class="balance num">${money(bal)}</div><div class="sec" style="font-size:19px">this week, approved</div></div></div>
+    ${k.paid ? `<p class="meta num">Paid ${money(k.paid)} on Thu 17 Dec. New entries start this page again.</p>` : ''}
+    <p class="meta">${waitingCount(S.kid)===0 ? 'Nothing waiting for a parent.' : waitingCount(S.kid) + ' waiting for a parent.'} Practice is not paid; it is heard.</p>
+    <h2 class="sh">Tasks</h2>
+    <ul class="tasks">${rows}</ul>
+    <hr class="rule">
+    <h2 class="sh" style="margin-top:48px">Ledger</h2>
+    ${led ? `<ul class="ledger">${led}</ul>` : '<p class="sec">Nothing logged yet this week.</p>'}
+  </section>`;
+}
+
+/* ---------- Review ---------- */
+function renderReview(){
+  const w = S.entries.filter(e => e.status==='waiting');
+  const u = unheard();
+  const total = w.length + u.length;
+  const k = K(), bal = balance(S.kid);
+  const days = Object.keys(k.sessions).length;
+  return `<section class="stage" aria-label="Parent review">
+    <div class="bigcount num">${total === 0 ? 'Nothing waiting' : total + (total===1?' item':' items') + ' waiting for a parent'}</div>
+    <div class="btnrow" style="margin-top:12px"><span class="meta">Reviewing as</span>
+      <span class="who">${['Mom','Dad'].map(p=>`<button class="btn small" aria-pressed="${S.parentName===p}" data-who="${p}" style="${S.parentName===p?'background:var(--muted)':''}">${p}</button>`).join('')}</span></div>
+    <div class="flash" id="rvflash" style="text-align:left" aria-live="polite">${esc(S.rvflash||'')}</div>
+
+    <h2 class="sh">Tasks</h2>
+    ${w.length ? `<ul class="rv">${w.map(e => { const t=task(e.task); return `<li>
+      <div class="rvtop"><span><b>${S.kids[e.kid].name}</b> · ${esc(t.name)} · ${e.day}</span><span class="num">${money(t.rate)}</span></div>
+      <div class="rvactions"><input class="field" id="dn${e.id}" placeholder="Optional note if not approved" maxlength="90" aria-label="Note for ${esc(t.name)}">
+      <button class="btn small" data-approve="${e.id}">Approve</button><button class="btn small" data-decline="${e.id}">Not approved</button></div></li>`; }).join('')}</ul>`
+      : '<p class="sec">No tasks waiting.</p>'}
+
+    <h2 class="sh">Practice to hear</h2>
+    ${u.length ? `<ul class="rv">${u.map(({k:kid,d,s}) => `<li>
+      <div class="rvtop"><span><b>${S.kids[kid].name}</b> · ${esc(s.piece)} · ${DAYS[d]}</span><span class="num">${s.min} min</span></div>
+      ${s.note ? `<div class="pblue" style="margin-top:4px">${esc(s.note)}</div>` : ''}
+      <div class="rvactions"><input class="field red" id="hl${kid}${d}" placeholder="One line back, in pencil" maxlength="80" aria-label="Your line for ${S.kids[kid].name}">
+      <button class="btn small" data-heard="${kid}:${d}">Mark heard</button></div></li>`).join('')}</ul>`
+      : '<p class="sec">Every session has been heard.</p>'}
+
+    <h2 class="sh">Weekly limits and rates</h2>
+    <table class="rules"><tbody>${S.tasks.map(t => `<tr><td>${esc(t.name)}</td>
+      <td><span class="step"><button class="btn small" data-cap="${t.id}:-1" aria-label="Lower limit">−</button><b class="num">${t.cap} a week</b><button class="btn small" data-cap="${t.id}:1" aria-label="Raise limit">+</button></span></td>
+      <td><span class="step"><button class="btn small" data-rate="${t.id}:-25" aria-label="Lower rate">−</button><b class="num">${money(t.rate)}</b><button class="btn small" data-rate="${t.id}:25" aria-label="Raise rate">+</button></span></td></tr>`).join('')}</tbody></table>
+
+    <h2 class="sh">Payout</h2>
+    <p class="num" style="font-size:19px;margin:0 0 16px">${k.name}: ${money(bal)} approved · practiced ${days} of 7 days · ${waitingCount(S.kid)} still waiting</p>
+    <button class="btn primary" id="payBtn" ${bal===0?'disabled style="opacity:1;background:var(--muted);color:var(--ink-2);border-color:var(--border)"':''}>${bal===0 ? `Nothing to pay ${k.name} yet` : `Pay ${k.name} ${money(bal)} for the week of 14 December`}</button>
+    <p class="meta">Switch kids above to pay each one. Diagnostics: <span class="mono">srv allowance.local · sync 7f3a2c1</span></p>
+  </section>`;
+}
+
+/* ---------- Lock Screen ---------- */
+function ring(frac){
+  const r=36, c=2*Math.PI*r, f=Math.max(0,Math.min(1,frac));
+  return `<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="5"/>
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="5" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 42 42)" stroke-linecap="butt"/></svg>`;
+}
+function renderLock(){
+  const ks = Object.keys(S.kids);
+  const practiced = ks.filter(k => todayMin(k)>0).length;
+  document.getElementById('lsInline').textContent = `${practiced} of ${ks.length} practiced · ${waitingCount()} waiting for a parent`;
+  document.getElementById('lsCirc').innerHTML = ks.map(k => { const m=todayMin(k), g=S.kids[k].goal;
+    return `<div class="w-circ" role="img" aria-label="${S.kids[k].name}: ${m} of ${g} minutes today">${ring(m/g)}<span>${S.kids[k].name[0]}</span><small class="num">${m}/${g}</small></div>`; }).join('');
+  document.getElementById('lsRect').innerHTML = ks.map(k => { const s=S.kids[k].sessions[TODAY], m=todayMin(k);
+    return `<div class="w-rect"><b>${S.kids[k].name}</b><div>${esc(s ? s.piece : pieceOf(k))} · ${m ? m + ' min today' : 'not yet today'}</div><div class="num">${s ? (s.heard ? 'Heard' : 'Not heard yet') : 'No practice yet'} · ${money(balance(k))}</div></div>`; }).join('');
+  const now = new Date();
+  document.getElementById('lsAsof').textContent = 'Widgets as of ' + now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  tickLock();
+}
+function tickLock(){
+  const now = new Date();
+  document.getElementById('lsClock').textContent = now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}).replace(/\s?[AP]M/i,'');
+  const live = document.getElementById('lsLive');
+  const run = Object.keys(S.kids).find(k => S.kids[k].timer.start);
+  if (!run) { live.hidden = true; return; }
+  const k = S.kids[run], el = elapsed(run), min = Math.floor(el/60000);
+  live.hidden = false;
+  live.innerHTML = `<div class="l1"><span>Allowance · Practice</span><span>${k.inst}</span></div>
+    <div class="l2"><b>${k.name} · ${esc(pieceOf(run))}</b><span class="t">${fmt(el)}</span></div>
+    <div class="bar" role="img" aria-label="${min} of ${k.goal} minutes"><i style="width:${Math.min(100, el/600/k.goal)}%"></i></div>
+    <div class="l3 num">${min} of ${k.goal} min${min>=k.goal ? ' · target reached' : ''}</div>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  document.getElementById('app').hidden = S.lock;
+  document.getElementById('lock').classList.toggle('on', S.lock);
+  if (S.lock) { renderLock(); return; }
+  renderHeader();
+  const v = document.getElementById('view');
+  v.innerHTML = S.mode==='allow' ? renderAllow() : S.mode==='review' ? renderReview() : renderStand();
+  tickStand();
+}
+
+/* ---------- Timer ---------- */
+function startPause(){
+  const t = K().timer; K().flash = '';
+  if (t.start) { t.el += Date.now()-t.start; t.start = null; } else t.start = Date.now();
+  render();
+}
+function logSession(){
+  const k = K(), t = k.timer;
+  const el = elapsed(S.kid); t.el = 0; t.start = null;
+  const min = Math.max(1, Math.round(el/60000));
+  const prev = k.sessions[TODAY];
+  const total = (prev ? prev.min : 0) + min;
+  const piece = pieceOf(S.kid);
+  k.sessions[TODAY] = {piece, min: total, note: (k.draft.trim() || (prev ? prev.note : '')), heard:false};
+  k.draft = '';
+  k.flash = `${min} minutes on ${piece}. Goal was ${k.goal}.` + (prev ? ` ${total} minutes today.` : '');
+  render();
+}
+
+/* ---------- Metronome (the only sound) ---------- */
+const M = {on:false, bpm:72, bpb:4, ac:null, next:0, beat:0, id:null};
+function click(time, strong){
+  const o = M.ac.createOscillator(), g = M.ac.createGain();
+  o.type = 'triangle'; o.frequency.value = strong ? 1500 : 1050;
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.16 : 0.1, time + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+  o.connect(g).connect(M.ac.destination); o.start(time); o.stop(time + 0.06);
+}
+function schedule(){
+  while (M.next < M.ac.currentTime + 0.12){
+    const b = M.beat % M.bpb, at = M.next;
+    click(at, b===0);
+    setTimeout(() => { const bs = document.querySelectorAll('#beats span'); bs.forEach((s,i)=>s.classList.toggle('on', i===b)); }, Math.max(0,(at - M.ac.currentTime)*1000));
+    M.next += 60 / M.bpm; M.beat++;
+  }
+}
+function metroToggle(){
+  if (!M.ac) M.ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (M.ac.state === 'suspended') M.ac.resume();
+  M.on = !M.on;
+  if (M.on) { M.beat = 0; M.next = M.ac.currentTime + 0.06; M.id = setInterval(schedule, 25); schedule(); }
+  else { clearInterval(M.id); document.querySelectorAll('#beats span').forEach(s=>s.classList.remove('on')); }
+  const b = document.getElementById('metroBtn'); if (b) b.textContent = M.on ? 'Stop metronome' : 'Start metronome';
+}
+function setBpm(v){ M.bpm = Math.max(60, Math.min(160, v)); const o=document.getElementById('bpmOut'), r=document.getElementById('bpmRange'); if(o) o.textContent=M.bpm; if(r) r.value=M.bpm; }
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.kid) { S.kid = d.kid; S.rvflash=''; render(); return; }
+  if (d.mode) { S.mode = d.mode; render(); return; }
+  if (d.piece) { const k=K(); k.piece = +d.piece; render(); return; }
+  if (d.bpb) { M.bpb = +d.bpb; M.beat = 0; render(); return; }
+  if (d.log) {
+    const t = task(d.log), k = K();
+    if (counted(S.kid, t.id).length >= t.cap) { k.taskMsg[t.id] = {t:'p', s:`${t.short} is full this week. Ask a parent if this one should count.`}; }
+    else { add(S.kid, t.id, 'Thu', 'waiting'); k.taskMsg = {}; k.taskMsg[t.id] = {t:'w', s:`${t.short} logged. Waiting for a parent.`}; if (counted(S.kid,t.id).length>=t.cap) k.taskMsg[t.id].s += ` ${t.short} is full for this week. It opens again Monday.`; }
+    render(); return;
+  }
+  if (d.full) { const t=task(d.full); K().taskMsg = {[t.id]:{t:'p', s:`${t.short} is full this week. Ask a parent if this one should count.`}}; render(); return; }
+  if (d.who) { S.parentName = d.who; render(); return; }
+  if (d.approve) { const en = S.entries.find(x=>x.id==d.approve); en.status='approved'; en.by=S.parentName; S.rvflash = `Approved by ${S.parentName}. ${money(task(en.task).rate)} added to ${S.kids[en.kid].name}'s week.`; render(); return; }
+  if (d.decline) { const en = S.entries.find(x=>x.id==d.decline); const n=document.getElementById('dn'+en.id).value.trim(); en.status='declined'; en.by=S.parentName; en.note=n; S.rvflash = `Not approved.${n ? ' ' + S.parentName + "'s note: " + n : ''} ${S.kids[en.kid].name}'s slot is open again.`; render(); return; }
+  if (d.heard) { const [kid,day]=d.heard.split(':'); const s=S.kids[kid].sessions[day]; const line=document.getElementById('hl'+kid+day).value.trim(); s.heard=true; s.by=S.parentName; s.line=line || 'I heard it.'; S.rvflash = `Marked heard: ${S.kids[kid].name}, ${s.piece}.`; render(); return; }
+  if (d.cap) { const [id,dv]=d.cap.split(':'); const t=task(id); t.cap=Math.max(1,Math.min(14,t.cap+ +dv)); render(); return; }
+  if (d.rate) { const [id,dv]=d.rate.split(':'); const t=task(id); t.rate=Math.max(0,Math.min(1000,t.rate+ +dv)); render(); return; }
+  switch (b.id) {
+    case 'startBtn': startPause(); break;
+    case 'logBtn': logSession(); break;
+    case 'ff': { const t=K().timer; t.el += 5*60000; K().flash=''; render(); break; }
+    case 'resetBtn': { const t=K().timer; t.el=0; t.start=null; K().flash='Timer cleared. Nothing was logged.'; render(); break; }
+    case 'metroBtn': metroToggle(); break;
+    case 'bpmDown': setBpm(M.bpm-1); break;
+    case 'bpmUp': setBpm(M.bpm+1); break;
+    case 'payBtn': { const k=K(), bal=balance(S.kid); if (!bal) break; S.entries.forEach(x=>{ if(x.kid===S.kid && x.status==='approved') x.paid=true; }); k.paid=bal; S.rvflash=`Paid ${k.name} ${money(bal)} for the week of 14 December.`; render(); break; }
+    case 'parentBtn': if (S.parent) { S.parent=false; if (S.mode==='review') S.mode='stand'; render(); } else openPin(); break;
+    case 'pinOk': checkPin(); break;
+    case 'pinQuick': unlock(); break;
+    case 'pinCancel': closePin(); break;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'note') K().draft = e.target.value;
+  if (e.target.id === 'bpmRange') setBpm(+e.target.value);
+});
+
+const scrim = document.getElementById('scrim'), pin = document.getElementById('pin');
+function openPin(){ scrim.classList.add('open'); pin.value=''; document.getElementById('pinMsg').textContent=''; pin.focus(); }
+function closePin(){ scrim.classList.remove('open'); document.getElementById('parentBtn').focus(); }
+function unlock(){ S.parent = true; S.mode = 'review'; S.rvflash=''; scrim.classList.remove('open'); render(); }
+function checkPin(){ if (pin.value === '1234') unlock(); else { document.getElementById('pinMsg').textContent = 'That passcode did not match. Try again.'; pin.value=''; pin.focus(); } }
+pin.addEventListener('keydown', e => { if (e.key==='Enter') checkPin(); if (e.key==='Escape') closePin(); });
+pin.addEventListener('input', () => { if (pin.value.length===4) checkPin(); });
+
+function theme(t){ document.documentElement.dataset.theme=t; document.getElementById('tDay').setAttribute('aria-pressed', t==='light'); document.getElementById('tEve').setAttribute('aria-pressed', t==='dark'); }
+document.getElementById('tDay').onclick = () => theme('light');
+document.getElementById('tEve').onclick = () => theme('dark');
+function lockView(on){ S.lock=on; document.getElementById('tApp').setAttribute('aria-pressed', !on); document.getElementById('tLock').setAttribute('aria-pressed', on); render(); }
+document.getElementById('tApp').onclick = () => lockView(false);
+document.getElementById('tLock').onclick = () => lockView(true);
+
+setInterval(() => { if (S.lock) tickLock(); else tickStand(); }, 250);
+render();
+})();
+</script>
+</body>
+</html>
