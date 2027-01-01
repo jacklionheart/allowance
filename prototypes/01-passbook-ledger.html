@@ -95,7 +95,11 @@ button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-c
 .avatar .disc{position:relative;width:100%;height:100%;aspect-ratio:1;border-radius:999px;background:var(--kf);color:var(--on-fill);display:grid;place-items:center;--icf:var(--kw)}
 .avatar .disc .ic{width:64%;height:64%;stroke-width:1.75}
 
-.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.rail-foot{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2);text-decoration:none}
+.mini:hover,.mini[aria-pressed="true"]{background:var(--canvas);color:var(--ink)}
+.mini .ic{width:20px;height:20px}
+.mini .count{min-width:24px;height:24px;font-size:14px;margin-left:auto}
 .btn{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:12px;font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;text-align:left;width:100%}
 .btn-primary{background:var(--ink);color:var(--canvas)}
 .btn-quiet{background:var(--canvas);box-shadow:var(--shadow-soft)}
@@ -110,8 +114,8 @@ a.link:hover{background:var(--canvas)}
 
 /* ---------- Stage (the open book) ---------- */
 .stage{background:var(--canvas);border-radius:20px;box-shadow:var(--shadow-soft);overflow:hidden;display:flex;flex-direction:column;min-height:0;transition:background 320ms var(--ease-soft)}
-.banner{position:relative;background:var(--kw);padding:24px 32px;display:grid;grid-template-columns:76px 1fr auto;gap:24px;align-items:center;overflow:hidden}
-.banner .avatar{width:76px;height:76px;flex:none;aspect-ratio:1}
+.banner{position:relative;background:var(--kw);padding:32px 40px;display:grid;grid-template-columns:88px 1fr auto;gap:24px;align-items:center;overflow:hidden}
+.banner .avatar{width:88px;height:88px;flex:none;aspect-ratio:1}
 .banner .shape{position:absolute;right:220px;top:-40px;width:120px;height:120px;border-radius:999px;background:var(--kf);opacity:.14}
 .banner .shape2{position:absolute;right:180px;top:-24px;width:72px;height:72px;border-radius:999px;background:var(--marigold-f);opacity:.16}
 .hello{margin:0;font:600 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
@@ -141,6 +145,24 @@ a.link:hover{background:var(--canvas)}
 .toast.full{background:var(--full-w);color:var(--full-i)}
 .toast.nudge{background:var(--nudge-w);color:var(--nudge-i)}
 
+/* kid task cards */
+.kcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;max-width:880px}
+.kcard{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:188px;padding:24px;border-radius:20px;background:var(--chores-w);text-align:left;width:100%}
+.kcard.music{background:var(--music-w)}
+.kcard.full{background:var(--full-w)}
+.kcard .top{display:flex;align-items:center;gap:16px;width:100%}
+.kcard .price{margin-left:auto;font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--chores-i)}
+.kcard.music .price{color:var(--music-i)}
+.bdots{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
+.bdot{width:18px;height:18px;border-radius:999px;border:2px solid var(--chores-i)}
+.bdot.on{background:var(--chores-i)}
+.bdot.wait{background:linear-gradient(90deg,var(--chores-i) 50%,transparent 50%)}
+.kcard.music .bdot{border-color:var(--music-i)}
+.kcard.music .bdot.on{background:var(--music-i)}
+.kcard.music .bdot.wait{background:linear-gradient(90deg,var(--music-i) 50%,transparent 50%)}
+.alldone{margin-top:auto;display:flex;align-items:center;gap:8px;font:700 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--done-i);--icf:var(--done-w)}
+.alldone .ic{width:28px;height:28px}
+.history{max-width:760px}
 .content{flex:1;min-height:0;overflow:auto;padding:20px 32px 32px}
 .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:32px}
 h2.sec{margin:0 0 12px;font:500 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;display:flex;align-items:baseline;gap:12px}
@@ -213,7 +235,7 @@ h2.sec small{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:v
 .book .bmeta{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
 .exlist{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
 .exrow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:12px 16px;background:var(--canvas);border-radius:12px}
-.add-extras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.add-extras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
 .addx{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;min-height:148px;border-radius:20px;background:var(--canvas);text-align:left;box-shadow:var(--shadow-soft)}
 .addx .tname{font-size:22px}
 .quiet{font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2);margin:0 0 20px}
@@ -332,9 +354,8 @@ h2.sec small{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:v
 @media (max-width: 1040px){
   .app{grid-template-columns:240px 1fr}
   .cols{grid-template-columns:1fr}
-  .banner{grid-template-columns:76px 1fr}
+  .banner{grid-template-columns:88px 1fr}
   .total{grid-column:1/3;text-align:left}
-  .jars,.total .pend{justify-content:flex-start}
   .add-extras{grid-template-columns:1fr}
 }
 @media (max-height: 760px){ .cover{min-height:96px} }
@@ -393,7 +414,7 @@ const DL=['M','T','W','T','F','S','S'];
 const DATES=['December 28','December 29','December 30','December 31','January 1','January 2','January 3'];
 
 const S={
-  theme:'sunny', kid:'gaia', tab:'week', jar:null,
+  theme:'sunny', kid:'gaia', tab:'tasks',
   showAmounts:false, unlocked:false, sheet:null, pin:'', pinMsg:'',
   lock:false, sendBack:null, toast:null, lastId:null, today:3, nextId:1,
   draft:{minutes:20, amount:100},
@@ -403,14 +424,14 @@ const S={
     gaia:{id:'gaia',name:'Gaia',glyph:'gaia',initial:'G',base:200,instrument:'Violin',goal:20,piece:'Minuet in G',
       tasks:[
         {id:'dishes',name:'Unload the dishwasher',short:'Dishes',value:50,max:5},
-        {id:'bed',name:'Make my bed',short:'Beds',value:25,max:4},
-        {id:'towels',name:'Fold the towels',short:'Towels',value:50,max:3}],
+        {id:'bed',name:'Make my bed',short:'Make bed',value:25,max:4},
+        {id:'towels',name:'Fold the towels',short:'Fold towels',value:50,max:3}],
       practice:{value:50,max:7}},
     luca:{id:'luca',name:'Luca',glyph:'luca',initial:'L',base:200,instrument:'Piano',goal:15,piece:'Sonatina in C',
       tasks:[
-        {id:'cat',name:'Feed the cat',short:'Cat breakfast',value:25,max:7},
-        {id:'table',name:'Set the table',short:'The table',value:25,max:5},
-        {id:'toys',name:'Tidy the toy shelf',short:'Toy shelf',value:50,max:3}],
+        {id:'cat',name:'Feed the cat',short:'Feed cat',value:25,max:7},
+        {id:'table',name:'Set the table',short:'Set table',value:25,max:5},
+        {id:'toys',name:'Tidy the toy shelf',short:'Toys',value:50,max:3}],
       practice:{value:50,max:7}}
   },
   entries:[]
@@ -468,81 +489,57 @@ function toast(text,kind='ok'){S.toast={text,kind,t:Date.now()};const t=S.toast.
 /* ================= Rail ================= */
 function renderRail(){
   const n=waiting().length;
-  const cover=id=>{const k=kidOf(id),w=waiting(id).length;return `
+  const cover=id=>{const k=kidOf(id);return `
     <button class="cover press k-${id}" data-act="kid" data-kid="${id}" aria-pressed="${S.kid===id}">
       <span class="grain"></span>${avatar(id)}
-      <span><span class="nm display">${k.name}'s book</span><br>
-      <span class="tt num">${dollars(approved(id))}</span><br>
-      <span class="sub num">${w?`${w} waiting for a grown-up`:'All checked'}</span></span>
+      <span><span class="nm display">${k.name}</span><br>
+      <span class="tt num">${dollars(approved(id))}</span></span>
     </button>`};
   $('#rail').innerHTML=`
     <div class="brand"><span class="mark">${ic('coin')}</span><span><h1>Allowance</h1><p>The Allowance Book</p></span></div>
     <div class="covers">${cover('gaia')}${cover('luca')}</div>
     <div class="rail-foot">
-      <button class="btn btn-primary press" data-act="parent">${ic('lock')}<span class="grow">Parent view</span><span class="count num" aria-label="${n} waiting">${n}</span></button>
-      <div class="btn-row">
-        <button class="btn btn-quiet press" data-act="theme" aria-pressed="${S.theme==='evening'}">${ic('night')}<span>Cozy Evening</span></button>
-        <button class="btn btn-quiet press" data-act="lock" aria-pressed="${S.lock}">${ic('tablet')}<span>Lock Screen</span></button>
-      </div>
-      <a class="link" href="../index.html">${ic('back')}All prototypes</a>
+      <button class="mini press" data-act="parent">${ic('lock')}Parent view${n?`<span class="count num" aria-label="${n} waiting">${n}</span>`:''}</button>
+      <button class="mini press" data-act="lock" aria-pressed="${S.lock}">${ic('tablet')}Lock Screen</button>
+      <button class="mini press" data-act="theme" aria-pressed="${S.theme==='evening'}">${ic('night')}Evening</button>
+      <a class="mini" href="../index.html">${ic('back')}All</a>
     </div>`;
 }
 
 /* ================= Stage ================= */
 function renderStage(){
-  const k=kidOf(S.kid),tot=approved(S.kid),ws=waitingSum(S.kid),sp=split(tot);
-  const jarText={spend:`Spend jar: ${dollars(sp.spend)} for things you pick.`,save:`Save jar: ${dollars(sp.save)} goes toward something big.`,give:`Give jar: ${dollars(sp.give)} to share with someone.`};
+  const k=kidOf(S.kid),tot=approved(S.kid);
+  const tab=(id,i,n)=>`<button class="tab press" role="tab" data-act="tab" data-tab="${id}" aria-selected="${S.tab===id}">${ic(i)}${n}</button>`;
   $('#stage').className=`stage k-${S.kid}`;
   $('#stage').innerHTML=`
     <header class="banner">
       <span class="shape"></span><span class="shape2"></span>
       ${avatar(S.kid)}
-      <div>
-        <p class="hello">Hi ${k.name}! Here's your week.</p>
-        <p class="kidname">${k.name}</p>
-        <p class="piece">${k.instrument} this week: ${k.piece}</p>
-      </div>
-      <div class="total">
-        <div class="lbl">This week, ${DAYS[S.today]}</div>
-        <div class="big num">${dollars(tot)}</div>
-        ${ws?`<div class="pend num">${ic('clock')}${dollars(ws)} more waiting for a grown-up</div>`:''}
-        <div class="jars" role="group" aria-label="Spend, Save, Give">
-          ${[['spend','bag','Spend'],['save','jar','Save'],['give','heart','Give']].map(([id,i,n])=>`<button class="jar press num" data-act="jar" data-jar="${id}" aria-pressed="${S.jar===id}">${ic(i)}${n} ${dollars(sp[id])}</button>`).join('')}
-        </div>
-      </div>
+      <p class="kidname">${k.name}</p>
+      <div class="total"><div class="big num">${dollars(tot)}</div></div>
     </header>
-    <nav class="tabs" role="tablist">
-      <button class="tab press" role="tab" data-act="tab" data-tab="week" aria-selected="${S.tab==='week'}">${ic('broom')}This week</button>
-      <button class="tab press" role="tab" data-act="tab" data-tab="extra" aria-selected="${S.tab==='extra'}">${ic('book')}Extra pages</button>
-      <span class="spacer"></span>
-      ${S.jar?`<span class="jarnote num">${jarText[S.jar]}</span>`:''}
-    </nav>
+    <nav class="tabs" role="tablist">${tab('tasks','broom','Tasks')}${tab('extra','book','Extras')}${tab('history','coin','History')}</nav>
     ${S.toast?`<div class="toast ${S.toast.kind}" role="status">${ic(S.toast.kind==='ok'?'check':S.toast.kind==='full'?'ring':'bubble')}${esc(S.toast.text)}</div>`:''}
-    <section class="content">${S.tab==='week'?weekPage():extraPage()}</section>`;
+    <section class="content">${S.tab==='extra'?extraPage():S.tab==='history'?historyPage():tasksPage()}</section>`;
 }
 
 function taskRow(t){
-  const n=used(S.kid,t.id),full=n>=t.max;
-  const done=S.entries.filter(e=>e.kid===S.kid&&e.ref===t.id&&e.status==='done').length;
-  const dots=Array.from({length:t.max},(_,i)=>`<span class="dot ${i<done?'on':i<n?'wait':''}"></span>`).join('');
-  return `<button class="trow press ${full?'full':''}" data-act="task" data-ref="${t.id}" aria-label="${esc(t.name)}, ${n} of ${t.max}${full?', full for this week':''}">
-    <span class="chip ${full?'fullc':'chores'}">${ic(full?'ring':'broom','ic-lg')}</span>
-    <span><span class="tname">${esc(t.name)}</span><br>
-      <span class="tmeta num">${full?'Full for this week. Thanks for all the help.':`${money(t.value)} each · up to ${t.max} a week`}</span></span>
-    <span class="cap"><span class="of num">${n} of ${t.max}</span><span class="dots" aria-hidden="true">${dots}</span></span>
-  </button>`;
+  const n=used(S.kid,t.id),done=S.entries.filter(e=>e.kid===S.kid&&e.ref===t.id&&e.status==='done').length;
+  return kidCard({act:'task',ref:t.id,label:t.short,icon:'broom',dom:'chores',value:t.value,max:t.max,n,done});
 }
 function musicRow(){
-  const k=kidOf(S.kid),p=k.practice,n=used(S.kid,'practice'),full=n>=p.max;
-  const days=DL.map((d,i)=>{const e=S.entries.find(x=>x.kid===S.kid&&x.kind==='music'&&x.day===i&&x.status!=='back');
-    return `<span class="day ${e?(e.status==='done'?'on':'wait'):''} ${i===S.today&&!e?'today':''}" title="${DAYS[i]}">${d}</span>`}).join('');
-  return `<button class="trow music press ${full?'full':''}" data-act="music" aria-label="${k.instrument} practice, ${n} of ${p.max} this week">
-    <span class="chip ${full?'fullc':'music'}">${ic(full?'ring':'notes','ic-lg')}</span>
-    <span><span class="tname">${k.instrument} · ${k.goal} min</span><br>
-      <span class="tmeta num">${full?'Full for this week. Sounds lovely.':`${money(p.value)} a day · up to ${p.max} a week`}</span></span>
-    <span class="cap"><span class="of num">${n} of ${p.max}</span><span class="days" aria-hidden="true">${days}</span></span>
+  const p=kidOf(S.kid).practice,n=used(S.kid,'practice'),done=S.entries.filter(e=>e.kid===S.kid&&e.kind==='music'&&e.status==='done').length;
+  return kidCard({act:'music',label:'Music',icon:'notes',dom:'music',value:p.value,max:p.max,n,done});
+}
+function kidCard({act,ref,label,icon,dom,value,max,n,done}){
+  const full=n>=max;
+  const dots=Array.from({length:max},(_,i)=>`<span class="bdot ${i<done?'on':i<n?'wait':''}"></span>`).join('');
+  return `<button class="kcard press ${dom==='music'?'music':''} ${full?'full':''}" data-act="${act}" ${ref?`data-ref="${ref}"`:''} aria-label="${esc(label)}, ${full?'all done':`${max-n} left`}">
+    <span class="top"><span class="chip ${full?'fullc':dom}">${ic(icon,'ic-lg')}</span><span class="tname">${esc(label)}</span>${full?'':`<span class="price num">${money(value)}</span>`}</span>
+    ${full?`<span class="alldone">${ic('check')}All done</span>`:`<span class="bdots" aria-hidden="true">${dots}</span>`}
   </button>`;
 }
+function tasksPage(){return `<div class="kcards">${activeTasks(S.kid).map(taskRow).join('')}${musicRow()}</div>`}
 function ledgerRow(e){
   const [d,i]=domain(e);
   const st=e.status==='done'?`<span class="st done">${ic('check')}Done</span>`:e.status==='wait'?`<span class="st wait">${ic('clock')}Waiting for a grown-up</span>`:`<span class="st back">${ic('bubble')}Let's redo this one</span>`;
@@ -556,23 +553,16 @@ function ledgerRow(e){
     ${e.parentNote?`<div class="pnote" style="${e.status==='done'?'background:var(--done-w);color:var(--done-i)':''}">${ic(e.status==='done'?'heart':'bubble')}${esc(e.parentNote)}</div>`:''}
   </div>`;
 }
-function weekPage(){
+function historyPage(){
   const k=kidOf(S.kid);
   const list=S.entries.filter(e=>e.kid===S.kid).sort((a,b)=>b.day-a.day||b.id-a.id);
-  return `<div class="cols">
-    <div>
-      <h2 class="sec">Tasks to log <small>Tap when you're done</small></h2>
-      <div class="tasks">${activeTasks(S.kid).map(taskRow).join('')}${musicRow()}</div>
-    </div>
-    <div>
-      <h2 class="sec">This week's entries</h2>
+  return `<div class="history">
       <div class="ledger">
         ${list.map(ledgerRow).join('')}
         <div class="lrow"><span class="chip sm money">${ic('coin')}</span>
           <div><div class="lname">Weekly allowance</div><div class="lsub"><span>Every week</span><span class="st done">${ic('check')}Done</span></div></div>
           <span class="amt num">${dollars(k.base)}</span></div>
-      </div>
-    </div></div>`;
+      </div></div>`;
 }
 const COVER_FILLS=['--coral-f','--sky-f','--marigold-f','--meadow-f','--music-f','--money-f'];
 function extraPage(){
@@ -586,17 +576,16 @@ function extraPage(){
       </div>
       <div class="bmeta">${DAYS[e.day]} · ${stt(e)}</div></div>`;
   return `<div class="extra-page">
-    <h2 class="sec display">${ic('book')}Extra pages</h2>
-    <p class="extra-intro">Extra credit is a bonus. Add something whenever you feel like it.</p>
+    <div class="add-extras">
+      <button class="addx press" data-act="extra" data-ref="read"><span class="chip extra">${ic('book','ic-lg')}</span><span class="tname">Read a book</span></button>
+      <button class="addx press" data-act="extra" data-ref="feast"><span class="chip extra">${ic('star','ic-lg')}</span><span class="tname">Feast Academy</span></button>
+      <button class="addx press" data-act="extra" data-ref="other"><span class="chip extra">${ic('pencil','ic-lg')}</span><span class="tname">Something else</span></button>
+    </div>
     ${books.length?`<div class="shelf">${books.map(cov).join('')}</div>`:''}
     ${rest.length?`<div class="exlist">${rest.map(e=>{const[d,i]=domain(e);return `<div class="exrow ${S.lastId===e.id?'bloom':''}"><span class="chip sm extra">${ic(i)}</span>
       <div><div class="lname">${esc(label(e))}</div><div class="lsub"><span>${DAYS[e.day]}</span>${stt(e)}</div>${e.parentNote?`<div class="knote" style="color:var(--nudge-i)">${esc(e.parentNote)}</div>`:''}</div>
       <span class="amt num ${e.status!=='done'?'muted':''}" ${e.amount==null?'style="font-size:15px;line-height:20px"':''}>${e.amount==null?'Grown-up picks':money(e.amount)}</span></div>`}).join('')}</div>`:''}
-    <div class="add-extras">
-      <button class="addx press" data-act="extra" data-ref="read"><span class="chip extra">${ic('book','ic-lg')}</span><span class="tname">Read a book</span><span class="tmeta num">${dollars(100)} a book</span></button>
-      <button class="addx press" data-act="extra" data-ref="feast"><span class="chip extra">${ic('star','ic-lg')}</span><span class="tname">Feast Academy</span><span class="tmeta num">${dollars(100)} a chapter</span></button>
-      <button class="addx press" data-act="extra" data-ref="other"><span class="chip extra">${ic('pencil','ic-lg')}</span><span class="tname">Something else</span><span class="tmeta">A grown-up picks the amount</span></button>
-    </div></div>`;
+    </div>`;
 }
 
 /* ================= Sheets ================= */
@@ -765,26 +754,25 @@ document.addEventListener('click',ev=>{
   const a=el.dataset.act,k=kidOf(S.kid);
   if((a==='scrim'||a==='scrimLock')&&ev.target!==el)return;
   switch(a){
-    case 'kid':S.kid=el.dataset.kid;S.jar=null;S.toast=null;break;
+    case 'kid':S.kid=el.dataset.kid;S.toast=null;break;
     case 'tab':S.tab=el.dataset.tab;break;
-    case 'jar':S.jar=S.jar===el.dataset.jar?null:el.dataset.jar;break;
     case 'theme':S.theme=S.theme==='sunny'?'evening':'sunny';break;
     case 'lock':S.lock=!S.lock;break;
     case 'scrimLock':S.lock=false;break;
     case 'scrim':case 'close':S.sheet=null;S.sendBack=null;break;
     case 'task':{
       const t=taskOf(S.kid,el.dataset.ref);
-      if(used(S.kid,t.id)>=t.max){toast(`${t.short} ${t.short.endsWith('s')?'are':'is'} full for this week. Thanks for all the help.`,'full');break}
+      if(used(S.kid,t.id)>=t.max){toast(`${t.short}: all done. Thanks!`,'full');break}
       const e=add({kid:S.kid,kind:'task',ref:t.id,day:S.today,amount:t.value});S.lastId=e.id;
-      toast(`${t.short} done. Nice work. Waiting for a grown-up to check.`);break}
+      toast(`${t.short} done. Nice work.`);break}
     case 'music':
-      if(used(S.kid,'practice')>=k.practice.max){toast(`Practice is full for this week. Keep playing for the joy of it.`,'full');break}
+      if(used(S.kid,'practice')>=k.practice.max){toast(`Music: all done. Thanks!`,'full');break}
       S.draft.minutes=k.goal;S.sheet='music';break;
     case 'min':S.draft.minutes=Math.max(5,Math.min(90,S.draft.minutes+ +el.dataset.d));break;
     case 'saveMusic':{
       const note=($('#mnote')||{}).value||'';
       const e=add({kid:S.kid,kind:'music',ref:'practice',day:S.today,amount:k.practice.value,minutes:S.draft.minutes,note:note.trim()});
-      S.lastId=e.id;S.sheet=null;S.tab='week';
+      S.lastId=e.id;S.sheet=null;S.tab='tasks';
       toast(`${S.draft.minutes} minutes on ${k.instrument.toLowerCase()} today. Sounds lovely.`);break}
     case 'extra':S.sheet='extra-'+el.dataset.ref;break;
     case 'saveExtra':{
@@ -831,7 +819,7 @@ document.addEventListener('click',ev=>{
     case 'wrapDo':
       ['gaia','luca'].forEach(id=>payKid(id,'Paid at week wrap-up'));
       S.entries=S.entries.filter(e=>e.status==='wait').map(e=>Object.assign(e,{day:0}));
-      S.paidOut={gaia:0,luca:0};S.today=0;S.sheet=null;S.jar=null;
+      S.paidOut={gaia:0,luca:0};S.today=0;S.sheet=null;
       toast('New week. Tasks are fresh again.');break;
     default:return;
   }

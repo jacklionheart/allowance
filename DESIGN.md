@@ -18,19 +18,26 @@ It does five jobs:
 4. **Daily music practice.** Each kid has their own instrument and daily goal. Each prototype tests a different idea of how practice relates to money (see §9).
 5. **Lock Screen glanceability.** A parent or kid should be able to see today's state without unlocking the iPad: whose practice is done, what's waiting for review, this week's total. This has to stay within what iPadOS actually supports (see §7).
 
+**Built for a 5- and a 7-year-old.** Luca is 5 and an early reader or not yet reading. Gaia is 7 and reads at a first- or second-grade level. The kid-facing screen is designed for them, not for parents. The kid screen shows pictures, dots and one number. Sentences, splits, math and settings belong in **Parent view** (§9.1). This rule overrides any other guidance about the kid screen (see §2, principle 1).
+
 **Future growth:** Allowance is the first room of a self-hosted **home server hub**. The data model and sync are local-first: the iPad app talks to a small server on the home network. The design system should stretch to later modules (family calendar, meal plan, shared lists) without a redesign. That is why colors are tokens by role, not by screen.
 
 ---
 
 ## 2. Core principles
 
-1. **White page, happy splashes.** The canvas is crisp white. Color shows up in deliberate, generous splashes that carry meaning: a kid's header, a category chip, a celebration. Color is never wallpaper. If everything is colorful, nothing stands out.
-2. **Read it from across the kitchen.** A 6-year-old two meters away should know whose column is whose and what's left, from color, shape and size before they read any words. Primary kid controls are at least 56px, and the key numbers are big.
-3. **Refined to the touch, sharp in meaning.** Corners are gently rounded, shapes are crisp and taps respond with a smooth, subtle press. Numbers, limits and states are still exact and honest: `$4.50`, `3 of 5`, `Full for this week`.
-4. **Optional means optional.** Extra credit and bonus effort add to the week. Their absence never takes anything away visually or with words. No empty checkboxes waiting to shame anyone.
-5. **Encourage, never manipulate.** Warm praise for real effort. No streak-loss guilt, no loot boxes, no fake XP, no sibling leaderboards, no countdown pressure. Each kid is compared only to their own week.
-6. **Parents approve, kids own.** Kids log their own work. Parents review it quickly and kindly. "Waiting for a grown-up" is a normal, friendly state, not a locked gate.
-7. **Honest about the platform.** The Lock Screen, widgets and live updates are designed around what iPadOS really does (monochrome vibrancy, push budgets, no StandBy on iPad). We don't fake it in mockups.
+1. **Simple enough for a 5- and 7-year-old.** This rule wins any conflict on the kid screen.
+   - **Zero sentences on the kid's main screen.** Labels are 1–2 words: `Dishes`, `Make bed`, `Toys`, `Music`, `Read a book`, `Feast Academy`, `All done`.
+   - **Picture and countable dots first.** Every task is an icon plus its label plus open circles (`● ● ● ○ ○`). A 5-year-old counts the open circles to see how many are left. Never stack subtitles like `"50¢ each · up to 5 a week · 3 of 5"`.
+   - **One big number per kid.** Show the weekly total (`$6.50`) and nothing beside it. Spend / Save / Give splits, base-plus-task math, full ledgers and configuration live in **Parent view**, or behind a quiet `See more` tap.
+   - **Minimal, quiet chrome.** Lock Screen, Parent view and theme controls are small and subtle, so 90% of the screen belongs to Gaia and Luca.
+2. **White page, happy splashes.** The canvas is crisp white. Color shows up in deliberate, generous splashes that carry meaning: a kid's header, a category chip, a celebration. Color is never wallpaper. If everything is colorful, nothing stands out.
+3. **Read it from across the kitchen.** A 5-year-old two meters away should know whose column is whose and what's left, from color, shape and size before they read any words. Primary kid controls are at least 56px, and the key numbers are big.
+4. **Refined to the touch, sharp in meaning.** Corners are gently rounded, shapes are crisp and taps respond with a smooth, subtle press. Numbers, limits and states are still exact and honest: `$4.50`, `● ● ● ○ ○`, `All done`. Kids see dots; Parent view also spells out `3 of 5`.
+5. **Optional means optional.** Extra credit and bonus effort add to the week. Their absence never takes anything away visually or with words. No empty checkboxes waiting to shame anyone.
+6. **Encourage, never manipulate.** Warm praise for real effort. No streak-loss guilt, no loot boxes, no fake XP, no sibling leaderboards, no countdown pressure. Each kid is compared only to their own week.
+7. **Parents approve, kids own.** Kids log their own work. Parents review it quickly and kindly. "Waiting for a grown-up" is a normal, friendly state, not a locked gate.
+8. **Honest about the platform.** The Lock Screen, widgets and live updates are designed around what iPadOS really does (monochrome vibrancy, push budgets, no StandBy on iPad). We don't fake it in mockups.
 
 ---
 
@@ -315,8 +322,9 @@ All four prototypes share these requirements:
 
 - Sunny Day tokens from §3–§4.
 - **Gaia** (coral, sun avatar) and **Luca** (sky, moon-wave avatar).
-- Capped tasks with visible "`n` of `max`" and a **Full for this week** state.
-- An optional **Extra credit** area (Reading a book · Feast Academy · Other) that stays quiet when nothing is logged.
+- **The kid-screen rule from §2.1:** 1–2 word labels, an icon plus countable dots (`● ● ● ○ ○`), one big weekly total per kid, no sentences and quiet chrome. Prices, `n of max` counts, splits and ledgers appear only in Parent view.
+- Capped tasks whose dots fill in and then settle into **All done**. Parent view calls this "Full for this week".
+- An optional **Extra credit** area (`Read a book` · `Feast Academy` · `Other`) that stays quiet when nothing is logged.
 - The full **Parent view** (§9.1).
 - A **monochrome Lock Screen preview** panel showing the accessory widgets (and, where relevant, the practice Live Activity) as iPadOS would really render them.
 
@@ -334,10 +342,10 @@ A dedicated, calm space for grown-ups, on white with `type.body` and no kid spla
 ### `prototypes/01-passbook-ledger.html`: "The Allowance Book"
 
 - **Layout:** landscape split view. On the left, a sunny illustrated passbook for each kid: a coral or sky cloth-cover header with the avatar, then an open page of the week's entries as rows on white, each with its domain icon chip. On the right, a detail page for adding an entry or reviewing one.
-- **Money:** a running weekly total in `type.money-xl` with Spend/Save/Give pill chips underneath.
-- **Tasks:** rows show "Dishes · 50¢ · 3 of 5". When a task is full, its chip turns to `state.full` with a filled ring.
+- **Money:** one weekly total in `type.money-xl`. The Spend/Save/Give split is behind `See more` and in Parent view.
+- **Tasks:** rows show an icon, `Dishes` and `● ● ● ○ ○`. Prices show only in Parent view. When a task is full, its chip turns to `state.full` with a filled ring and `All done`.
 - **Extra credit:** a mint "Extra pages" tab at the back of the book. Finished books get a small cover sketch and a title.
-- **Music stance: practice is paid work.** Each day's practice is a ledger entry like any task ("Piano · 20 min · 40¢"), with a weekly cap.
+- **Music stance: practice is paid work.** The kid page shows a `Music` row with dots. In Parent view, each day's practice is a ledger entry ("Piano · 20 min · 40¢") with a weekly cap.
 - **Question it tests:** does paying for practice make kids feel proud and motivated, or does it make practice feel transactional?
 - **Lock Screen preview:** rectangular widget "G $6.50 · L $5.00" (amounts shown when the parent allows it), plus an inline widget for the waiting count.
 
@@ -345,24 +353,24 @@ A dedicated, calm space for grown-ups, on white with `type.body` and no kid spla
 
 - **Layout:** a landscape Mon–Sun grid, like a cheerful fridge chart. There is one row band per kid in their wash color with an Outfit name on the left. Days are columns. Task icons sit like round magnets in the cells, tap to add. Today's column gets a soft sunshine wash.
 - **Tasks:** a tray along the bottom holds task magnets with their remaining weekly count shown as dots. When a magnet runs out, it shows "Full for this week" and fades to `state.full`.
-- **Extra credit:** a separate small mint corner labeled "Extras this week". It is empty white when nothing is logged.
-- **Music stance: a separate unpaid minutes row.** Under each kid's band, a lilac row of minute bubbles for each day ("15", "20", blank). It never turns into money.
-- **Question it tests:** does keeping practice visible but unpaid, next to paid chores, read clearly to a 6-year-old?
+- **Extra credit:** a separate small mint corner labeled `Extras`. It is empty white when nothing is logged.
+- **Music stance: a separate unpaid practice row.** Under each kid's band is a lilac row with one dot per day: filled for played, open for not yet. Minutes show only in Parent view. It never turns into money.
+- **Question it tests:** does keeping practice visible but unpaid, next to paid chores, read clearly to a 5-year-old and a 7-year-old?
 - **Lock Screen preview:** two circular widgets, one practice ring per kid with initials, plus a rectangular widget "Today: G ✓ piano · L 10 of 20 min".
 
-### `prototypes/03-practice-room.html`: "The Music Stand"
+### `prototypes/03-goal-shelf.html`: "The Goal Shelf"
 
-- **Layout:** portrait. A bright, airy music stand takes most of the screen, with a lilac wash panel as the stand. It shows a huge soft tabular timer (`type.timer`), a round metronome dial with a gentle pulsing dot, and a note pad of colorful sticky notes. Kid notes ("hard part: bar 12") are in their own wash color. Parent notes are on white with an ink border.
-- **Music stance: unpaid craft, marked "Heard."** When a session ends, a parent can tap a **Heard** pill and leave a one-line note. Nothing turns into money, and a blank day is just a blank dot.
-- **Allowance:** one tab away. The tab bar has Music · Tasks · Money, and the Tasks and Money tabs are simple lists using the shared tokens. Extra credit lives in Tasks as a quiet mint section.
-- **Question it tests:** does making practice the centerpiece, with recognition instead of pay, feel like it honors the music?
-- **Lock Screen preview:** the practice **Live Activity** showing elapsed time, the kid's initial and a progress ring toward today's goal. Next to it is the accessory widget "Luca: heard today ✓".
+- **Layout:** portrait iPad. Allowance and tangible savings goals sit front and center on crisp white. A Gaia / Luca switcher sits at the top, followed by the kid's active **Savings Goal** hero (e.g., Gaia saving `$18.50 of $25.00` toward a watercolor set; Luca saving `$14.00 of $30.00` toward a LEGO Space Rover) shown as a picture of the goal and a smooth progress bar. The Spend / Save / Give split is in Parent view. Below sit capped tasks (a sunshine icon, a 1–2 word label, countable dots and `All done`), a quiet mint `Extras` shelf (`Read a book`, `Feast Academy`, `Other`, with no empty slots) and a lightweight lilac `Music` check-in.
+- **Music stance: unpaid craft, marked "Heard" — without becoming a practice app.** No stopwatch, no metronome, no piece switcher (that belongs in Kata). A kid simply taps `Music` to check off today, with nothing to type. Minutes and notes are optional and are logged in Parent view; in Parent view a grown-up taps **Heard** and can add a warm one-line response. Blank days are just calm open dots.
+- **Parent view:** 4 tabs — **Review** (approve tasks/extra credit, mark music Heard), **Tasks & goals** (add/edit/remove tasks, set prices & weekly caps, and edit/add each kid's savings goal target), **Payouts** (mark money paid, apply savings toward a goal, Paid history), and **Settings** (Lock Screen amounts toggle).
+- **Question it tests:** does tying allowance directly to a concrete savings goal (while keeping music practice a lightweight daily check-in) feel more motivating and natural than a ledger or week grid?
+- **Lock Screen preview:** portrait monochrome iPadOS widgets — two circular goal/practice rings for `G` and `L`, plus rectangular widgets showing today's practice status, goal progress, and waiting count.
 
 ### `prototypes/04-kitchen-counter.html`: "The Kitchen Counter"
 
-- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, icon plus name plus "2 of 5"), then a daily practice checkpoint, then the week's coin total with Spend/Save/Give jars at the bottom.
-- **Extra credit:** a quiet "Extras" pill per kid. Tapping it opens a bottom sheet with three big choices (Read a book · Feast Academy · Something else). The pill has no count and no badge when nothing has been logged.
-- **Music stance: an unpaid daily checkpoint.** One round lilac button, "Practiced today?" It presses smoothly into a check and then shows "Waiting for a grown-up" until a parent confirms it. It resets each morning with no history of guilt.
+- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, each with an icon, a 1–2 word label and countable dots), then a daily `Music` checkpoint, then one big weekly total at the bottom. The Spend/Save/Give jars are in Parent view.
+- **Extra credit:** a quiet `Extras` button per kid. Tapping it opens a bottom sheet with three big choices (`Read a book` · `Feast Academy` · `Other`). The button has no count and no badge when nothing has been logged.
+- **Music stance: an unpaid daily checkpoint.** One round lilac `Music` button. It presses smoothly into a check and then shows a small clock, meaning it's waiting for a grown-up, until a parent confirms it. It resets each morning with no history of guilt.
 - **Parent access:** a small lock icon in the corner opens the Parent view (§9.1) after Face ID or a passcode.
 - **Cozy Evening:** switches on automatically after a parent-chosen time and dims the station for the evening.
 - **Question it tests:** can both kids use a shared station side by side, at a glance, with no reading required?
@@ -371,6 +379,6 @@ A dedicated, calm space for grown-ups, on white with `type.body` and no kid spla
 **How the four will be compared:** run with the kids, not only the parents.
 
 - Can Gaia and Luca each find their own column and log a task without help?
-- Do they understand "Full for this week"?
+- Can Luca (5) count the dots to see what's left, and does Gaia (7) understand `All done`?
 - Does extra credit feel like a bonus rather than homework?
 - Which practice stance do the kids and parents prefer after one real week?

@@ -51,8 +51,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 header{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 header h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-size:24px;line-height:30px;letter-spacing:-.01em;flex:1;min-width:0;display:flex;align-items:center;gap:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo{width:36px;height:36px;border-radius:12px;background:var(--sun);color:var(--on-fill);display:grid;place-items:center;flex:none}
-.hbtn{flex:none;min-height:48px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font-size:15px;line-height:20px;font-weight:700;background:var(--surface);box-shadow:var(--shadow-soft);color:var(--ink);text-decoration:none;white-space:nowrap}
-.hbtn.parent{background:var(--berry-w);color:var(--berry-i)}
+.hbtn{flex:none;min-height:48px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-soft);text-decoration:none;white-space:nowrap}
+.hbtn svg.i{width:18px;height:18px}
+.hbtn.parent{color:var(--berry-i)}
 .hbtn .cnt{background:var(--wait-w);color:var(--wait-i);border-radius:999px;padding:0 8px;font-weight:700}
 .hbtn[aria-pressed="true"]{background:var(--lilac-w);color:var(--lilac-i)}
 
@@ -60,14 +61,12 @@ header h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-wei
 .board{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-soft);overflow:hidden;display:grid;grid-template-columns:140px repeat(7,minmax(0,1fr)) 212px}
 .dh{height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;line-height:20px;font-weight:700;color:var(--ink-soft);border-bottom:1px solid var(--line)}
 .dh.today{background:var(--today);color:var(--sun-i)}
-.dh.today b{background:var(--sun);color:var(--on-fill);border-radius:999px;padding:0 8px;font-weight:700}
 .dh.corner{justify-content:flex-start;padding-left:16px}
 .dh.tot{justify-content:flex-start;padding-left:16px}
 .kidcell{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:16px;text-align:left;border-bottom:1px solid var(--line);border-radius:0}
 .kidcell.gaia{background:var(--coral-w);color:var(--coral-i)}
 .kidcell.luca{background:var(--sky-w);color:var(--sky-i)}
 .kidcell .nm{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-size:40px;line-height:44px;letter-spacing:-.01em}
-.kidcell .sub{font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft)}
 .kidcell.active .nm{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .av{position:relative;width:48px;height:48px;flex:none}
 .av span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;color:var(--on-fill);box-shadow:inset 0 0 0 1.5px rgba(37,35,41,.12)}
@@ -76,63 +75,55 @@ header h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-wei
 .av svg.i{width:28px;height:28px}
 .av.sm{width:28px;height:28px}.av.sm svg.i{width:18px;height:18px}
 
-.cell{min-height:128px;padding:8px 6px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;border-radius:0;cursor:pointer}
+.cell{min-height:112px;padding:12px 8px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(2,32px);grid-auto-rows:32px;gap:12px;justify-content:center;align-content:center;border-radius:0;cursor:pointer}
 .cell.today{background:var(--today)}
 .cell.future{cursor:default}
-.cell .add{margin:auto;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sun-i);font-size:14px;line-height:20px;font-weight:700}
+.cell .add{grid-column:1/-1;grid-row:span 2;margin:auto;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sun-i);font-size:14px;line-height:20px;font-weight:700}
 .cell .add span{width:40px;height:40px;border-radius:50%;background:var(--sun);color:var(--on-fill);display:grid;place-items:center}
-.mg{display:flex;align-items:center;gap:6px;border-radius:999px;padding:3px 8px 3px 3px;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
-.mg .mi{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sun);color:var(--on-fill)}
-.mg .mi svg.i{width:16px;height:16px}
-.mg .st{position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center}
-.mg .st svg.i{width:10px;height:10px;stroke-width:3}
-.mg.approved{background:var(--done-w);color:var(--done-i)}.mg.approved .st{background:var(--meadow);color:var(--on-fill)}
-.mg.waiting{background:var(--wait-w);color:var(--wait-i)}.mg.waiting .st{background:var(--surface);color:var(--wait-i);box-shadow:0 0 0 2px var(--marigold)}
-.mg.back{background:var(--nudge-w);color:var(--nudge-i)}.mg.back .st{background:var(--surface);color:var(--nudge-i)}
-.mg .lb{overflow:hidden;text-overflow:ellipsis}
-.mg.more{background:none;color:var(--ink-soft);padding-left:8px}
-.mg.pop{animation:pop 420ms var(--ease-squish)}
+.bd{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--on-fill)}
+.bd svg.i{width:18px;height:18px}
+.bd .st{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center}
+.bd .st svg.i{width:11px;height:11px;stroke-width:3}
+.bd.approved{box-shadow:0 0 0 2.5px var(--meadow)}.bd.approved .st{background:var(--meadow);color:var(--on-fill)}
+.bd.waiting .st{width:12px;height:12px;right:-2px;bottom:-2px;background:var(--marigold);box-shadow:0 0 0 2px var(--surface)}
+.bd.back{box-shadow:0 0 0 2.5px var(--nudge-i)}
+.bd.more{background:var(--desk);color:var(--ink-soft);font-size:14px;font-weight:700}
+.bd.pop{animation:pop 420ms var(--ease-squish)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 
 .tot{padding:12px 16px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px}
-.tot .cap{font-size:14px;line-height:20px;font-weight:700;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
-.tot .cap .coin{width:22px;height:22px;border-radius:50%;background:var(--berry);color:var(--on-fill);display:grid;place-items:center}
-.tot .cap .coin svg.i{width:16px;height:16px}
 .money-xl{font-weight:700;font-size:64px;line-height:68px;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
-.split{font-size:14px;line-height:20px;font-weight:600;color:var(--ink-soft)}
-.split b{color:var(--ink);font-weight:700}
 
 .pcell{height:64px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--lilac-w);display:grid;place-items:center}
-.bub{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums lining-nums}
+.bub{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.bub svg.i{stroke-width:2.5}
 .bub.full{background:var(--lilac);color:var(--on-fill)}
-.bub.part{background:var(--surface);color:var(--lilac-i);box-shadow:inset 0 0 0 3px var(--lilac)}
-.bub.blank{box-shadow:inset 0 0 0 2px var(--blank)}
+.bub.blank{background:var(--surface);box-shadow:inset 0 0 0 2px var(--blank)}
 .bub.addp{background:var(--surface);color:var(--lilac-i);box-shadow:inset 0 0 0 2px var(--lilac)}
 .bub.bloom{animation:bloom 900ms var(--ease-squish) 1}
 @keyframes bloom{0%{transform:scale(.8)}40%{transform:scale(1.04);box-shadow:0 0 0 10px var(--lilac-w),0 0 0 14px var(--lilac)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
-.psum{padding:8px 16px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--lilac-w);color:var(--lilac-i);display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:700}
-.psum small{display:block;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.psum{padding-left:20px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--lilac-w);color:var(--lilac-i);display:flex;align-items:center}
 
 /* bottom */
-.bottom{display:grid;grid-template-columns:1fr 340px;gap:16px}
-.tray,.extras{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-soft);padding:16px 20px 20px}
+.bottom{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.tray,.extras{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-soft);padding:20px 24px 24px}
 .tray.pulse{animation:trayp 900ms var(--ease-soft) 1}
 @keyframes trayp{0%,100%{box-shadow:var(--shadow-soft)}40%{box-shadow:0 0 0 4px var(--sun),var(--shadow-lift)}}
-.trayhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.trayhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .trayhead h2,.extras h2{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:22px;line-height:28px;flex:1;display:flex;align-items:center;gap:8px}
 .kt{min-height:48px;padding:0 16px 0 8px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:var(--desk);color:var(--ink-soft)}
 .kt[aria-pressed="true"].gaia{background:var(--coral-w);color:var(--coral-i);box-shadow:inset 0 0 0 2px var(--coral)}
 .kt[aria-pressed="true"].luca{background:var(--sky-w);color:var(--sky-i);box-shadow:inset 0 0 0 2px var(--sky)}
-.mags{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
-.tm{min-height:120px;border-radius:16px;padding:12px;background:var(--sun-w);color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;box-shadow:var(--shadow-soft)}
+.mags{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px}
+.tm{min-height:136px;border-radius:16px;padding:16px;background:var(--sun-w);color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;box-shadow:var(--shadow-soft)}
 .tm:active{box-shadow:var(--shadow-press)}
 .tm .top{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
-.tm .ic{width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--on-fill);display:grid;place-items:center;flex:none}
-.tm .ic svg.i{width:20px;height:20px}
-.tm .nm{font-size:16px;line-height:20px;font-weight:700;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.tm .ic{width:44px;height:44px;border-radius:50%;background:var(--sun);color:var(--on-fill);display:grid;place-items:center;flex:none}
+.tm .ic svg.i{width:24px;height:24px}
+.tm .nm{font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}
 .tm .meta{font-size:14px;line-height:20px;font-weight:700;color:var(--sun-i);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dots{display:flex;gap:4px}
-.dots i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sun-i)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sun-i)}
 .dots i.on{background:var(--sun-i)}
 .tm.isfull{background:var(--full-w);box-shadow:none}
 .tm.isfull .ic{background:var(--surface);color:var(--full-i)}
@@ -152,7 +143,7 @@ header h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-wei
 .xc .s{font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .xc .s.ok{color:var(--done-i)}.xc .s.wt{color:var(--wait-i)}.xc .s.bk2{color:var(--nudge-i)}
 .xc .s svg.i{width:16px;height:16px}
-.addx{min-height:56px;border-radius:16px;background:var(--surface);color:var(--mint-i);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 2px var(--mint)}
+.addx{min-height:64px;border-radius:16px;background:var(--surface);color:var(--mint-i);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 2px var(--mint)}
 .extras:not(.has) .addx{margin-top:auto}
 
 /* sheet */
@@ -285,11 +276,11 @@ textarea{min-height:72px;resize:vertical}
 
 <div class="wrap">
   <header>
-    <h1><span class="logo"><svg class="i"><use href="#broom"/></svg></span>Heart Family · Week of 14 December</h1>
+    <h1><span class="logo"><svg class="i"><use href="#broom"/></svg></span>Heart Family</h1>
     <button class="hbtn parent" data-act="parent"><svg class="i"><use href="#lock"/></svg>Parent view <span class="cnt num" id="waitCnt">3</span></button>
-    <button class="hbtn pill" data-act="theme" id="themeBtn" aria-pressed="false"><svg class="i"><use href="#crescent"/></svg>Cozy evening</button>
     <button class="hbtn" data-act="lock"><svg class="i"><use href="#tablet"/></svg>Lock Screen</button>
-    <a class="hbtn" href="../index.html"><svg class="i"><use href="#back"/></svg>All prototypes</a>
+    <button class="hbtn" data-act="theme" id="themeBtn" aria-pressed="false" aria-label="Cozy evening"><svg class="i"><use href="#crescent"/></svg>Evening</button>
+    <a class="hbtn" href="../index.html" aria-label="All prototypes"><svg class="i"><use href="#back"/></svg>All</a>
   </header>
 
   <main class="board" id="board" aria-label="Week board"></main>
@@ -309,8 +300,8 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DATES=[14,15,16,17,18,19,
 const KIDS={gaia:{name:"Gaia",glyph:"sun",init:"G",inst:"violin",piece:"Minuet in G",goal:20,base:200},
             luca:{name:"Luca",glyph:"moon",init:"L",inst:"piano",piece:"Sonatina in C",goal:15,base:200}};
 const TASKS=[{id:"dishes",name:"Dishes",icon:"dish",cents:50,max:5},{id:"bed",name:"Make bed",icon:"bed",cents:25,max:7},
-  {id:"trash",name:"Trash out",icon:"trash",cents:50,max:3},{id:"laundry",name:"Laundry",icon:"shirt",cents:75,max:2},
-  {id:"tidy",name:"Tidy up",icon:"broom",cents:25,max:5}];
+  {id:"trash",name:"Trash",icon:"trash",cents:50,max:3},{id:"laundry",name:"Laundry",icon:"shirt",cents:75,max:2},
+  {id:"tidy",name:"Tidy",icon:"broom",cents:25,max:5}];
 const XT={read:{name:"Read a book",icon:"book",cents:100},feast:{name:"Feast Academy",icon:"pencil",cents:100},other:{name:"Something else",icon:"star",cents:null}};
 let uid=100;
 const E=(kid,task,day,status="approved")=>({id:uid++,kid,task,day,status,note:""});
@@ -323,7 +314,7 @@ const S={
     E("luca","trash",0),E("luca","tidy",0),E("luca","trash",1),E("luca","tidy",1),E("luca","bed",1),E("luca","trash",2),E("luca","bed",2),E("luca","tidy",3,"waiting")],
   practice:{gaia:[20,18,22,20,null,null,null],luca:[15,null,12,10,null,null,null]},
   extras:[{id:uid++,kid:"gaia",type:"read",title:"Charlotte's Web",cents:100,status:"approved",note:""},
-          {id:uid++,kid:"luca",type:"feast",title:"Feast Academy Ch. 4",cents:100,status:"waiting",note:""}]
+          {id:uid++,kid:"luca",type:"feast",title:"Feast Academy",cents:100,status:"waiting",note:""}]
 };
 const $=s=>document.querySelector(s);
 const ic=(id,c="i")=>`<svg class="${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -341,50 +332,48 @@ function waiting(){return S.entries.filter(e=>e.status==="waiting").length+S.ext
 function say(text,icon="check",tone="done"){S.toast={text,icon,tone}}
 
 function renderBoard(){
-  let h=`<div class="dh corner">Chores &amp; music</div>`;
-  DAYS.forEach((d,i)=>h+= i===TODAY?`<div class="dh today">${d} ${DATES[i]} <b>Today</b></div>`:`<div class="dh num">${d} ${DATES[i]}</div>`);
-  h+=`<div class="dh tot">This week</div>`;
+  let h=`<div class="dh corner"></div>`;
+  DAYS.forEach((d,i)=>h+=`<div class="dh${i===TODAY?" today":""}">${d}</div>`);
+  h+=`<div class="dh tot">Week</div>`;
   for(const k of ["gaia","luca"]){
     const K=KIDS[k];
-    h+=`<button class="kidcell ${k}${S.active===k?" active":""}" data-act="kid" data-kid="${k}" aria-label="${K.name}, show ${K.name}'s magnets">${av(k)}<span class="nm">${K.name}</span><span class="sub num">${$$(K.base)} base</span></button>`;
+    h+=`<button class="kidcell ${k}${S.active===k?" active":""}" data-act="kid" data-kid="${k}" aria-label="${K.name}">${av(k)}<span class="nm">${K.name}</span></button>`;
     DAYS.forEach((d,i)=>{
       const list=S.entries.filter(e=>e.kid===k&&e.day===i);
       const fut=i>TODAY;
       let inner="";
-      const show=list.length>3?list.slice(0,2):list;
-      show.forEach(e=>{const t=task(e.task);const st=e.status==="approved"?"check":e.status==="waiting"?"clock":"bubble";
-        const lab=e.status==="approved"?"approved":e.status==="waiting"?"waiting for a grown-up":"let's redo together";
-        inner+=`<span class="mg ${e.status}${S.pop===e.id?" pop":""}" data-entry="${e.id}" aria-label="${t.name}, ${lab}"><span class="mi">${ic(t.icon)}<span class="st">${ic(st)}</span></span><span class="lb">${t.name}</span></span>`});
-      if(list.length>3)inner+=`<span class="mg more num">+ ${list.length-2} more</span>`;
-      if(i===TODAY&&!list.length)inner=`<span class="add"><span>${ic("plus")}</span>Add</span>`;
+      const show=list.length>4?list.slice(0,3):list;
+      show.forEach(e=>{const t=task(e.task);
+        const lab=e.status==="approved"?"checked":e.status==="waiting"?"waiting for a grown-up":"let's redo together";
+        const st=e.status==="approved"?`<span class="st">${ic("check")}</span>`:e.status==="waiting"?`<span class="st"></span>`:"";
+        inner+=`<span class="bd ${e.status}${S.pop===e.id?" pop":""}" data-entry="${e.id}" role="img" aria-label="${t.name}, ${lab}">${ic(t.icon)}${st}</span>`});
+      if(list.length>4)inner+=`<span class="bd more num">+${list.length-3}</span>`;
+      if(i===TODAY&&!list.length)inner=`<span class="add"><span>${ic("plus")}</span></span>`;
       h+=`<div class="cell${i===TODAY?" today":""}${fut?" future":""}" ${fut?"":`data-act="cell" role="button" tabindex="0"`} data-kid="${k}" data-day="${i}" aria-label="${K.name}, ${FULLDAYS[i]}, ${list.length} chores">${inner}</div>`;
     });
-    const t=total(k),sp=split(t),p=pending(k);
-    h+=`<div class="tot"><span class="cap"><span class="coin">${ic("coin")}</span>${K.name}'s week</span><span class="money-xl">${$$(t)}</span>
-      <span class="split num">Spend <b>${$$(sp.spend)}</b> · Save <b>${$$(sp.save)}</b> · Give <b>${$$(sp.give)}</b>${p?`<br>${$$(p)} waiting to check`:""}${S.paid[k]?`<br><span class="paidtag">${ic("check")}Paid</span>`:""}</span></div>`;
+    h+=`<div class="tot"><span class="money-xl">${$$(total(k))}</span></div>`;
     const pr=S.practice[k];
     pr.forEach((m,i)=>{
       let cls,txt,lab;
-      if(m==null){ if(i===TODAY){cls="addp";txt=ic("plus");lab="Log today's minutes"} else {cls="blank";txt="";lab="no minutes logged"} }
-      else {cls=m>=K.goal?"full":"part";txt=m;lab=`${m} minutes`}
+      if(m==null){ if(i===TODAY){cls="addp";txt=ic("plus");lab="tap to log music"} else {cls="blank";txt="";lab="not yet"} }
+      else {cls="full";txt=ic("check");lab="practiced"}
       const bl=S.bloom===k&&i===TODAY?" bloom":"";
       h+=`<div class="pcell${i===TODAY?" today":""}">${i>TODAY?`<span class="bub blank" aria-label="${FULLDAYS[i]}"></span>`:`<button class="bub ${cls}${bl}" data-act="prac" data-kid="${k}" data-day="${i}" aria-label="${K.name} practice ${FULLDAYS[i]}: ${lab}">${txt}</button>`}</div>`;
     });
-    const sum=pr.reduce((a,b)=>a+(b||0),0);
-    h+=`<div class="psum">${ic("notes")}<span><span class="num">${sum} min</span> of ${K.inst}<small>Just for the music</small></span></div>`;
+    h+=`<div class="psum" aria-label="Music">${ic("notes")}</div>`;
   }
   $("#board").innerHTML=h;
 }
 
 function renderTray(){
   const k=S.active,K=KIDS[k];
-  let h=`<div class="trayhead"><h2>${av(k,1)} ${K.name}'s magnets · tap one you did today</h2>`;
+  let h=`<div class="trayhead"><h2>${av(k,1)} ${K.name}</h2>`;
   for(const kk of ["gaia","luca"])h+=`<button class="kt ${kk}" data-act="kid" data-kid="${kk}" aria-pressed="${S.active===kk}">${av(kk,1)}${KIDS[kk].name}</button>`;
   h+=`</div><div class="mags">`;
   TASKS.filter(t=>!t.gone).forEach(t=>{const u=used(k,t.id),full=u>=t.max;
     let dots="";for(let i=0;i<t.max;i++)dots+=`<i class="${i<u?"on":""}"></i>`;
-    h+= full?`<button class="tm isfull" data-act="mag" data-task="${t.id}" aria-label="${t.name}, full for this week"><span class="top"><span class="ic">${ic(t.icon)}</span><span class="nm">${t.name}</span></span><span class="meta">${ic("ring")}Full for this week</span></button>`
-      :`<button class="tm" data-act="mag" data-task="${t.id}" aria-label="${t.name}, ${cents(t.cents)}, ${u} of ${t.max} this week"><span class="top"><span class="ic">${ic(t.icon)}</span><span class="nm">${t.name}</span></span><span class="meta num"><span class="dots">${dots}</span>${cents(t.cents)} · ${u} of ${t.max}</span></button>`;
+    h+= full?`<button class="tm isfull" data-act="mag" data-task="${t.id}" aria-label="${t.name}, full for this week"><span class="top"><span class="ic">${ic(t.icon)}</span><span class="nm">${t.name}</span></span><span class="meta">${ic("ring")}All done</span></button>`
+      :`<button class="tm" data-act="mag" data-task="${t.id}" aria-label="${t.name}, ${cents(t.cents)}, ${u} of ${t.max} this week"><span class="top"><span class="ic">${ic(t.icon)}</span><span class="nm">${t.name}</span></span><span class="meta"><span class="dots">${dots}</span></span></button>`;
   });
   const tone={done:["--done-w","--done-i"],wait:["--wait-w","--wait-i"],full:["--full-w","--full-i"],coral:["--coral-w","--coral-i"],sky:["--sky-w","--sky-i"],lilac:["--lilac-w","--lilac-i"],mint:["--mint-w","--mint-i"],nudge:["--nudge-w","--nudge-i"]}[S.toast.tone];
   h+=`</div><div class="toast" aria-live="polite"><span class="ti" style="background:var(${tone[0]});color:var(${tone[1]})">${ic(S.toast.icon)}</span>${esc(S.toast.text)}</div>`;
@@ -394,11 +383,11 @@ function renderTray(){
 function renderExtras(){
   const has=S.extras.length>0,el=$("#extras");
   el.classList.toggle("has",has);
-  let h=`<h2><span class="bk">${ic("book")}</span>Extras this week</h2>`;
+  let h=`<h2><span class="bk">${ic("book")}</span>Extras</h2>`;
   if(has){h+=`<div class="xchips">`;S.extras.forEach(x=>{
-    const s=x.status==="approved"?`<span class="s ok">${ic("check")}${x.cents!=null?$$(x.cents):""}</span>`:x.status==="waiting"?`<span class="s wt">${ic("clock")}Waiting</span>`:`<span class="s bk2">${ic("bubble")}Redo</span>`;
+    const s=x.status==="approved"?`<span class="s ok" aria-label="checked">${ic("check")}</span>`:x.status==="waiting"?`<span class="s wt" aria-label="waiting">${ic("clock")}</span>`:`<span class="s bk2" aria-label="redo">${ic("bubble")}</span>`;
     h+=`<div class="xc num">${av(x.kid,1)}<span class="t">${esc(x.title)}</span>${s}</div>`});h+=`</div>`}
-  h+=`<button class="addx" data-act="addExtra">${ic("plus")}Add extra</button>`;
+  h+=`<button class="addx" data-act="addExtra">${ic("plus")}Extras</button>`;
   el.innerHTML=h;
 }
 
@@ -551,8 +540,9 @@ document.addEventListener("click",ev=>{
     case "mag":addTask(d.task);break;
     case "prac":{
       const m=S.practice[d.kid][d.day],K=KIDS[d.kid];
-      if(+d.day===TODAY){S.pickKid=d.kid;S.pick=m||K.goal;S.sheet="prac";break}
-      say(m==null?`${FULLDAYS[d.day]} is a blank dot. That's okay.`:`${FULLDAYS[d.day]}: ${m} minutes on ${K.inst}.`,"notes","lilac");break}
+      if(+d.day===TODAY){if(m==null){S.practice[d.kid][TODAY]=K.goal;S.bloom=d.kid;say("Music done. Sounds lovely.","notes","lilac");break}
+        S.pickKid=d.kid;S.pick=m;S.sheet="prac";break}
+      say(m==null?`${DAYS[d.day]}: not yet.`:`${DAYS[d.day]}: music done.`,"notes","lilac");break}
     case "pk":S.pick=Math.max(0,Math.min(120,S.pick+ +d.d));break;
     case "pkset":S.pick=+d.n;break;
     case "pkclear":S.practice[S.pickKid][TODAY]=null;S.sheet=null;say("Today's minutes cleared.","notes","lilac");break;
