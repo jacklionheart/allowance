@@ -1,29 +1,29 @@
 # Allowance
 
-An open-source, iPad-first household app for allowance tracking, weekly task limits, and daily music practice — designed to grow into a self-hosted family hub on the home network.
+An open-source, iPad-first household app for kids (**Gaia** and **Luca**, scalable to 1–4 kids) and their parents: weekly allowance, capped household tasks, optional extra credit (reading a book, Feast Academy homework), daily music practice, and Lock Screen glanceability — designed to grow into a self-hosted home server hub.
 
 ## Try the prototypes
 
-Open [index.html](index.html) in Safari or Chrome (or serve locally to test on an iPad on the same network):
+Open [index.html](index.html) in Safari or Chrome, or serve locally to try on an iPad over Wi-Fi:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000` (or `http://<your-mac>.local:8000` from an iPad).
+Visit `http://localhost:8000` (or `http://<your-mac>.local:8000` on an iPad).
 
 | Prototype | Layout | Music practice stance | Lock Screen |
 |---|---|---|---|
-| [01-passbook-ledger.html](prototypes/01-passbook-ledger.html) | Landscape split-view passbook | Paid work ($0.50/day, capped 1/day) | Per-kid rectangular widgets + inline pending total |
-| [02-week-board.html](prototypes/02-week-board.html) | Full-width Mon–Sun household grid | Unpaid row of daily minutes vs goal | 7-day geometric practice cells + circular rings |
-| [03-practice-room.html](prototypes/03-practice-room.html) | Portrait music stand + metronome | Heard craft (parent marks Heard + note) | Live Activity practice timer + idle session widgets |
-| [04-kitchen-counter.html](prototypes/04-kitchen-counter.html) | Always-on landscape Guided Access columns | Daily household checkpoint (no bonus) | Spend balance + practice status + waiting count |
+| [01-passbook-ledger.html](prototypes/01-passbook-ledger.html) | **The Allowance Book** — landscape split view + mint Extra pages | Paid work (capped daily) | Monochrome balances (`$—` by default) + waiting count |
+| [02-week-board.html](prototypes/02-week-board.html) | **The Fridge Board** — Mon–Sun grid + bottom task magnet tray | Separate unpaid lilac minutes row | Circular practice rings (`G`/`L`) + today summary |
+| [03-practice-room.html](prototypes/03-practice-room.html) | **The Music Stand** — portrait lilac stand + timer + metronome | Unpaid craft marked **Heard** by a parent | Portrait Live Activity timer + Heard widget |
+| [04-kitchen-counter.html](prototypes/04-kitchen-counter.html) | **The Kitchen Counter** — always-on Guided Access two-column station | Unpaid daily checkpoint button | Monochrome status fallback when asleep |
 
-Each prototype models a two-kid household (Gaia and Luca) with interactive chore logging, weekly cap enforcement, optional extra credit (reading a book, Feast Academy homework, or other self-directed effort with no empty obligation slots), parent review (passcode `1234` where gated), Day/Evening themes, and a live-synced monochrome iPadOS Lock Screen preview.
+Each prototype uses the **Sunny Day** palette (crisp white with joyful splashes of color, sleek geometric icons, `Outfit` + `Plus Jakarta Sans` tabular figures) plus an optional **Cozy Evening** bedtime mode, a full **Parent view** (passcode `1234` or Quick unlock — review queue, add/edit/remove tasks, set prices and weekly limits, mark money as paid with payout history), optional **Extra credit**, and a live-synced monochrome iPadOS Lock Screen preview.
 
 ## Design principles
 
-See [DESIGN.md](DESIGN.md) for the permanent design system, WCAG-checked color tokens, kitchen-distance typography scale, kid-respectful copy rules, iPadOS Lock Screen technical breakdown, and anti-slop laws.
+See [DESIGN.md](DESIGN.md) for the Sunny Day palette (all 37 text/surface pairs verified ≥ 4.5:1 WCAG AA), permitted token vocabulary, casual kid-friendly copy rules, and iPadOS Lock Screen technical breakdown.
 
 ## License
 

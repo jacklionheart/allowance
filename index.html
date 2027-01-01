@@ -1,50 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="sunny">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Allowance — Design Prototypes</title>
+  <title>Allowance — Sunny Day Prototypes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root,
-    [data-theme="light"] {
-      --desk: #F7F2EA;
-      --stage: #FFFCF6;
-      --surface-muted: #EEE6DA;
-      --border: #DCD1C1;
-      --border-strong: #B9AC99;
-      --ink: #231B16;
-      --ink-secondary: #6B5F54;
-      --accent: #722F37;
-      --on-accent: #FFFCF6;
-      --done: #2D6A4F;
-      --waiting: #7A5F24;
-      --in-tune: #2F7469;
-      --kid-pine: #1B4332;
-      --kid-sienna: #9A4A20;
-      --kid-prussian: #245A8A;
-      --kid-plum: #7A4576;
+    [data-theme="sunny"] {
+      --canvas-white: #FFFFFF;
+      --canvas-desk: #FAF9F6;
+      --canvas-line: #ECE8E2;
+      --ink-strong: #252329;
+      --ink-soft: #5F5B66;
+
+      --coral-fill: #FF7850;
+      --coral-wash: #FFE8E0;
+      --coral-ink: #A02810;
+
+      --sky-fill: #48A8F0;
+      --sky-wash: #E0F0FF;
+      --sky-ink: #1050A0;
+
+      --chores-fill: #FFE048;
+      --chores-wash: #FFF8D0;
+      --chores-ink: #706000;
+
+      --music-fill: #B098F0;
+      --music-wash: #F0E8FF;
+      --music-ink: #6038B0;
+
+      --extra-fill: #40C8B0;
+      --extra-wash: #D8F8F0;
+      --extra-ink: #106860;
+
+      --money-fill: #F070B0;
+      --money-wash: #FFE0F0;
+      --money-ink: #A01860;
+
+      --shadow-soft: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 12px rgba(60, 40, 20, .06);
+      --shadow-lift: 0 2px 4px rgba(60, 40, 20, .08), 0 10px 24px rgba(60, 40, 20, .10);
     }
 
-    [data-theme="dark"] {
-      --desk: #1D1814;
-      --stage: #29221C;
-      --surface-muted: #342B24;
-      --border: #463B32;
-      --border-strong: #65574A;
-      --ink: #F2EADF;
-      --ink-secondary: #B8AC9C;
-      --accent: #D98A93;
-      --on-accent: #1D1814;
-      --done: #8CC4A8;
-      --waiting: #D9B36A;
-      --in-tune: #8CC4A8;
-      --kid-pine: #7FB89A;
-      --kid-sienna: #E0996B;
-      --kid-prussian: #8DB4E0;
-      --kid-plum: #CFA0CB;
+    [data-theme="evening"] {
+      --canvas-white: #302820;
+      --canvas-desk: #201810;
+      --canvas-line: #44382C;
+      --ink-strong: #F8F0E0;
+      --ink-soft: #C8B8A8;
+
+      --coral-fill: #FF9878;
+      --coral-wash: #442C24;
+      --coral-ink: #FF9878;
+
+      --sky-fill: #88C8F8;
+      --sky-wash: #243848;
+      --sky-ink: #88C8F8;
+
+      --chores-fill: #F8D860;
+      --chores-wash: #3E3620;
+      --chores-ink: #F8D860;
+
+      --music-fill: #C8B8F8;
+      --music-wash: #352D48;
+      --music-ink: #C8B8F8;
+
+      --extra-fill: #70D8C4;
+      --extra-wash: #223B36;
+      --extra-ink: #70D8C4;
+
+      --money-fill: #F49AC4;
+      --money-wash: #422836;
+      --money-ink: #F49AC4;
+
+      --shadow-soft: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .22);
+      --shadow-lift: 0 2px 6px rgba(0, 0, 0, .35), 0 12px 28px rgba(0, 0, 0, .30);
     }
 
     * {
@@ -52,21 +84,21 @@
     }
 
     html {
-      background: var(--desk);
-      color: var(--ink);
-      font-family: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-variant-numeric: tabular-nums;
+      background: var(--canvas-desk);
+      color: var(--ink-strong);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
       -webkit-font-smoothing: antialiased;
     }
 
     body {
       margin: 0;
-      padding: 32px 24px 64px;
-      background: var(--desk);
-      color: var(--ink);
+      padding: 32px 24px 72px;
+      background: var(--canvas-desk);
+      color: var(--ink-strong);
       font-size: 17px;
-      line-height: 1.4;
-      transition: background-color 100ms ease-out, color 100ms ease-out;
+      line-height: 1.45;
+      transition: background-color 220ms cubic-bezier(.2, .8, .2, 1), color 220ms cubic-bezier(.2, .8, .2, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -83,220 +115,296 @@
 
     .topbar {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
-      margin-bottom: 24px;
+      margin-bottom: 32px;
     }
 
     .brand {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
     h1 {
       margin: 0;
-      font-family: "Old Standard TT", Georgia, serif;
-      font-weight: 400;
-      font-size: 34px;
-      line-height: 1.15;
-      text-wrap: balance;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 38px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .kid-pills {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kid-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .kid-chip.gaia {
+      background: var(--coral-wash);
+      color: var(--coral-ink);
+    }
+
+    .kid-chip.luca {
+      background: var(--sky-wash);
+      color: var(--sky-ink);
     }
 
     .subtitle {
       margin: 0;
-      color: var(--ink-secondary);
+      color: var(--ink-soft);
       font-size: 17px;
-      max-width: 62ch;
-      text-wrap: pretty;
+      max-width: 60ch;
     }
 
-    .controls {
+    .theme-btn {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--canvas-line);
+      background: var(--canvas-white);
+      color: var(--ink-strong);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 120ms cubic-bezier(.34, 1.4, .64, 1), background-color 220ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .theme-btn:hover {
+      background: var(--chores-wash);
+    }
+
+    .theme-btn:active {
+      transform: scale(.96);
+    }
+
+    .theme-btn:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--sky-fill);
+      outline-offset: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--canvas-white);
+      border: 1px solid var(--canvas-line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lift);
+    }
+
+    .card-head {
+      padding: 24px 28px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card[data-splash="coral"] .card-head {
+      background: var(--coral-wash);
+      color: var(--coral-ink);
+    }
+
+    .card[data-splash="chores"] .card-head {
+      background: var(--chores-wash);
+      color: var(--chores-ink);
+    }
+
+    .card[data-splash="music"] .card-head {
+      background: var(--music-wash);
+      color: var(--music-ink);
+    }
+
+    .card[data-splash="sky"] .card-head {
+      background: var(--sky-wash);
+      color: var(--sky-ink);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--canvas-white);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-body {
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .stance-row {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    button,
-    a.action-link {
-      font-family: inherit;
-      font-size: 15px;
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .domain-pill.music {
+      background: var(--music-wash);
+      color: var(--music-ink);
+    }
+
+    .domain-pill.extra {
+      background: var(--extra-wash);
+      color: var(--extra-ink);
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--ink-strong);
+      font-size: 17px;
       font-weight: 500;
-      line-height: 1.2;
-      min-height: 44px;
-      padding: 10px 16px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: var(--stage);
-      color: var(--ink);
+    }
+
+    .lock-note {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .open-btn {
+      margin-top: auto;
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background-color 100ms ease-out, border-color 100ms ease-out;
+      gap: 8px;
+      color: var(--ink-strong);
+      transition: transform 120ms cubic-bezier(.34, 1.4, .64, 1), filter 120ms ease-out;
     }
 
-    button:hover,
-    a.action-link:hover {
-      background: var(--surface-muted);
+    .card[data-splash="coral"] .open-btn { background: var(--coral-fill); color: #252329; }
+    .card[data-splash="chores"] .open-btn { background: var(--chores-fill); color: #252329; }
+    .card[data-splash="music"] .open-btn { background: var(--music-fill); color: #252329; }
+    .card[data-splash="sky"] .open-btn { background: var(--sky-fill); color: #252329; }
+
+    .open-btn:active {
+      transform: scale(.96);
     }
 
-    button:focus-visible,
-    a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    .open-btn:hover {
+      filter: brightness(1.04);
     }
 
-    .stage {
-      background: var(--stage);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .proto-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .proto-row {
-      display: grid;
-      grid-template-columns: minmax(220px, 1.1fr) minmax(240px, 1.4fr) minmax(220px, 1.2fr) auto;
-      gap: 24px;
-      align-items: start;
-      padding: 24px 32px;
-      border-bottom: 1px solid var(--border);
-      transition: background-color 100ms ease-out;
-    }
-
-    .proto-row:last-child {
-      border-bottom: none;
-    }
-
-    .proto-row:hover {
-      background: var(--surface-muted);
-    }
-
-    .proto-title {
-      margin: 0 0 8px;
-      font-family: "Old Standard TT", Georgia, serif;
-      font-weight: 400;
-      font-size: 24px;
-      line-height: 1.15;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      text-wrap: balance;
-    }
-
-    .proto-row[data-accent="pine"] .proto-title {
-      color: var(--kid-pine);
-      border-bottom-color: var(--kid-pine);
-    }
-
-    .proto-row[data-accent="sienna"] .proto-title {
-      color: var(--kid-sienna);
-      border-bottom-color: var(--kid-sienna);
-    }
-
-    .proto-row[data-accent="prussian"] .proto-title {
-      color: var(--kid-prussian);
-      border-bottom-color: var(--kid-prussian);
-    }
-
-    .proto-row[data-accent="plum"] .proto-title {
-      color: var(--kid-plum);
-      border-bottom-color: var(--kid-plum);
-    }
-
-    .proto-meta {
-      margin: 0;
-      font-size: 15px;
-      color: var(--ink-secondary);
-    }
-
-    .col-heading {
-      margin: 0 0 4px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .col-text {
-      margin: 0;
-      font-size: 15px;
-      color: var(--ink-secondary);
-      text-wrap: pretty;
-    }
-
-    .open-btn {
-      align-self: center;
-      min-width: 148px;
-      min-height: 52px;
-      font-size: 17px;
-      background: var(--stage);
-    }
-
-    .open-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-    }
-
-    .open-btn.primary:hover {
-      opacity: 0.92;
-      background: var(--accent);
-    }
-
-    .notes {
+    .footer-panel {
       margin-top: 32px;
+      background: var(--canvas-white);
+      border: 1px solid var(--canvas-line);
+      border-radius: 20px;
+      padding: 24px 28px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 32px;
-      padding: 0 8px;
+      box-shadow: var(--shadow-soft);
     }
 
-    h2 {
+    .footer-panel h2 {
       margin: 0 0 8px;
-      font-family: "Old Standard TT", Georgia, serif;
-      font-weight: 400;
-      font-size: 24px;
-      line-height: 1.2;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 20px;
     }
 
-    .notes p,
-    .notes li {
+    .footer-panel p,
+    .footer-panel li {
+      margin: 0 0 6px;
       font-size: 15px;
-      color: var(--ink-secondary);
-      margin: 0 0 8px;
-      text-wrap: pretty;
+      color: var(--ink-soft);
+      font-weight: 600;
     }
 
-    .notes ul {
+    .footer-panel ul {
       margin: 0;
       padding-left: 20px;
     }
 
-    .notes a {
-      color: var(--ink);
+    .footer-panel a {
+      color: var(--sky-ink);
       text-underline-offset: 3px;
     }
 
-    @media (max-width: 920px) {
-      .proto-row {
+    @media (max-width: 860px) {
+      .grid,
+      .footer-panel {
         grid-template-columns: 1fr;
-        gap: 16px;
-        padding: 24px;
-      }
-      .open-btn {
-        justify-self: start;
-      }
-      .notes {
-        grid-template-columns: 1fr;
-        gap: 24px;
       }
     }
   </style>
@@ -305,95 +413,143 @@
   <main class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Allowance</h1>
-        <p class="subtitle">Four interactive iPad prototypes built to the principles in DESIGN.md. Each tests a different spatial layout, Lock Screen presentation, and stance on paying for music practice.</p>
+        <div class="brand-row">
+          <h1>Allowance</h1>
+          <span class="kid-pills" aria-label="Kids">
+            <span class="kid-chip gaia">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" fill="#FF7850" stroke="#A02810" stroke-width="2"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#A02810" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Gaia
+            </span>
+            <span class="kid-chip luca">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 14.5A7 7 0 0 1 9.5 5a7 7 0 1 0 9.5 9.5Z" fill="#48A8F0" stroke="#1050A0" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+              Luca
+            </span>
+          </span>
+        </div>
+        <p class="subtitle">Four bright, casual iPad prototypes for Gaia and Luca. Same Sunny Day palette and weekly limits — four different ways to handle daily music practice and the Lock Screen.</p>
       </div>
-      <div class="controls">
-        <button type="button" id="themeToggle" aria-pressed="false">Switch to Evening</button>
-      </div>
+      <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">Cozy Evening</button>
     </header>
 
-    <section class="stage" aria-label="Prototype directions">
-      <ol class="proto-list">
-        <li class="proto-row" data-accent="pine">
+    <section class="grid" aria-label="Prototype directions">
+      <article class="card" data-splash="coral">
+        <div class="card-head">
           <div>
-            <h2 class="proto-title">The passbook</h2>
-            <p class="proto-meta">Landscape split view · savings ledger</p>
+            <h2 class="card-title">The Allowance Book</h2>
+            <p class="card-sub">Landscape split view · sunny passbook</p>
           </div>
-          <div>
-            <p class="col-heading">Music practice: paid work</p>
-            <p class="col-text">Daily practice sits beside chores at $0.50 per session, capped once per day. Approved tasks enter a running passbook ledger; savings carry forward week to week.</p>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" rx="3" fill="#FFE8E0" stroke="#A02810" stroke-width="2"/>
+              <path d="M8 8h8M8 12h6M8 16h4" stroke="#A02810" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div>
-            <p class="col-heading">Lock Screen</p>
-            <p class="col-text">One rectangular widget per kid showing name, balance, and pending count, plus an inline household review total.</p>
+        </div>
+        <div class="card-body">
+          <div class="stance-row">
+            <span class="domain-pill music">Music: paid work</span>
+            <span class="domain-pill extra">Mint extra pages</span>
           </div>
-          <a class="action-link open-btn primary" href="prototypes/01-passbook-ledger.html">Open passbook</a>
-        </li>
+          <p class="desc">Gaia and Luca each have an open Allowance Book with Spend, Save, and Give pills, capped task dots, and a mint Extra pages tab for finished books and Feast Academy.</p>
+          <p class="lock-note">Lock Screen: monochrome rectangular widget with balances (hidden by default as $—) plus inline waiting count.</p>
+          <a class="open-btn" href="prototypes/01-passbook-ledger.html">Open Allowance Book</a>
+        </div>
+      </article>
 
-        <li class="proto-row" data-accent="sienna">
+      <article class="card" data-splash="chores">
+        <div class="card-head">
           <div>
-            <h2 class="proto-title">The week board</h2>
-            <p class="proto-meta">Full-width landscape grid · Mon–Sun</p>
+            <h2 class="card-title">The Fridge Board</h2>
+            <p class="card-sub">Landscape Mon–Sun grid · task magnets</p>
           </div>
-          <div>
-            <p class="col-heading">Music practice: unpaid separate row</p>
-            <p class="col-text">Chores span weekly cap slots across the seven days alongside a fixed weekly base. Practice occupies its own minutes-against-goal row beneath each kid and never adds money.</p>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="3" fill="#FFF8D0" stroke="#706000" stroke-width="2"/>
+              <circle cx="8.5" cy="10" r="2" fill="#FFE048" stroke="#706000" stroke-width="1.8"/>
+              <circle cx="15.5" cy="10" r="2" fill="#40C8B0" stroke="#106860" stroke-width="1.8"/>
+              <path d="M7 15.5h10" stroke="#706000" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div>
-            <p class="col-heading">Lock Screen</p>
-            <p class="col-text">Rectangular widgets with seven geometric practice cells per kid and balance as text, paired with circular practice rings.</p>
+        </div>
+        <div class="card-body">
+          <div class="stance-row">
+            <span class="domain-pill music">Music: separate unpaid row</span>
+            <span class="domain-pill extra">Mint extras corner</span>
           </div>
-          <a class="action-link open-btn" href="prototypes/02-week-board.html">Open week board</a>
-        </li>
+          <p class="desc">A cheerful Mon–Sun family chart with tap-to-add chore magnets, a sunshine Today column, and a separate lilac row of daily practice minutes that never turns into money.</p>
+          <p class="lock-note">Lock Screen: monochrome circular practice rings for G and L alongside a rectangular today summary.</p>
+          <a class="open-btn" href="prototypes/02-week-board.html">Open Fridge Board</a>
+        </div>
+      </article>
 
-        <li class="proto-row" data-accent="prussian">
+      <article class="card" data-splash="music">
+        <div class="card-head">
           <div>
-            <h2 class="proto-title">The practice room</h2>
-            <p class="proto-meta">Portrait music stand · timer &amp; metronome</p>
+            <h2 class="card-title">The Music Stand</h2>
+            <p class="card-sub">Portrait stand · timer &amp; metronome</p>
           </div>
-          <div>
-            <p class="col-heading">Music practice: heard craft</p>
-            <p class="col-text">Opens to a 64 pt practice timer, working metronome, and kid/parent pencil notes. Practice earns no money; parents mark sessions Heard with one written line. Allowance is one tab away.</p>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M9 18V6l11-2v12" stroke="#6038B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="6.5" cy="18" r="2.5" fill="#B098F0" stroke="#6038B0" stroke-width="2"/>
+              <circle cx="17.5" cy="16" r="2.5" fill="#B098F0" stroke="#6038B0" stroke-width="2"/>
+            </svg>
           </div>
-          <div>
-            <p class="col-heading">Lock Screen</p>
-            <p class="col-text">Live Activity banner while practicing (piece, live timer, goal), shifting to rectangular session status and circular rings when idle.</p>
+        </div>
+        <div class="card-body">
+          <div class="stance-row">
+            <span class="domain-pill music">Music: unpaid craft, marked Heard</span>
+            <span class="domain-pill extra">Tasks + extra credit tab</span>
           </div>
-          <a class="action-link open-btn" href="prototypes/03-practice-room.html">Open practice room</a>
-        </li>
+          <p class="desc">Opens to a bright lilac music stand with a 72px timer, working metronome, and colorful kid/parent notes. Parents tap Heard instead of paying; Tasks and Money sit one tab away.</p>
+          <p class="lock-note">Lock Screen: portrait practice Live Activity with live timer and progress ring, plus Heard widget.</p>
+          <a class="open-btn" href="prototypes/03-practice-room.html">Open Music Stand</a>
+        </div>
+      </article>
 
-        <li class="proto-row" data-accent="plum">
+      <article class="card" data-splash="sky">
+        <div class="card-head">
           <div>
-            <h2 class="proto-title">The kitchen counter</h2>
-            <p class="proto-meta">Always-on landscape station · Guided Access</p>
+            <h2 class="card-title">The Kitchen Counter</h2>
+            <p class="card-sub">Always-on landscape · Guided Access</p>
           </div>
-          <div>
-            <p class="col-heading">Music practice: household checkpoint</p>
-            <p class="col-text">One column per kid legible from 3 m, with 44 pt balances split into Spend, Save, and Give, and 52 pt tap buttons. Practice is a daily yes/no with minutes shown calmly beside weekly payout.</p>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="8" height="16" rx="2.5" fill="#FFE8E0" stroke="#A02810" stroke-width="2"/>
+              <rect x="13" y="4" width="8" height="16" rx="2.5" fill="#E0F0FF" stroke="#1050A0" stroke-width="2"/>
+            </svg>
           </div>
-          <div>
-            <p class="col-heading">Lock Screen</p>
-            <p class="col-text">Inline summary above the clock, rectangular Spend balance and practice status per kid, and a circular count of items waiting for a parent.</p>
+        </div>
+        <div class="card-body">
+          <div class="stance-row">
+            <span class="domain-pill music">Music: daily checkpoint</span>
+            <span class="domain-pill extra">Quiet Extras pill</span>
           </div>
-          <a class="action-link open-btn" href="prototypes/04-kitchen-counter.html">Open kitchen counter</a>
-        </li>
-      </ol>
+          <p class="desc">Two huge side-by-side columns for Gaia and Luca readable from across the kitchen, with squishy 72px task buttons, a daily lilac practice button, Spend/Save/Give jars, and an Extras sheet.</p>
+          <p class="lock-note">Lock Screen: monochrome status widget for when the iPad sleeps out of Guided Access dock mode.</p>
+          <a class="open-btn" href="prototypes/04-kitchen-counter.html">Open Kitchen Counter</a>
+        </div>
+      </article>
     </section>
 
-    <section class="notes" aria-label="How to test">
+    <section class="footer-panel" aria-label="How to test">
       <div>
-        <h2>How to test each prototype</h2>
+        <h2>Try it out</h2>
         <ul>
-          <li>Tap any open task for Gaia or Luca to log it; tap a full task to see the weekly cap behavior.</li>
-          <li>Log optional extra credit (reading a book, Feast Academy homework, or other effort) with a short note — no empty obligation slots.</li>
-          <li>Open Parent review (passcode 1234 where prompted) to approve, decline with a note, adjust weekly limits, or pay out the week.</li>
-          <li>Toggle Lock Screen inside any prototype to inspect live-synced monochrome iPadOS widgets and Live Activities.</li>
+          <li>Tap any task for Gaia or Luca to log it, or tap a full task to see the calm weekly-limit message.</li>
+          <li>Try logging optional extra credit (Read a book, Feast Academy homework, or Something else).</li>
+          <li>Open <strong>Parent view</strong> (passcode 1234 or Quick unlock) to approve items, add new tasks, change prices and weekly limits, or mark money as paid.</li>
+          <li>Tap Lock Screen inside any prototype to see live-synced monochrome iPadOS widgets.</li>
         </ul>
       </div>
       <div>
-        <h2>What we are comparing</h2>
-        <p>Every prototype uses the exact tokens, copy rules, and anti-slop laws defined in <a href="DESIGN.md">DESIGN.md</a>. Test time to log a task (target: two taps, under 5 seconds), kitchen-counter legibility at 3 m, Lock Screen clarity in monochrome, and which music-practice model feels right after two weeks.</p>
+        <h2>Design system</h2>
+        <p>Built to <a href="DESIGN.md">DESIGN.md</a>: crisp white canvas with WCAG-verified color splashes, Outfit + Plus Jakarta Sans tabular typography, sleek geometric icons, full Parent view, and honest iPadOS Lock Screen constraints.</p>
       </div>
     </section>
   </main>
@@ -401,19 +557,19 @@
   <script>
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('allowance-theme');
-    if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      root.setAttribute('data-theme', 'dark');
-      toggle.textContent = 'Switch to Day';
+    const saved = localStorage.getItem('allowance-v2-theme');
+    if (saved === 'evening') {
+      root.setAttribute('data-theme', 'evening');
+      toggle.textContent = 'Sunny Day';
       toggle.setAttribute('aria-pressed', 'true');
     }
     toggle.addEventListener('click', () => {
-      const dark = root.getAttribute('data-theme') === 'dark';
-      const next = dark ? 'light' : 'dark';
+      const evening = root.getAttribute('data-theme') === 'evening';
+      const next = evening ? 'sunny' : 'evening';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('allowance-theme', next);
-      toggle.textContent = dark ? 'Switch to Evening' : 'Switch to Day';
-      toggle.setAttribute('aria-pressed', String(!dark));
+      localStorage.setItem('allowance-v2-theme', next);
+      toggle.textContent = evening ? 'Cozy Evening' : 'Sunny Day';
+      toggle.setAttribute('aria-pressed', String(!evening));
     });
   </script>
 </body>

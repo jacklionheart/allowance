@@ -1,561 +1,849 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allowance · The passbook</title>
+<title>The Allowance Book · Allowance prototype 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Old+Standard+TT:wght@400;700&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root,[data-theme="light"]{
-  --desk:#F7F2EA;--stage:#FFFCF6;--muted:#EEE6DA;--border:#DCD1C1;--border-strong:#B9AC99;
-  --ink:#231B16;--ink2:#6B5F54;--accent:#722F37;--on-accent:#FFFCF6;
-  --done:#2D6A4F;--waiting:#7A5F24;--waiting-fill:#B0812A;--problem:#A64038;
-  --pencil-red:#C23B32;--pencil-blue:#2F5DA8;--in-tune:#2F7469;
-  --kid-pine:#1B4332;--kid-sienna:#9A4A20;--kid-prussian:#245A8A;--kid-plum:#7A4576;
-  --scrim:rgba(35,27,22,0.32);
+/* ---------- Tokens: Sunny Day (DESIGN.md §3–§4) ---------- */
+:root, [data-theme="sunny"] {
+  --canvas:#FFFFFF; --desk:#FAF9F6; --line:#ECE8E2;
+  --ink:#252329; --ink2:#5F5B66; --on-fill:#252329;
+  --coral-f:#FF7850; --coral-w:#FFE8E0; --coral-i:#A02810;
+  --sky-f:#48A8F0;   --sky-w:#E0F0FF;   --sky-i:#1050A0;
+  --chores-f:#FFE048; --chores-w:#FFF8D0; --chores-i:#706000;
+  --music-f:#B098F0;  --music-w:#F0E8FF;  --music-i:#6038B0;
+  --extra-f:#40C8B0;  --extra-w:#D8F8F0;  --extra-i:#106860;
+  --money-f:#F070B0;  --money-w:#FFE0F0;  --money-i:#A01860;
+  --marigold-f:#F8B820; --meadow-f:#58C878;
+  --done-w:#E0F8E8; --done-i:#186830;
+  --wait-w:#FFF0C8; --wait-i:#805000;
+  --full-w:#F0F0F0; --full-i:#5F5B66;
+  --nudge-w:#FFE0D8; --nudge-i:#A02810;
+  --shadow-soft:0 1px 2px rgba(60,40,20,.06), 0 4px 12px rgba(60,40,20,.06);
+  --shadow-lift:0 2px 4px rgba(60,40,20,.08), 0 10px 24px rgba(60,40,20,.10);
+  --shadow-press:inset 0 2px 0 rgba(60,40,20,.08);
+  --ease-soft:cubic-bezier(.2,.8,.2,1);
+  --scrim:rgba(37,35,41,.40);
 }
-[data-theme="dark"]{
-  --desk:#1D1814;--stage:#29221C;--muted:#342B24;--border:#463B32;--border-strong:#65574A;
-  --ink:#F2EADF;--ink2:#B8AC9C;--accent:#D98A93;--on-accent:#1D1814;
-  --done:#8CC4A8;--waiting:#D9B36A;--waiting-fill:#9A7428;--problem:#E58A7F;
-  --pencil-red:#E58A7F;--pencil-blue:#8DB4E0;--in-tune:#8CC4A8;
-  --kid-pine:#7FB89A;--kid-sienna:#E0996B;--kid-prussian:#8DB4E0;--kid-plum:#CFA0CB;
-  --scrim:rgba(0,0,0,0.5);
+/* ---------- Cozy Evening (§4.5). Non-listed variants are lightened until ≥4.5:1 on evening.surface; pending token-suite verification. ---------- */
+[data-theme="evening"] {
+  --canvas:#302820; --desk:#201810; --line:#4A4034;
+  --ink:#F8F0E0; --ink2:#C8B8A8; --on-fill:#252329;
+  --coral-f:#FF9878; --coral-w:#4A2E24; --coral-i:#FF9878;
+  --sky-f:#88C8F8;   --sky-w:#23384A;   --sky-i:#88C8F8;
+  --chores-f:#F0D860; --chores-w:#3E3820; --chores-i:#F0D860;
+  --music-f:#C8B8F8;  --music-w:#3A3048;  --music-i:#C8B8F8;
+  --extra-f:#70D8C4;  --extra-w:#1E3C36;  --extra-i:#70D8C4;
+  --money-f:#F8A0CC;  --money-w:#452A38;  --money-i:#F8A0CC;
+  --done-w:#263A28; --done-i:#90DCA0;
+  --wait-w:#40341C; --wait-i:#F0C868;
+  --full-w:#3A322A; --full-i:#C8B8A8;
+  --nudge-w:#4A2E24; --nudge-i:#FF9878;
+  --scrim:rgba(32,24,16,.60);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--desk);color:var(--ink);font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:17px;line-height:1.4;font-variant-numeric:tabular-nums;transition:background-color 100ms ease-out,color 100ms ease-out}
-button,input,textarea{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
-button{cursor:pointer;background:none;border:0}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.num{font-variant-numeric:tabular-nums}
-.display{font-family:"Old Standard TT",Georgia,serif;font-style:normal;line-height:1.15;font-weight:400}
-.mono{font-family:"Spline Sans Mono",ui-monospace,monospace;font-size:15px}
 
-.app{display:grid;grid-template-columns:340px 1fr;gap:24px;min-height:100vh;padding:20px 24px}
-/* Left column */
-.side{display:flex;flex-direction:column;gap:8px;position:sticky;top:20px;height:calc(100vh - 40px)}
-.house{padding:4px 12px 4px}
-.house h1{font-size:32px;text-wrap:balance}
-.house p{font-size:17px;color:var(--ink2);margin-top:2px}
-.kids{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.kid{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:4px;min-height:52px;transition:background-color 100ms ease-out}
-.kid:hover{background:color-mix(in srgb,var(--muted) 55%,transparent)}
-.kid[aria-current="true"]{background:var(--muted)}
-.kid .name{font-size:30px;padding-bottom:4px;border-bottom:1px solid currentColor;display:block}
-.kid .bal{display:block;font-size:38px;font-weight:700;margin-top:6px;line-height:1.1;color:var(--ink)}
-.kid .bal small{font-size:17px;font-weight:400;color:var(--ink2)}
-.kid .meta{display:block;font-size:16px;color:var(--ink2);margin-top:2px}
-.kid .meta.w{color:var(--waiting)}
-.side .spacer{flex:1}
-.quiet{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:4px;border:1px solid var(--border-strong);font-size:17px;font-weight:500;color:var(--ink);background:transparent;transition:background-color 100ms ease-out}
-.btn:hover{background:var(--muted)}
-.btn.big{min-height:52px;font-size:19px}
-.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.btn.primary:hover{background:var(--accent)}
-.btn.plain{border-color:transparent;color:var(--ink2)}
-.btn.plain:hover{color:var(--ink)}
-a.btn{text-decoration:none}
-
-/* Stage */
-.stage{background:var(--stage);border:1px solid var(--border);border-radius:8px;padding:32px 40px 48px;min-width:0}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.head .who .name{font-size:34px;display:inline-block;padding-bottom:4px;border-bottom:1px solid currentColor}
-.head .who h2{font-size:24px;margin-top:12px}
-.head .who p{color:var(--ink2);font-size:17px;margin-top:4px}
-.head .total{text-align:right}
-.head .total .bal{font-size:44px;font-weight:700;line-height:1.1}
-.head .total .lbl{font-size:19px;color:var(--ink2)}
-.head .total .btn{margin-top:12px}
-h3.section{font-size:19px;font-weight:700;margin:48px 0 16px}
-h3.section.first{margin-top:32px}
-
-.tasks{display:flex;flex-direction:column;gap:8px}
-.task{display:grid;grid-template-columns:minmax(180px,1.2fr) auto minmax(150px,auto);align-items:center;gap:24px;width:100%;min-height:60px;padding:8px 12px;border-radius:4px;text-align:left;transition:background-color 100ms ease-out}
-.task:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}
-.task .label{font-size:19px;font-weight:500;text-wrap:pretty}
-.task .label small{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
-.slots{display:flex;gap:8px;align-items:flex-end}
-.slotcol{display:flex;flex-direction:column;align-items:center;gap:4px}
-.slotcol span{font-size:15px;color:var(--ink2)}
-.cell{width:32px;height:32px;border-radius:4px;background:var(--muted);border:1px solid var(--border-strong);position:relative;overflow:hidden;transition:background-color 100ms ease-out}
-.cell.done{background:var(--done);border-color:var(--done)}
-.cell.done::after{content:"";position:absolute;left:11px;top:6px;width:7px;height:14px;border:solid var(--stage);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.cell.wait{border-color:var(--waiting-fill)}
-.cell.wait::before{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--waiting-fill)}
-.cell.today{border:2px solid var(--ink)}
-.closing{width:1px;align-self:stretch;background:var(--ink);margin-left:4px}
-.count{font-size:19px;font-weight:500;text-align:right;white-space:nowrap}
-.count small{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
-.count.full small{color:var(--ink)}
-
-.msg{margin:8px 12px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:19px;min-height:44px}
-.msg.problem{color:var(--problem)}
-.msg.waiting{color:var(--waiting)}
-.msg.done{color:var(--done)}
-
-.pform{margin:8px 12px 8px;padding:24px 0 8px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end}
-.field label{display:block;font-size:17px;color:var(--ink2);margin-bottom:8px}
-.field input,.field textarea{width:100%;min-height:52px;padding:12px;border-radius:4px;border:1px solid var(--border);background:var(--muted);font-size:19px}
-.field textarea{min-height:88px;resize:vertical;color:var(--pencil-blue);font-size:17px;text-wrap:pretty}
-.stepper{display:flex;align-items:center;gap:8px}
-.stepper .btn{min-width:52px;min-height:52px;padding:0;font-size:24px}
-.stepper output{min-width:120px;text-align:center;font-size:24px;font-weight:700}
-.stepper.small .btn{min-width:44px;min-height:44px;font-size:19px}
-.stepper.small output{min-width:80px;font-size:19px}
-.pform .full{grid-column:1 / -1}
-.pform .actions{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
-
-/* Extra credit */
-.xintro{font-size:19px;color:var(--ink2);margin:0 12px 16px;text-wrap:pretty}
-.extras{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px}
-.extras .btn[aria-expanded="true"]{background:var(--muted);border-color:var(--ink)}
-.xform{margin:16px 12px 0;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
-.xform .field{flex:1 1 280px}
-.xform .field input{color:var(--pencil-blue)}
-.xform .actions{display:flex;gap:8px}
-.rv-row .stepper.small output{color:var(--waiting);font-weight:700}
-
-/* Ledger */
-table.ledger{width:100%;border-collapse:collapse;font-size:17px}
-.ledger th{text-align:left;font-weight:500;color:var(--ink2);font-size:15px;padding:8px 12px;border-bottom:1px solid var(--border)}
-.ledger td{padding:12px;vertical-align:top}
-.ledger .r{text-align:right;white-space:nowrap}
-.ledger tr.wait td{color:var(--waiting)}
-.ledger tr.declined td{color:var(--ink2)}
-.ledger tr.declined .amt{text-decoration:line-through}
-.ledger tr.open td{color:var(--ink2)}
-.ledger tr.rule td{border-top:1px solid var(--ink)}
-.ledger tr.rule2 td{border-bottom:3px double var(--ink)}
-.ledger .note-k{display:block;color:var(--pencil-blue);font-size:15px;margin-top:4px}
-.ledger .note-p{display:block;color:var(--pencil-red);font-size:15px;margin-top:4px}
-.st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.glyph{width:16px;height:16px;flex:none}
-.empty{color:var(--ink2);font-size:19px;padding:16px 12px}
-
-/* Review */
-.focal{font-size:44px;font-weight:700;line-height:1.1;text-wrap:balance}
-.rv-kid{margin-top:48px}
-.rv-kid .name{font-size:24px;display:inline-block;border-bottom:1px solid currentColor;padding-bottom:4px;margin-bottom:8px}
-.rv-row{display:grid;grid-template-columns:110px 1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
-.rv-row:last-child{border-bottom:0}
-.rv-row .amt{font-weight:700;color:var(--waiting);font-size:19px}
-.rv-row .acts{display:flex;gap:8px}
-.rv-row .decl{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rv-row .decl input{flex:1;min-width:220px;min-height:44px;padding:8px 12px;border-radius:4px;border:1px solid var(--border);background:var(--muted);color:var(--pencil-red)}
-.seg{display:inline-flex;gap:8px;align-items:center;color:var(--ink2)}
-.seg .btn[aria-pressed="true"]{background:var(--muted);color:var(--ink);border-color:var(--ink)}
-.limits{width:100%;border-collapse:collapse}
-.limits td,.limits th{padding:8px 12px;text-align:left}
-.limits th{font-weight:500;color:var(--ink2);font-size:15px;border-bottom:1px solid var(--border)}
-.limits td:first-child{font-size:19px;font-weight:500}
-.payrow{display:flex;gap:8px;flex-wrap:wrap}
-.diag{margin-top:48px;color:var(--ink2);font-size:15px}
-.switch{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px}
-.switch input{width:24px;height:24px;accent-color:var(--ink)}
-
-/* Floats */
-.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:20;padding:24px}
-.scrim.on{display:flex}
-.float{background:var(--stage);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 2px 8px rgba(35,27,22,0.12);padding:32px;width:min(460px,100%);animation:rise 240ms ease-out}
-@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-.float h2{font-size:24px;font-weight:700;text-wrap:balance}
-.float p{color:var(--ink2);margin-top:8px}
-.pins{display:flex;gap:12px;justify-content:center;margin:24px 0}
-.pin{width:44px;height:52px;border-radius:4px;background:var(--muted);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.keys .btn{min-height:60px;font-size:24px}
-.float .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
-.float .line{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:19px}
-.float .err{color:var(--problem);min-height:24px;margin-top:8px;text-align:center}
-
-/* Lock screen */
-.lock{position:fixed;inset:0;z-index:30;display:none;background:#15181B;color:rgba(255,255,255,0.94);font-family:-apple-system,"SF Pro Display","Atkinson Hyperlegible Next",system-ui,sans-serif;overflow:hidden}
-.lock.on{display:block}
-.lock svg.wall{position:absolute;inset:0;width:100%;height:100%}
-.lock .inner{position:relative;height:100%;padding:56px 64px;display:flex;flex-direction:column;max-width:520px}
-.lock .date{font-size:24px;font-weight:500;opacity:.86}
-.lock .inline{font-size:19px;font-weight:500;margin-top:4px;opacity:.86}
-.lock .clock{font-size:120px;font-weight:700;line-height:1;letter-spacing:-2px;margin:8px 0 32px}
-.lock .widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.wr{background:rgba(255,255,255,0.13);border-radius:8px;padding:12px 16px;min-height:88px}
-.wr b{display:block;font-size:19px;line-height:1.2}
-.wr span{display:block;font-size:15px;line-height:1.3;opacity:.86}
-.lock .bar{position:absolute;top:16px;right:16px;display:flex;gap:8px}
-.lock .bar .btn{color:#fff;border-color:rgba(255,255,255,0.4)}
-.lock .bar .btn:hover{background:rgba(255,255,255,0.12)}
-.lock .hint{position:absolute;bottom:32px;left:0;right:0;text-align:center;font-size:15px;opacity:.7}
-.lock .note{position:absolute;right:32px;bottom:72px;width:300px;font-size:15px;opacity:.7}
-
-@media (max-width:980px){
-  .app{grid-template-columns:1fr}
-  .kids{flex-direction:row;flex-wrap:wrap}
-  .kid{flex:1 1 220px}
-  .task{grid-template-columns:1fr;gap:8px}
-  .count{text-align:left}
-  .pform{grid-template-columns:1fr}
-  .rv-row{grid-template-columns:1fr}
-  .stage{padding:24px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--desk); color:var(--ink);
+  font:500 17px/24px "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric:lining-nums;
+  -webkit-font-smoothing:antialiased;
+  transition:background 320ms var(--ease-soft), color 320ms var(--ease-soft);
 }
-@media (prefers-reduced-motion:reduce){
-  .float{animation:none}
-  *{transition-property:background-color,color,border-color !important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.display{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--sky-f);outline-offset:2px}
+
+/* subtle press */
+.press{transition:transform 120ms var(--ease-soft), box-shadow 120ms var(--ease-soft), background 220ms var(--ease-soft)}
+.press:active{transform:scale(.98);box-shadow:var(--shadow-press)}
+
+/* ---------- Icons: one family, 1.75px fine stroke + soft tonal fill ---------- */
+.ic{width:24px;height:24px;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ic-lg{width:32px;height:32px}
+
+/* ---------- App frame ---------- */
+.app{display:grid;grid-template-columns:288px 1fr;gap:20px;height:100vh;min-height:620px;padding:20px;max-width:1440px;margin:0 auto}
+
+/* ---------- Left rail ---------- */
+.rail{display:flex;flex-direction:column;gap:16px;min-height:0;position:sticky;top:20px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.brand .mark{width:40px;height:40px;border-radius:999px;background:var(--money-f);color:var(--on-fill);display:grid;place-items:center;--icf:var(--money-w)}
+.brand h1{margin:0;font:600 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em}
+.brand p{margin:0;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+
+.covers{display:flex;flex-direction:column;gap:12px}
+.cover{position:relative;overflow:hidden;text-align:left;border-radius:20px;padding:16px;min-height:112px;display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:center;background:var(--kw);border:2px solid transparent}
+.cover[aria-pressed="true"]{border-color:var(--kf);box-shadow:var(--shadow-lift)}
+.cover .avatar{width:56px;height:56px;flex:none;aspect-ratio:1}
+.cover .nm{font:600 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;color:var(--ki)}
+.cover .tt{font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+.cover .sub{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.cover .grain{position:absolute;right:-24px;bottom:-32px;width:96px;height:96px;border-radius:999px;background:var(--kf);opacity:.18}
+
+.k-gaia{--kf:var(--coral-f);--kw:var(--coral-w);--ki:var(--coral-i)}
+.k-luca{--kf:var(--sky-f);--kw:var(--sky-w);--ki:var(--sky-i)}
+
+.avatar{position:relative;display:grid;place-items:center;flex:none;aspect-ratio:1}
+.avatar .disc{position:relative;width:100%;height:100%;aspect-ratio:1;border-radius:999px;background:var(--kf);color:var(--on-fill);display:grid;place-items:center;--icf:var(--kw)}
+.avatar .disc .ic{width:64%;height:64%;stroke-width:1.75}
+
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:12px;font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;text-align:left;width:100%}
+.btn-primary{background:var(--ink);color:var(--canvas)}
+.btn-quiet{background:var(--canvas);box-shadow:var(--shadow-soft)}
+.btn .grow{flex:1}
+.count{min-width:32px;height:32px;padding:0 8px;border-radius:8px;background:var(--wait-w);color:var(--wait-i);display:grid;place-items:center;font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-row .btn{flex-direction:column;align-items:flex-start;gap:4px;min-height:72px}
+.toggle-dot{width:12px;height:12px;border-radius:999px;border:2px solid var(--ink2)}
+[aria-pressed="true"] .toggle-dot{background:var(--music-f);border-color:var(--music-f)}
+a.link{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;color:var(--ink2);font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;border-radius:12px}
+a.link:hover{background:var(--canvas)}
+
+/* ---------- Stage (the open book) ---------- */
+.stage{background:var(--canvas);border-radius:20px;box-shadow:var(--shadow-soft);overflow:hidden;display:flex;flex-direction:column;min-height:0;transition:background 320ms var(--ease-soft)}
+.banner{position:relative;background:var(--kw);padding:24px 32px;display:grid;grid-template-columns:76px 1fr auto;gap:24px;align-items:center;overflow:hidden}
+.banner .avatar{width:76px;height:76px;flex:none;aspect-ratio:1}
+.banner .shape{position:absolute;right:220px;top:-40px;width:120px;height:120px;border-radius:999px;background:var(--kf);opacity:.14}
+.banner .shape2{position:absolute;right:180px;top:-24px;width:72px;height:72px;border-radius:999px;background:var(--marigold-f);opacity:.16}
+.hello{margin:0;font:600 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+.kidname{margin:0;font:600 56px/60px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em;color:var(--ki)}
+.piece{margin:4px 0 0;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.total{text-align:right;position:relative}
+.total .lbl{font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.total .big{font:700 64px/68px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+.total .pend{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--wait-i);display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.total .pend .ic{width:16px;height:16px}
+.jars{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}
+.jar{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:999px;background:var(--canvas);font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:var(--shadow-soft);--icf:var(--money-w)}
+.jar .ic{width:20px;height:20px;color:var(--money-i)}
+.jar[aria-pressed="true"]{background:var(--money-f);color:var(--on-fill)}
+.jar[aria-pressed="true"] .ic{color:var(--on-fill)}
+
+.tabs{display:flex;gap:12px;padding:16px 32px 0;align-items:center}
+.tab{min-height:48px;padding:0 20px;border-radius:12px;display:flex;align-items:center;gap:8px;font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.tab[aria-selected="true"]{background:var(--desk);color:var(--ink)}
+.tab[data-tab="extra"][aria-selected="true"]{background:var(--extra-w);color:var(--extra-i)}
+.tab .ic{width:20px;height:20px}
+.tabs .spacer{flex:1}
+.jarnote{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--money-i);background:var(--money-w);border-radius:8px;padding:8px 12px}
+
+.toast{margin:12px 32px 0;padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;animation:fadein 220ms var(--ease-soft)}
+.toast.ok{background:var(--done-w);color:var(--done-i)}
+.toast.full{background:var(--full-w);color:var(--full-i)}
+.toast.nudge{background:var(--nudge-w);color:var(--nudge-i)}
+
+.content{flex:1;min-height:0;overflow:auto;padding:20px 32px 32px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:32px}
+h2.sec{margin:0 0 12px;font:500 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;display:flex;align-items:baseline;gap:12px}
+h2.sec small{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+
+/* task rows */
+.tasks{display:flex;flex-direction:column;gap:12px}
+.trow{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;min-height:88px;padding:16px;border-radius:12px;background:var(--chores-w);text-align:left;width:100%}
+.trow.music{background:var(--music-w)}
+.trow.full{background:var(--full-w)}
+.chip{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:var(--on-fill)}
+.chip.chores{background:var(--chores-f);--icf:var(--chores-w)}
+.chip.music{background:var(--music-f);--icf:var(--music-w)}
+.chip.extra{background:var(--extra-f);--icf:var(--extra-w)}
+.chip.money{background:var(--money-f);--icf:var(--money-w)}
+.chip.fullc{background:var(--full-w);color:var(--full-i);--icf:var(--full-i)}
+.trow.full .chip.fullc{background:var(--canvas)}
+.chip.sm{width:40px;height:40px;border-radius:8px}
+.chip.sm .ic{width:20px;height:20px}
+.tname{font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif}
+.tmeta{font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.trow.music .tmeta{color:var(--music-i)}
+.trow.full .tmeta{color:var(--full-i)}
+.cap{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cap .of{font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif}
+.dots{display:flex;gap:4px}
+.dot{width:14px;height:14px;border-radius:999px;border:2px solid var(--chores-i);opacity:.7}
+.dot.on{background:var(--chores-i);opacity:1}
+.dot.wait{background:var(--chores-f);border-color:var(--chores-i);opacity:1}
+.trow.full .dot{border-color:var(--full-i);background:var(--full-i);opacity:1}
+.days{display:flex;gap:4px}
+.day{width:28px;height:28px;border-radius:999px;display:grid;place-items:center;font:700 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--music-i);border:2px solid transparent}
+.day.on{background:var(--music-f);color:var(--on-fill)}
+.day.wait{background:var(--canvas);border-color:var(--music-f);color:var(--music-i)}
+.day.today{border-color:var(--music-i)}
+
+/* ledger */
+.ledger{display:flex;flex-direction:column}
+.lrow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lname{font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif}
+.lsub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.st{display:inline-flex;align-items:center;gap:4px;padding:0 8px;min-height:24px;border-radius:8px;font:700 14px/20px "Plus Jakarta Sans",system-ui,sans-serif}
+.st .ic{width:16px;height:16px}
+.st.done{background:var(--done-w);color:var(--done-i)}
+.st.wait{background:var(--wait-w);color:var(--wait-i)}
+.st.back{background:var(--nudge-w);color:var(--nudge-i)}
+.st.other{background:var(--wait-w);color:var(--wait-i)}
+.amt{font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif;text-align:right}
+.amt.muted{color:var(--ink2)}
+.amt.strike{color:var(--ink2);text-decoration:line-through}
+.pnote{grid-column:2/4;margin-top:-4px;padding:8px 12px;border-radius:8px;background:var(--nudge-w);color:var(--nudge-i);font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;display:flex;gap:8px;align-items:flex-start}
+.pnote .ic{width:16px;height:16px;margin-top:2px}
+.knote{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--music-i)}
+
+.bloom .chip{animation:bloom 900ms var(--ease-soft) 1}
+@keyframes bloom{0%{transform:scale(.6);opacity:.2}55%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* Extra pages */
+.extra-page{background:var(--extra-w);border-radius:20px;padding:24px;min-height:100%}
+.extra-page h2{color:var(--extra-i)}
+.extra-intro{margin:0 0 20px;font:600 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;max-width:40ch}
+.shelf{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.book{width:148px;display:flex;flex-direction:column;gap:8px}
+.bcover{position:relative;height:188px;border-radius:8px 12px 12px 8px;padding:16px 12px 12px 20px;display:flex;flex-direction:column;justify-content:space-between;color:var(--on-fill);overflow:hidden;box-shadow:var(--shadow-soft)}
+.bcover::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--on-fill);opacity:.18}
+.bcover .bt{position:relative;font:600 22px/28px "Outfit","Plus Jakarta Sans",system-ui,sans-serif}
+.bcover svg{position:relative;width:64px;height:48px;align-self:flex-end;stroke:var(--on-fill);stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.book .bmeta{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.exlist{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.exrow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:12px 16px;background:var(--canvas);border-radius:12px}
+.add-extras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.addx{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;min-height:148px;border-radius:20px;background:var(--canvas);text-align:left;box-shadow:var(--shadow-soft)}
+.addx .tname{font-size:22px}
+.quiet{font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2);margin:0 0 20px}
+
+/* ---------- Sheets ---------- */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;padding:20px;z-index:20;animation:fadein 220ms var(--ease-soft)}
+.sheet{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--canvas);border-radius:20px;box-shadow:var(--shadow-lift);padding:24px 32px 32px;animation:rise 320ms var(--ease-soft)}
+.sheet.wide{width:min(760px,100%)}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0;font:600 40px/44px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em}
+.sheet h4{margin:24px 0 12px;font:500 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif}
+.sheet p.lead{margin:8px 0 20px;font:600 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.sheet-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.close{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--desk);flex:none}
+.field{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.field label{font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif}
+.field input,.field textarea{min-height:56px;border-radius:8px;border:1px solid var(--line);background:var(--desk);padding:12px 16px;font:600 20px/28px "Plus Jakarta Sans",system-ui,sans-serif}
+.field textarea{min-height:96px;resize:vertical}
+.stepper{display:flex;align-items:center;gap:16px}
+.stepper button{width:56px;height:56px;border-radius:12px;background:var(--desk);display:grid;place-items:center;box-shadow:var(--shadow-soft)}
+.stepper .v{font:700 28px/32px "Plus Jakarta Sans",system-ui,sans-serif;min-width:120px;text-align:center}
+.stepper.sm button{width:48px;height:48px}
+.stepper.sm .v{font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif;min-width:72px}
+.cta{min-height:72px;width:100%;border-radius:12px;font:700 22px/28px "Plus Jakarta Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;color:var(--on-fill)}
+.cta.music{background:var(--music-f);--icf:var(--music-w)}
+.cta.extra{background:var(--extra-f);--icf:var(--extra-w)}
+.cta.money{background:var(--money-f);--icf:var(--money-w)}
+.hint{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+
+/* passcode */
+.pin{display:flex;gap:16px;justify-content:center;margin:20px 0}
+.pin span{width:20px;height:20px;border-radius:999px;border:2px solid var(--ink2)}
+.pin span.on{background:var(--ink);border-color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,88px);gap:12px;justify-content:center}
+.keys button{height:72px;border-radius:12px;background:var(--desk);font:700 28px/32px "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:var(--shadow-soft)}
+.pinmsg{text-align:center;min-height:24px;margin-top:12px;font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--nudge-i)}
+
+/* review */
+.rkid{display:flex;align-items:center;gap:12px;margin:24px 0 12px}
+.rkid .avatar{width:48px;height:48px}
+.rkid b{font:500 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;color:var(--ki)}
+.rkid span{font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.ritem{padding:16px;border-radius:12px;background:var(--desk);margin-bottom:12px}
+.ritem .top{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}
+.ritem .acts{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.ract{min-height:48px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font:700 15px/20px "Plus Jakarta Sans",system-ui,sans-serif}
+.ract.ok{background:var(--done-w);color:var(--done-i)}
+.ract.back{background:var(--nudge-w);color:var(--nudge-i)}
+.ract.plain{background:var(--canvas);box-shadow:var(--shadow-soft)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:12px 16px;border-radius:12px;background:var(--desk);width:100%;text-align:left}
+.switch .t{font:700 17px/24px "Plus Jakarta Sans",system-ui,sans-serif}
+.switch .d{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.knob{width:64px;height:36px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background 220ms var(--ease-soft)}
+.knob::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:999px;background:var(--canvas);box-shadow:var(--shadow-soft);transition:transform 220ms var(--ease-soft)}
+[aria-checked="true"] .knob{background:var(--done-i)}
+[aria-checked="true"] .knob::after{transform:translateX(28px)}
+.caprow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;min-height:64px;border-bottom:1px solid var(--line)}
+.caprow:last-child{border-bottom:0}
+.wrapgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.wrapk{background:var(--kw);border-radius:20px;padding:20px}
+.wrapk .nm{font:600 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;color:var(--ki)}
+.wrapk .big{font:700 28px/32px "Plus Jakarta Sans",system-ui,sans-serif}
+.wrapk .sp{font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2);margin-top:4px}
+/* parent view */
+.ptabs{display:flex;gap:4px;margin:16px 0 8px;padding:4px;background:var(--desk);border-radius:12px}
+.ptab{flex:1;min-height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.ptab .ic{width:20px;height:20px}
+.ptab[aria-selected="true"]{background:var(--canvas);color:var(--ink);box-shadow:var(--shadow-soft)}
+.ptab .count{min-width:24px;height:24px;font-size:14px}
+.ract[disabled]{opacity:.5;cursor:default}
+.prow-acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.caprow{padding:12px 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:48px;padding:0 16px;border-radius:12px;background:var(--desk);font:600 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;border:1.5px solid transparent}
+.seg button[aria-pressed="true"]{background:var(--canvas);border-color:var(--ink)}
+.addtask{margin-top:16px;padding:20px;border-radius:16px;background:var(--chores-w)}
+.addtask h5{margin:0;font:500 22px/28px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;color:var(--chores-i)}
+.addtask .field input{background:var(--canvas)}
+.addtask .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.addtask .stepper button{background:var(--canvas)}
+.ract.ink{background:var(--ink);color:var(--canvas)}
+.wrapk .cta{min-height:56px;font-size:17px;line-height:24px;margin-top:16px}
+.wrapk .cta[disabled]{opacity:.5;cursor:default}
+.paidlist .lrow{grid-template-columns:40px 1fr auto}
+.keypad-row{display:flex;gap:20px;align-items:center;justify-content:center}
+.quick{min-height:48px;padding:0 16px;border-radius:12px;background:var(--desk);font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2);display:flex;align-items:center;gap:8px;border:1px solid var(--line)}
+.allgood{padding:20px;border-radius:12px;background:var(--done-w);color:var(--done-i);font:600 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;display:flex;gap:12px;align-items:center}
+
+/* ---------- Lock Screen preview (monochrome vibrancy; color never carries identity) ---------- */
+.lockwrap{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;padding:20px;animation:fadein 220ms var(--ease-soft)}
+.lockpanel{width:min(1000px,100%);background:var(--canvas);border-radius:20px;box-shadow:var(--shadow-lift);padding:24px}
+.lockpanel .sheet-head h3{font:600 28px/34px "Outfit","Plus Jakarta Sans",system-ui,sans-serif;margin:0}
+.lockpanel .sheet-head p{margin:4px 0 0;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+.ipad{margin-top:16px;aspect-ratio:1180/720;max-height:62vh;width:100%;border-radius:20px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 10%, #5F5B66 0%, #252329 60%, #201810 100%);
+  color:#F8F0E0; filter:grayscale(1)}
+.ipad .grain{position:absolute;inset:0;background:radial-gradient(60% 50% at 80% 80%, rgba(248,240,224,.10), transparent 70%)}
+.ls-inner{position:relative;height:100%;padding:32px 40px;display:flex;flex-direction:column}
+.ls-inline{font:700 17px/24px "Plus Jakarta Sans",system-ui,sans-serif;opacity:.85;display:flex;gap:8px;align-items:center}
+.ls-date{font:700 20px/28px "Plus Jakarta Sans",system-ui,sans-serif;opacity:.85;margin-top:8px}
+.ls-time{font:600 72px/76px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em}
+.ls-widgets{display:flex;gap:16px;margin-top:20px;align-items:stretch}
+.ls-rect{background:rgba(248,240,224,.16);backdrop-filter:blur(12px);border-radius:20px;padding:12px 16px;min-width:340px;display:flex;flex-direction:column;gap:4px}
+.ls-row{display:flex;align-items:center;gap:8px;font:700 17px/24px "Plus Jakarta Sans",system-ui,sans-serif}
+.ls-row.sm{font:600 15px/20px "Plus Jakarta Sans",system-ui,sans-serif;opacity:.85}
+.ls-row .ic{width:20px;height:20px;--icf:rgba(248,240,224,.35)}
+.ls-circ{width:96px;height:96px;border-radius:999px;background:rgba(248,240,224,.16);display:grid;place-items:center;position:relative}
+.ls-circ svg.ring{position:absolute;inset:8px;width:80px;height:80px;transform:rotate(-90deg)}
+.ls-circ .in{display:flex;flex-direction:column;align-items:center;font:700 20px/24px "Plus Jakarta Sans",system-ui,sans-serif}
+.ls-circ .in .ic{width:20px;height:20px;--icf:rgba(248,240,224,.35)}
+.ls-circ .in small{font:700 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;opacity:.85}
+.ls-foot{margin-top:auto;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;opacity:.8;display:flex;justify-content:space-between;gap:16px}
+.locknotes{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;margin-top:16px;align-items:center}
+.locknotes p{margin:0;font:600 14px/20px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink2)}
+
+@media (max-width: 1040px){
+  .app{grid-template-columns:240px 1fr}
+  .cols{grid-template-columns:1fr}
+  .banner{grid-template-columns:76px 1fr}
+  .total{grid-column:1/3;text-align:left}
+  .jars,.total .pend{justify-content:flex-start}
+  .add-extras{grid-template-columns:1fr}
+}
+@media (max-height: 760px){ .cover{min-height:96px} }
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:220ms !important;transition-property:opacity,background,color !important}
+  .press:active{transform:none}
+  .bloom .chip{animation-name:fadein !important}
+  @keyframes rise{from{opacity:0}to{opacity:1}}
 }
 </style>
 </head>
-<body>
+<body data-theme="sunny">
+
+<!-- ---------- Icon family ---------- -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" style="fill:var(--icf,transparent)"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15 3.5a7 7 0 1 0 5.5 11A6 6 0 0 1 15 3.5z" style="fill:var(--icf,transparent)"/><path d="M3 20.5c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/></symbol>
+    <!-- Kid emblems: editorial fine-line geometry (Gaia sun starburst, Luca crescent-wave) -->
+    <symbol id="i-gaia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" style="fill:var(--icf,transparent)"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><path d="M8.2 3.8l.5 1.2M15.3 19l.5 1.2M3.8 15.8l1.2-.5M19 8.7l1.2-.5M15.8 3.8l-.5 1.2M8.7 19l-.5 1.2M3.8 8.2l1.2.5M19 15.3l1.2.5"/></symbol>
+    <symbol id="i-luca" viewBox="0 0 24 24"><path d="M14.5 3a7 7 0 1 0 5.6 10.6A5.6 5.6 0 0 1 14.5 3z" style="fill:var(--icf,transparent)"/><path d="M3 18.5c1.5-1.1 3-1.1 4.5 0s3 1.1 4.5 0 3-1.1 4.5 0 3 1.1 4.5 0"/><path d="M6 21.5c1-.7 2-.7 3 0s2 .7 3 0 2-.7 3 0"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M5 13h8l1 7H4z" style="fill:var(--icf,transparent)"/><path d="M13 3l-3.5 10M7 16v4M10 16v4M16 16l2 2 4-4.5"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><circle cx="7" cy="18" r="2.5" style="fill:var(--icf,transparent)"/><circle cx="17" cy="16" r="2.5" style="fill:var(--icf,transparent)"/><path d="M9.5 18V6l10-2v12M9.5 9.5l10-2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z" style="fill:var(--icf,transparent)"/><path d="M12 7v13"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" style="fill:var(--icf,transparent)"/><path d="M12 7v10M14.5 9.5c-.5-.8-1.4-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8S10.6 12 12 12s2.5.7 2.5 1.8-1.1 1.8-2.5 1.8c-1.1 0-2-.3-2.5-1.1"/></symbol>
+    <symbol id="i-jar" viewBox="0 0 24 24"><path d="M8 6c-2 1-3 3-3 5v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7c0-2-1-4-3-5z" style="fill:var(--icf,transparent)"/><path d="M7 3.5h10M8 3.5V6M16 3.5V6M10 12.5h4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" style="fill:var(--icf,transparent)"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" style="fill:var(--icf,transparent)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--icf,transparent)"/><path d="M8 12.5l3 3 5-6"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--icf,transparent)"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" style="fill:currentColor"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z" style="fill:var(--icf,transparent)"/><path d="M8 10h8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" style="fill:var(--icf,transparent)"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-night" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" style="fill:var(--icf,transparent)"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" style="fill:var(--icf,transparent)"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8 7.4 18.3l.9-5.2L4.5 9.5l5.2-.7z" style="fill:var(--icf,transparent)"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z" style="fill:var(--icf,transparent)"/><path d="M14 7l3 3"/></symbol>
+  </defs>
+</svg>
+
 <div class="app">
-  <aside class="side" aria-label="Household">
-    <div class="house">
-      <h1 class="display">Heart Family</h1>
-      <p>Week of 14 December · Thursday</p>
-    </div>
-    <nav class="kids" id="kids" aria-label="Kids"></nav>
-    <div class="spacer"></div>
-    <div class="quiet" id="parentCtl"></div>
-    <div class="quiet">
-      <button class="btn plain" id="themeBtn">Evening</button>
-      <button class="btn plain" id="lockBtn">Lock Screen</button>
-      <a class="btn plain" href="../index.html">All prototypes</a>
-    </div>
-  </aside>
+  <aside class="rail" id="rail"></aside>
   <main class="stage" id="stage" aria-live="polite"></main>
 </div>
-
-<div class="scrim" id="scrim"><div class="float" id="float" role="dialog" aria-modal="true"></div></div>
-
-<div class="lock" id="lock" aria-label="Lock Screen preview">
-  <svg class="wall" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="1180" height="820" fill="#171B1F"/>
-    <path d="M0 560 C220 500 380 540 560 500 C760 455 960 520 1180 470 L1180 820 L0 820Z" fill="#1F2529"/>
-    <path d="M0 650 C260 610 460 660 700 620 C900 590 1040 630 1180 610 L1180 820 L0 820Z" fill="#262C30"/>
-    <circle cx="930" cy="230" r="70" fill="#22282C"/>
-  </svg>
-  <div class="bar"><button class="btn" id="unlockBtn">Back to the app</button></div>
-  <div class="inner">
-    <div class="date">Thursday 17 December</div>
-    <div class="inline" id="lkInline"></div>
-    <div class="clock num" id="lkClock">5:14</div>
-    <div class="widgets" id="lkWidgets"></div>
-  </div>
-  <p class="note">Widgets render in monochrome vibrancy. Kids are named, never colored. Reloads are requested after each change, so the time shown is when the data was last written.</p>
-  <div class="hint">Read-only. Logging and approval stay in the app.</div>
-</div>
+<div id="layer"></div>
 
 <script>
-const DAYS=["Mon 14 Dec","Tue 15 Dec","Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Sun 20 Dec"];
-const LETTERS=["M","T","W","T","F","S","S"];
-const TODAY=3;
-const TASKS={
-  dishes:{name:"Unload dishwasher",short:"Dishes",cap:3,rate:1.5},
-  dog:{name:"Feed and brush the dog",short:"The dog",cap:7,rate:1.0},
-  playroom:{name:"Tidy playroom",short:"Playroom",cap:2,rate:2.0},
-  bed:{name:"Make bed",short:"Make bed",cap:5,rate:0.5},
-  table:{name:"Set dinner table",short:"Dinner table",cap:4,rate:1.0},
-  practice:{name:"Music practice",short:"Practice",cap:7,rate:0.5}
-};
-// Extra credit: optional, uncapped, no slots. rate null means the kid suggests and a parent confirms.
-const EXTRA={
-  read:{name:"Read a book",rate:1.0,prompt:"Which book? One line is plenty",ph:"Finished Charlotte’s Web"},
-  feast:{name:"Feast Academy homework",rate:1.0,prompt:"Which lesson or chapter?",ph:"Feast Academy 3B, p. 42"},
-  other:{name:"Other extra effort",rate:null,prompt:"What did you do?",ph:"Helped Grandma rake the garden"}
-};
-const KIDS=[
-  {id:"gaia",name:"Gaia",pig:"--kid-pine",inst:"Violin",goal:20,piece:"Minuet in G",opening:18.00,tasks:["dishes","dog","bed","practice"]},
-  {id:"luca",name:"Luca",pig:"--kid-prussian",inst:"Piano",goal:15,piece:"Sonatina in C",opening:11.50,tasks:["table","playroom","bed","practice"]}
-];
-let seq=0;
-const E=[];
-function add(kid,task,day,status,extra={}){const e=Object.assign({id:++seq,kid,task,day,status,amount:TASKS[task]?TASKS[task].rate:0,by:status==="approved"?(seq%2?"Dad":"Mom"):null},extra);E.push(e);return e;}
-// Gaia
-[0,1,2].forEach(d=>add("gaia","dishes",d,"approved"));
-[0,1,2].forEach(d=>add("gaia","dog",d,"approved"));add("gaia","dog",3,"waiting");
-[0,1,2].forEach(d=>add("gaia","bed",d,"approved"));
-add("gaia","practice",0,"approved",{min:22,piece:"Minuet in G",note:"Bowing in bar 9 is smoother."});
-add("gaia","practice",1,"approved",{min:20,piece:"Minuet in G"});
-add("gaia","practice",2,"waiting",{min:25,piece:"Minuet in G",note:"Slow runs with the metronome at 80."});
-add("gaia","extra",1,"approved",{xt:"read",amount:1.0,note:"Finished Charlotte’s Web",by:"Mom"});
-// Luca
-add("luca","table",0,"approved");add("luca","table",2,"approved");add("luca","table",3,"waiting");
-add("luca","playroom",1,"approved");
-add("luca","bed",0,"approved");add("luca","bed",1,"approved");
-add("luca","practice",0,"approved",{min:15,piece:"Sonatina in C"});
-add("luca","practice",2,"approved",{min:18,piece:"Sonatina in C",pnote:"Left hand is steadier this week."});
-add("luca","practice",3,"waiting",{min:16,piece:"Sonatina in C",note:"Second page still needs work."});
-add("luca","extra",2,"waiting",{xt:"feast",amount:1.0,note:"Chapter 4 puzzles"});
+/* ================= State ================= */
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DL=['M','T','W','T','F','S','S'];
+const DATES=['December 28','December 29','December 30','December 31','January 1','January 2','January 3'];
 
-const S={sel:"gaia",xform:null,parent:false,view:"kid",reviewer:"Dad",msg:null,pform:null,declining:null,rvMsg:null,ruled:{},showBal:true,lastChange:Date.now(),pin:"",pinErr:""};
-const T0=Date.now();
+const S={
+  theme:'sunny', kid:'gaia', tab:'week', jar:null,
+  showAmounts:false, unlocked:false, sheet:null, pin:'', pinMsg:'',
+  lock:false, sendBack:null, toast:null, lastId:null, today:3, nextId:1,
+  draft:{minutes:20, amount:100},
+  ptab:'review', paidLog:[], paidOut:{gaia:0,luca:0},
+  newTask:{name:'',value:50,max:3,who:'both'},
+  kids:{
+    gaia:{id:'gaia',name:'Gaia',glyph:'gaia',initial:'G',base:200,instrument:'Violin',goal:20,piece:'Minuet in G',
+      tasks:[
+        {id:'dishes',name:'Unload the dishwasher',short:'Dishes',value:50,max:5},
+        {id:'bed',name:'Make my bed',short:'Beds',value:25,max:4},
+        {id:'towels',name:'Fold the towels',short:'Towels',value:50,max:3}],
+      practice:{value:50,max:7}},
+    luca:{id:'luca',name:'Luca',glyph:'luca',initial:'L',base:200,instrument:'Piano',goal:15,piece:'Sonatina in C',
+      tasks:[
+        {id:'cat',name:'Feed the cat',short:'Cat breakfast',value:25,max:7},
+        {id:'table',name:'Set the table',short:'The table',value:25,max:5},
+        {id:'toys',name:'Tidy the toy shelf',short:'Toy shelf',value:50,max:3}],
+      practice:{value:50,max:7}}
+  },
+  entries:[]
+};
+function add(o){const e=Object.assign({id:S.nextId++,status:'wait',note:'',parentNote:''},o);S.entries.push(e);return e}
+function seed(){
+  const g='gaia',l='luca';
+  [0,1,2,3].forEach(d=>add({kid:g,kind:'task',ref:'bed',day:d,amount:25,status:'done'}));
+  [0,1].forEach(d=>add({kid:g,kind:'task',ref:'dishes',day:d,amount:50,status:'done'}));
+  add({kid:g,kind:'task',ref:'dishes',day:3,amount:50});
+  [0,1,2].forEach(d=>add({kid:g,kind:'music',ref:'practice',day:d,amount:50,minutes:20,status:'done'}));
+  S.entries[S.entries.length-1].note='Hard part: bar 12.';
+  S.entries[S.entries.length-1].parentNote='Mom heard it: "The bowing sounds so much steadier."';
+  add({kid:g,kind:'music',ref:'practice',day:3,amount:50,minutes:22,note:'Played the whole minuet twice.'});
+  add({kid:g,kind:'extra',ref:'read',day:2,amount:100,title:"Charlotte's Web",status:'done'});
+  [0,1,2,3].forEach(d=>add({kid:l,kind:'task',ref:'cat',day:d,amount:25,status:'done'}));
+  [0,1,2,3].forEach(d=>add({kid:l,kind:'task',ref:'table',day:d,amount:25,status:'done'}));
+  add({kid:l,kind:'task',ref:'table',day:3,amount:25,note:'Did lunch too.'});
+  [0,2].forEach(d=>add({kid:l,kind:'music',ref:'practice',day:d,amount:50,minutes:15,status:'done'}));
+  add({kid:l,kind:'music',ref:'practice',day:3,amount:50,minutes:15});
+  add({kid:l,kind:'extra',ref:'feast',day:2,amount:100,title:'Chapter 4'});
+}
+seed();
+
+/* ================= Helpers ================= */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toFixed(2);
-const kid=id=>KIDS.find(k=>k.id===id);
-const live=(k,t)=>E.filter(e=>e.kid===k&&e.task===t&&e.status!=="declined");
-const waitingOf=k=>E.filter(e=>e.kid===k&&e.status==="waiting");
-const allWaiting=()=>E.filter(e=>e.status==="waiting");
-const earned=k=>E.filter(e=>e.kid===k&&e.status==="approved").reduce((a,e)=>a+e.amount,0);
-const balance=k=>{const r=S.ruled[k];return r?r.carry:kid(k).opening+earned(k);};
-const practiceToday=k=>E.find(e=>e.kid===k&&e.task==="practice"&&e.day===TODAY&&e.status!=="declined");
-function clock(ts){const d=new Date(2026,11,17,17,14);d.setTime(d.getTime()+(ts-T0));let h=d.getHours(),m=d.getMinutes();const ap=h>=12?"pm":"am";h=h%12||12;return {t:h+":"+String(m).padStart(2,"0"),ap};}
-function touch(){S.lastChange=Date.now();}
-
-function glyph(st){
-  if(st==="approved")return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="var(--done)" stroke="var(--done)"/><path d="M4.5 8.2l2.3 2.3 4.7-5" fill="none" stroke="var(--stage)" stroke-width="2"/></svg>`;
-  if(st==="waiting")return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--waiting-fill)"/><rect x="1" y="8" width="14" height="7.5" fill="var(--waiting-fill)"/></svg>`;
-  return `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="var(--problem)"/><path d="M5 5l6 6M11 5l-6 6" stroke="var(--problem)" stroke-width="1.6"/></svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,cls='')=>`<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const money=c=>c==null?'$—':(c<100&&c>0?`${c}¢`:`$${(c/100).toFixed(2)}`);
+const dollars=c=>`$${(c/100).toFixed(2)}`;
+const kidOf=id=>S.kids[id];
+const taskOf=(kid,ref)=>kidOf(kid).tasks.find(t=>t.id===ref);
+function used(kid,ref){return S.entries.filter(e=>e.kid===kid&&e.ref===ref&&e.status!=='back').length}
+function approved(kid){return kidOf(kid).base+S.entries.filter(e=>e.kid===kid&&e.status==='done').reduce((a,e)=>a+(e.amount||0),0)}
+function waitingSum(kid){return S.entries.filter(e=>e.kid===kid&&e.status==='wait').reduce((a,e)=>a+(e.amount||0),0)}
+function waiting(kid){return S.entries.filter(e=>e.status==='wait'&&(!kid||e.kid===kid))}
+const activeTasks=kid=>kidOf(kid).tasks.filter(t=>!t.archived);
+const owed=kid=>Math.max(0,approved(kid)-S.paidOut[kid]);
+function stamp(){return `${DAYS[S.today]}, ${DATES[S.today]} · ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`}
+function payKid(id,note){const c=owed(id);if(!c)return 0;
+  S.paidLog.unshift({kid:id,amount:c,split:split(c),when:stamp(),note});S.paidOut[id]+=c;return c}
+function split(c){const save=Math.round(c*.3/25)*25,give=Math.floor(c*.1/25)*25;return{spend:c-save-give,save,give}}
+function label(e){
+  const k=kidOf(e.kid);
+  if(e.kind==='task')return taskOf(e.kid,e.ref).name;
+  if(e.kind==='music')return `${k.instrument} · ${e.minutes} min`;
+  if(e.ref==='read')return `Read “${e.title}”`;
+  if(e.ref==='feast')return `Feast Academy · ${e.title}`;
+  return e.title;
 }
-function entryName(e){if(e.task==="extra")return `Extra credit · ${EXTRA[e.xt].name}`;const t=TASKS[e.task];return e.task==="practice"?`${t.name}, ${e.min} min · ${esc(e.piece)}`:t.name;}
+function domain(e){return e.kind==='task'?['chores','broom']:e.kind==='music'?['music','notes']:['extra',e.ref==='feast'?'star':e.ref==='other'?'pencil':'book']}
+function avatar(kid){const k=kidOf(kid);return `<span class="avatar" aria-hidden="true"><span class="disc">${ic(k.glyph)}</span></span>`}
+function toast(text,kind='ok'){S.toast={text,kind,t:Date.now()};const t=S.toast.t;setTimeout(()=>{if(S.toast&&S.toast.t===t){S.toast=null;render()}},4200)}
 
-/* ---------- Left column ---------- */
-function renderSide(){
-  $("#kids").innerHTML=KIDS.map(k=>{
-    const w=waitingOf(k.id).length,p=practiceToday(k.id);
-    const cur=(S.view==="kid"&&S.sel===k.id);
-    return `<button class="kid" data-kid="${k.id}" aria-current="${cur}">
-      <span class="name display" style="color:var(${k.pig})">${k.name}</span>
-      <span class="bal num">${fmt(balance(k.id))} <small>this week</small></span>
-      ${w?`<span class="meta w">${w} waiting for a parent</span>`:""}
-      <span class="meta">${p?`Practiced today, ${p.min} min`:"No practice logged today."}</span>
-    </button>`;}).join("");
-  const n=allWaiting().length;
-  $("#parentCtl").innerHTML=S.parent
-    ?`<button class="btn big" data-act="review" ${S.view==="review"?'aria-pressed="true"':""}>Parent review (${n})</button><button class="btn plain" data-act="leaveParent">Leave parent mode</button>`
-    :`<button class="btn big" data-act="openParent">Parent review (${n})</button>`;
-  $("#themeBtn").textContent=document.documentElement.dataset.theme==="dark"?"Day":"Evening";
+/* ================= Rail ================= */
+function renderRail(){
+  const n=waiting().length;
+  const cover=id=>{const k=kidOf(id),w=waiting(id).length;return `
+    <button class="cover press k-${id}" data-act="kid" data-kid="${id}" aria-pressed="${S.kid===id}">
+      <span class="grain"></span>${avatar(id)}
+      <span><span class="nm display">${k.name}'s book</span><br>
+      <span class="tt num">${dollars(approved(id))}</span><br>
+      <span class="sub num">${w?`${w} waiting for a grown-up`:'All checked'}</span></span>
+    </button>`};
+  $('#rail').innerHTML=`
+    <div class="brand"><span class="mark">${ic('coin')}</span><span><h1>Allowance</h1><p>The Allowance Book</p></span></div>
+    <div class="covers">${cover('gaia')}${cover('luca')}</div>
+    <div class="rail-foot">
+      <button class="btn btn-primary press" data-act="parent">${ic('lock')}<span class="grow">Parent view</span><span class="count num" aria-label="${n} waiting">${n}</span></button>
+      <div class="btn-row">
+        <button class="btn btn-quiet press" data-act="theme" aria-pressed="${S.theme==='evening'}">${ic('night')}<span>Cozy Evening</span></button>
+        <button class="btn btn-quiet press" data-act="lock" aria-pressed="${S.lock}">${ic('tablet')}<span>Lock Screen</span></button>
+      </div>
+      <a class="link" href="../index.html">${ic('back')}All prototypes</a>
+    </div>`;
 }
 
-/* ---------- Kid page ---------- */
-function taskRow(k,tid){
-  const t=TASKS[tid],used=live(k.id,tid),full=used.length>=t.cap,ruled=S.ruled[k.id];
-  let cells="";
-  if(tid==="practice"){
-    cells=DAYS.map((d,i)=>{const e=E.find(x=>x.kid===k.id&&x.task==="practice"&&x.day===i&&x.status!=="declined");
-      const c=e?(e.status==="approved"?"done":"wait"):"";
-      return `<span class="slotcol"><i class="cell ${c} ${i===TODAY&&!e?"today":""}"></i><span>${LETTERS[i]}</span></span>`;}).join("");
-  }else{
-    const sorted=[...used].sort((a,b)=>(a.status==="approved"?0:1)-(b.status==="approved"?0:1));
-    const n=Math.max(t.cap,used.length);
-    for(let i=0;i<n;i++){const e=sorted[i];cells+=`<i class="cell ${e?(e.status==="approved"?"done":"wait"):""}"></i>`;}
-    if(full)cells+=`<i class="closing" aria-hidden="true"></i>`;
-  }
-  const sub=tid==="practice"?`${k.goal} min, ${fmt(t.rate)} a day · ${esc(k.piece)}`:`${fmt(t.rate)} each`;
-  const pt=tid==="practice"&&practiceToday(k.id);
-  const state=full?"Full for this week":(pt?"Logged today":(ruled?"Page ruled off":"Tap to log"));
-  const label=tid==="practice"?`Log practice`:`Log ${t.name.toLowerCase()}`;
-  return `<button class="task" data-task="${tid}" aria-label="${label}. ${used.length} of ${t.cap} this week. ${state}.">
-    <span class="label">${t.name}<small>${sub}</small></span>
-    <span class="slots" aria-hidden="true">${cells}</span>
-    <span class="count num ${full?"full":""}">${used.length} of ${t.cap}<small>${state}</small></span>
-  </button>
-  ${S.msg&&S.msg.task===tid&&S.msg.kid===k.id?`<div class="msg ${S.msg.tone||""}" role="status"><span>${S.msg.text}</span>${S.msg.undo?`<button class="btn" data-act="undo">Undo</button>`:""}</div>`:""}
-  ${tid==="practice"&&S.pform&&S.pform.kid===k.id?practiceForm(k):""}`;
+/* ================= Stage ================= */
+function renderStage(){
+  const k=kidOf(S.kid),tot=approved(S.kid),ws=waitingSum(S.kid),sp=split(tot);
+  const jarText={spend:`Spend jar: ${dollars(sp.spend)} for things you pick.`,save:`Save jar: ${dollars(sp.save)} goes toward something big.`,give:`Give jar: ${dollars(sp.give)} to share with someone.`};
+  $('#stage').className=`stage k-${S.kid}`;
+  $('#stage').innerHTML=`
+    <header class="banner">
+      <span class="shape"></span><span class="shape2"></span>
+      ${avatar(S.kid)}
+      <div>
+        <p class="hello">Hi ${k.name}! Here's your week.</p>
+        <p class="kidname">${k.name}</p>
+        <p class="piece">${k.instrument} this week: ${k.piece}</p>
+      </div>
+      <div class="total">
+        <div class="lbl">This week, ${DAYS[S.today]}</div>
+        <div class="big num">${dollars(tot)}</div>
+        ${ws?`<div class="pend num">${ic('clock')}${dollars(ws)} more waiting for a grown-up</div>`:''}
+        <div class="jars" role="group" aria-label="Spend, Save, Give">
+          ${[['spend','bag','Spend'],['save','jar','Save'],['give','heart','Give']].map(([id,i,n])=>`<button class="jar press num" data-act="jar" data-jar="${id}" aria-pressed="${S.jar===id}">${ic(i)}${n} ${dollars(sp[id])}</button>`).join('')}
+        </div>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button class="tab press" role="tab" data-act="tab" data-tab="week" aria-selected="${S.tab==='week'}">${ic('broom')}This week</button>
+      <button class="tab press" role="tab" data-act="tab" data-tab="extra" aria-selected="${S.tab==='extra'}">${ic('book')}Extra pages</button>
+      <span class="spacer"></span>
+      ${S.jar?`<span class="jarnote num">${jarText[S.jar]}</span>`:''}
+    </nav>
+    ${S.toast?`<div class="toast ${S.toast.kind}" role="status">${ic(S.toast.kind==='ok'?'check':S.toast.kind==='full'?'ring':'bubble')}${esc(S.toast.text)}</div>`:''}
+    <section class="content">${S.tab==='week'?weekPage():extraPage()}</section>`;
 }
-function practiceForm(k){
-  const f=S.pform;
-  return `<div class="pform">
-    <div class="field"><label for="pPiece">Piece</label><input id="pPiece" value="${esc(f.piece)}"></div>
-    <div class="field"><label>Minutes · goal is ${k.goal}</label>
-      <div class="stepper"><button class="btn" data-act="minDown" aria-label="Five minutes fewer">−</button><output class="num">${f.min} min</output><button class="btn" data-act="minUp" aria-label="Five minutes more">+</button></div></div>
-    <div class="field full"><label for="pNote">What went well? What needs work?</label><textarea id="pNote" placeholder="One honest line">${esc(f.note)}</textarea></div>
-    <div class="actions"><button class="btn primary big" data-act="logPractice">Log ${f.min} minutes, ${fmt(TASKS.practice.rate)}</button><button class="btn big" data-act="cancelPractice">Cancel</button></div>
+
+function taskRow(t){
+  const n=used(S.kid,t.id),full=n>=t.max;
+  const done=S.entries.filter(e=>e.kid===S.kid&&e.ref===t.id&&e.status==='done').length;
+  const dots=Array.from({length:t.max},(_,i)=>`<span class="dot ${i<done?'on':i<n?'wait':''}"></span>`).join('');
+  return `<button class="trow press ${full?'full':''}" data-act="task" data-ref="${t.id}" aria-label="${esc(t.name)}, ${n} of ${t.max}${full?', full for this week':''}">
+    <span class="chip ${full?'fullc':'chores'}">${ic(full?'ring':'broom','ic-lg')}</span>
+    <span><span class="tname">${esc(t.name)}</span><br>
+      <span class="tmeta num">${full?'Full for this week. Thanks for all the help.':`${money(t.value)} each · up to ${t.max} a week`}</span></span>
+    <span class="cap"><span class="of num">${n} of ${t.max}</span><span class="dots" aria-hidden="true">${dots}</span></span>
+  </button>`;
+}
+function musicRow(){
+  const k=kidOf(S.kid),p=k.practice,n=used(S.kid,'practice'),full=n>=p.max;
+  const days=DL.map((d,i)=>{const e=S.entries.find(x=>x.kid===S.kid&&x.kind==='music'&&x.day===i&&x.status!=='back');
+    return `<span class="day ${e?(e.status==='done'?'on':'wait'):''} ${i===S.today&&!e?'today':''}" title="${DAYS[i]}">${d}</span>`}).join('');
+  return `<button class="trow music press ${full?'full':''}" data-act="music" aria-label="${k.instrument} practice, ${n} of ${p.max} this week">
+    <span class="chip ${full?'fullc':'music'}">${ic(full?'ring':'notes','ic-lg')}</span>
+    <span><span class="tname">${k.instrument} · ${k.goal} min</span><br>
+      <span class="tmeta num">${full?'Full for this week. Sounds lovely.':`${money(p.value)} a day · up to ${p.max} a week`}</span></span>
+    <span class="cap"><span class="of num">${n} of ${p.max}</span><span class="days" aria-hidden="true">${days}</span></span>
+  </button>`;
+}
+function ledgerRow(e){
+  const [d,i]=domain(e);
+  const st=e.status==='done'?`<span class="st done">${ic('check')}Done</span>`:e.status==='wait'?`<span class="st wait">${ic('clock')}Waiting for a grown-up</span>`:`<span class="st back">${ic('bubble')}Let's redo this one</span>`;
+  const amt=e.amount==null?`<span class="amt muted" style="font-size:15px;line-height:20px">Grown-up picks</span>`:`<span class="amt num ${e.status==='back'?'strike':e.status==='wait'?'muted':''}">${money(e.amount)}</span>`;
+  return `<div class="lrow ${S.lastId===e.id?'bloom':''}">
+    <span class="chip sm ${d}">${ic(i)}</span>
+    <div><div class="lname">${esc(label(e))}</div>
+      <div class="lsub"><span>${DAYS[e.day]}</span>${st}</div>
+      ${e.note?`<div class="knote">“${esc(e.note)}”</div>`:''}</div>
+    ${amt}
+    ${e.parentNote?`<div class="pnote" style="${e.status==='done'?'background:var(--done-w);color:var(--done-i)':''}">${ic(e.status==='done'?'heart':'bubble')}${esc(e.parentNote)}</div>`:''}
   </div>`;
 }
-function extraSection(k){
-  const f=S.xform&&S.xform.kid===k.id?S.xform:null,x=f&&EXTRA[f.xt];
-  const btns=Object.entries(EXTRA).map(([id,d])=>`<button class="btn big" data-act="xOpen" data-x="${id}" aria-expanded="${!!f&&f.xt===id}">${d.name}${d.rate!=null?` · ${fmt(d.rate)}`:""}</button>`).join("");
-  const form=f?`<div class="xform">
-    <div class="field"><label for="xNote">${x.prompt}</label><input id="xNote" value="${esc(f.note)}" placeholder="${esc(x.ph)}"></div>
-    ${x.rate==null?`<div class="field" style="flex:0 0 auto"><label>Suggested amount · a parent confirms</label><div class="stepper small"><button class="btn" data-act="xAmt" data-d="-0.25" aria-label="Suggest 25 cents less">−</button><output class="num">${fmt(f.amt)}</output><button class="btn" data-act="xAmt" data-d="0.25" aria-label="Suggest 25 cents more">+</button></div></div>`:""}
-    <div class="actions"><button class="btn primary big" data-act="xSave">Save</button><button class="btn big" data-act="xCancel">Cancel</button></div>
-  </div>`:"";
-  const m=S.msg&&S.msg.task==="extra"&&S.msg.kid===k.id?`<div class="msg ${S.msg.tone||""}" role="status"><span>${S.msg.text}</span>${S.msg.undo?`<button class="btn" data-act="undo">Undo</button>`:""}</div>`:"";
-  return `<h3 class="section">Extra credit</h3>
-  <p class="xintro">Optional, any day you like. A parent approves each one.</p>
-  <div class="extras">${btns}</div>${form}${m}`;
+function weekPage(){
+  const k=kidOf(S.kid);
+  const list=S.entries.filter(e=>e.kid===S.kid).sort((a,b)=>b.day-a.day||b.id-a.id);
+  return `<div class="cols">
+    <div>
+      <h2 class="sec">Tasks to log <small>Tap when you're done</small></h2>
+      <div class="tasks">${activeTasks(S.kid).map(taskRow).join('')}${musicRow()}</div>
+    </div>
+    <div>
+      <h2 class="sec">This week's entries</h2>
+      <div class="ledger">
+        ${list.map(ledgerRow).join('')}
+        <div class="lrow"><span class="chip sm money">${ic('coin')}</span>
+          <div><div class="lname">Weekly allowance</div><div class="lsub"><span>Every week</span><span class="st done">${ic('check')}Done</span></div></div>
+          <span class="amt num">${dollars(k.base)}</span></div>
+      </div>
+    </div></div>`;
 }
-function ledger(k){
-  const rows=[];let run=k.opening;
-  rows.push(`<tr class="open"><td>${DAYS[0]}</td><td>Carried forward from the week of 7 December</td><td></td><td class="r"></td><td class="r">${fmt(run)}</td></tr>`);
-  const list=E.filter(e=>e.kid===k.id).sort((a,b)=>a.day-b.day||a.id-b.id);
-  list.forEach(e=>{
-    let st,cls="";
-    if(e.status==="approved"){run+=e.amount;st=`<span class="st">${glyph("approved")}Approved by ${e.by}</span>`;}
-    else if(e.status==="waiting"){cls="wait";st=`<span class="st">${glyph("waiting")}Waiting for a parent</span>`;}
-    else{cls="declined";st=`<span class="st">${glyph("declined")}Not approved</span>`;}
-    const notes=(e.note?`<span class="note-k">${esc(e.note)}</span>`:"")+(e.pnote?`<span class="note-p">${e.pby?e.pby+"’s note: ":""}${esc(e.pnote)}</span>`:"");
-    rows.push(`<tr class="${cls}"><td>${DAYS[e.day]}</td><td>${entryName(e)}${notes}</td><td>${st}</td><td class="r amt">${fmt(e.amount)}</td><td class="r">${e.status==="approved"?fmt(run):"—"}</td></tr>`);
-  });
-  const r=S.ruled[k.id];
-  if(r){
-    rows.push(`<tr class="rule"><td>${DAYS[TODAY]}</td><td>Paid out to ${k.name} by ${r.by}</td><td></td><td class="r">${fmt(-r.paid)}</td><td class="r">${fmt(r.carry)}</td></tr>`);
-    rows.push(`<tr class="rule2"><td></td><td>Ruled off. ${fmt(r.carry)} carries forward to the week of 21 December.</td><td></td><td></td><td class="r"><b>${fmt(r.carry)}</b></td></tr>`);
-  }
-  return `<table class="ledger"><thead><tr><th>Date</th><th>Entry</th><th>Status</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>${rows.join("")}</tbody></table>
-  ${list.length?"":`<p class="empty">Nothing logged yet this week.</p>`}`;
-}
-function kidPage(k){
-  const w=waitingOf(k.id).length,r=S.ruled[k.id];
-  const sub=r?`Ruled off. ${fmt(r.paid)} paid out, ${fmt(r.carry)} saved.`:`Opened with ${fmt(k.opening)} · ${fmt(earned(k.id))} earned${w?` · ${w} waiting for a parent`:""}`;
-  return `<header class="head">
-    <div class="who"><span class="name display" style="color:var(${k.pig})">${k.name}’s passbook</span>
-      <h2 class="display">Week of 14 December</h2><p class="num">${sub}</p></div>
-    <div class="total"><div class="bal num">${fmt(balance(k.id))}</div><div class="lbl">this week</div>
-      ${S.parent&&!r?`<button class="btn big" data-act="payout" data-kid="${k.id}">Rule off and pay out</button>`:""}</div>
-  </header>
-  <h3 class="section first">This week’s limits</h3>
-  <div class="tasks">${k.tasks.map(t=>taskRow(k,t)).join("")}</div>
-  ${extraSection(k)}
-  <h3 class="section">Ledger</h3>
-  ${ledger(k)}`;
+const COVER_FILLS=['--coral-f','--sky-f','--marigold-f','--meadow-f','--music-f','--money-f'];
+function extraPage(){
+  const ex=S.entries.filter(e=>e.kid===S.kid&&e.kind==='extra');
+  const books=ex.filter(e=>e.ref==='read'),rest=ex.filter(e=>e.ref!=='read');
+  const stt=e=>e.status==='done'?`<span class="st done">${ic('check')}Done</span>`:e.status==='wait'?`<span class="st wait">${ic('clock')}Waiting for a grown-up</span>`:`<span class="st back">${ic('bubble')}Let's redo this one</span>`;
+  const cov=(e,i)=>`<div class="book ${S.lastId===e.id?'bloom':''}">
+      <div class="bcover" style="background:var(${COVER_FILLS[(e.title.length+i)%COVER_FILLS.length]})">
+        <span class="bt">${esc(e.title)}</span>
+        <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40c10-14 20-14 28-4s18 10 28-6"/><circle cx="48" cy="12" r="6"/><path d="M14 30l6-10 6 10"/></svg>
+      </div>
+      <div class="bmeta">${DAYS[e.day]} · ${stt(e)}</div></div>`;
+  return `<div class="extra-page">
+    <h2 class="sec display">${ic('book')}Extra pages</h2>
+    <p class="extra-intro">Extra credit is a bonus. Add something whenever you feel like it.</p>
+    ${books.length?`<div class="shelf">${books.map(cov).join('')}</div>`:''}
+    ${rest.length?`<div class="exlist">${rest.map(e=>{const[d,i]=domain(e);return `<div class="exrow ${S.lastId===e.id?'bloom':''}"><span class="chip sm extra">${ic(i)}</span>
+      <div><div class="lname">${esc(label(e))}</div><div class="lsub"><span>${DAYS[e.day]}</span>${stt(e)}</div>${e.parentNote?`<div class="knote" style="color:var(--nudge-i)">${esc(e.parentNote)}</div>`:''}</div>
+      <span class="amt num ${e.status!=='done'?'muted':''}" ${e.amount==null?'style="font-size:15px;line-height:20px"':''}>${e.amount==null?'Grown-up picks':money(e.amount)}</span></div>`}).join('')}</div>`:''}
+    <div class="add-extras">
+      <button class="addx press" data-act="extra" data-ref="read"><span class="chip extra">${ic('book','ic-lg')}</span><span class="tname">Read a book</span><span class="tmeta num">${dollars(100)} a book</span></button>
+      <button class="addx press" data-act="extra" data-ref="feast"><span class="chip extra">${ic('star','ic-lg')}</span><span class="tname">Feast Academy</span><span class="tmeta num">${dollars(100)} a chapter</span></button>
+      <button class="addx press" data-act="extra" data-ref="other"><span class="chip extra">${ic('pencil','ic-lg')}</span><span class="tname">Something else</span><span class="tmeta">A grown-up picks the amount</span></button>
+    </div></div>`;
 }
 
-/* ---------- Review ---------- */
-function reviewPage(){
-  const n=allWaiting().length;
-  let h=`<header class="head"><div><div class="focal num">${n?`${n} ${n===1?"item":"items"} waiting for a parent`:"Nothing waiting for a parent."}</div>
-    ${S.rvMsg?`<p class="msg ${S.rvMsg.tone}" role="status">${S.rvMsg.text}</p>`:""}</div>
-    <div class="seg">Reviewing as <button class="btn" data-act="rev" data-who="Dad" aria-pressed="${S.reviewer==="Dad"}">Dad</button><button class="btn" data-act="rev" data-who="Mom" aria-pressed="${S.reviewer==="Mom"}">Mom</button></div></header>`;
-  KIDS.forEach(k=>{
-    const w=waitingOf(k.id);if(!w.length)return;
-    h+=`<section class="rv-kid"><span class="name display" style="color:var(${k.pig})">${k.name}</span>`;
-    w.sort((a,b)=>a.day-b.day).forEach(e=>{
-      h+=`<div class="rv-row"><span>${DAYS[e.day]}</span><span>${entryName(e)}${e.note?`<span class="note-k" style="display:block;color:var(--pencil-blue);font-size:15px">${esc(e.note)}</span>`:""}</span>
-        ${e.task==="extra"&&e.xt==="other"?`<span class="stepper small" aria-label="Confirm amount"><button class="btn" data-act="rvAmt" data-id="${e.id}" data-d="-0.25" aria-label="25 cents less">−</button><output class="num">${fmt(e.amount)}</output><button class="btn" data-act="rvAmt" data-id="${e.id}" data-d="0.25" aria-label="25 cents more">+</button></span>`:`<span class="amt num">${fmt(e.amount)}</span>`}
-        <span class="acts"><button class="btn" data-act="approve" data-id="${e.id}">Approve</button><button class="btn" data-act="decline" data-id="${e.id}">Decline</button></span>
-        ${S.declining===e.id?`<div class="decl"><input id="declNote" placeholder="One line for ${k.name}, optional" aria-label="Note for ${k.name}"><button class="btn" data-act="confirmDecline" data-id="${e.id}">Decline with note</button><button class="btn plain" data-act="cancelDecline">Cancel</button></div>`:""}
-      </div>`;});
-    h+=`</section>`;
-  });
-  h+=`<h3 class="section">Weekly limits and rates</h3><table class="limits"><thead><tr><th>Task</th><th>Times a week</th><th>Pays</th></tr></thead><tbody>`+
-    Object.entries(TASKS).map(([id,t])=>`<tr><td>${t.name}</td>
-      <td><div class="stepper small"><button class="btn" data-act="cap" data-t="${id}" data-d="-1" aria-label="Lower ${t.name} limit">−</button><output class="num">${t.cap}</output><button class="btn" data-act="cap" data-t="${id}" data-d="1" aria-label="Raise ${t.name} limit">+</button></div></td>
-      <td><div class="stepper small"><button class="btn" data-act="rate" data-t="${id}" data-d="-0.25" aria-label="Lower ${t.name} pay">−</button><output class="num">${fmt(t.rate)}</output><button class="btn" data-act="rate" data-t="${id}" data-d="0.25" aria-label="Raise ${t.name} pay">+</button></div></td></tr>`).join("")+`</tbody></table>
-  <p style="color:var(--ink2);font-size:15px;margin-top:8px">New rates apply to entries logged from now on. Existing ledger lines keep their price.</p>
-  <h3 class="section">Pay out the week</h3>
-  <div class="payrow">${KIDS.map(k=>S.ruled[k.id]?`<span class="btn" style="border-color:transparent;color:var(--done)">${k.name}: paid, ${fmt(S.ruled[k.id].paid)}</span>`:`<button class="btn big" data-act="payout" data-kid="${k.id}">Rule off ${k.name}’s week</button>`).join("")}</div>
-  <h3 class="section">Lock Screen</h3>
-  <label class="switch"><input type="checkbox" id="showBal" ${S.showBal?"checked":""}> Show balances on the Lock Screen</label>
-  <div class="diag">Household server <span class="mono">hearth.local · node 7f3a·c21e</span><br>Synced at ${clock(S.lastChange).t} ${clock(S.lastChange).ap}. Changes are saved on this iPad first.</div>`;
-  return h;
+/* ================= Sheets ================= */
+function sheetFrame(title,lead,body,wide){
+  return `<div class="scrim" data-act="scrim"><div class="sheet ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-head"><div><h3>${title}</h3>${lead?`<p class="lead">${lead}</p>`:''}</div>
+    <button class="close press" data-act="close" aria-label="Close">${ic('x')}</button></div>${body}</div></div>`;
+}
+function renderSheet(){
+  const k=kidOf(S.kid),s=S.sheet;
+  if(!s)return '';
+  if(s==='music')return sheetFrame(`${k.instrument} practice`,`Ready to play? Log it when you're done.`,`
+    <div class="field"><label>How many minutes?</label>
+      <div class="stepper"><button class="press" data-act="min" data-d="-5" aria-label="Less">${ic('minus')}</button>
+      <span class="v num">${S.draft.minutes} min</span>
+      <button class="press" data-act="min" data-d="5" aria-label="More">${ic('plus')}</button></div>
+      <span class="hint num">Your goal is ${k.goal} minutes on ${k.piece}. Today adds ${money(k.practice.value)}.</span></div>
+    <div class="field"><label for="mnote">Anything to remember? (optional)</label><textarea id="mnote" placeholder="Hard part: bar 12"></textarea></div>
+    <button class="cta music press" data-act="saveMusic">${ic('notes')}Add to my book</button>`);
+  if(s==='extra-read')return sheetFrame('Read a book','Finished a book? Tell us which one.',`
+    <div class="field"><label for="xtitle">Book title</label><input id="xtitle" placeholder="Ramona the Pest" autocomplete="off"></div>
+    <button class="cta extra press" data-act="saveExtra" data-ref="read">${ic('book')}Add to Extra pages · ${dollars(100)}</button>`);
+  if(s==='extra-feast')return sheetFrame('Feast Academy','Feast Academy chapter done. That\'s real thinking.',`
+    <div class="field"><label for="xtitle">Which chapter?</label><input id="xtitle" placeholder="Chapter 5" autocomplete="off"></div>
+    <button class="cta extra press" data-act="saveExtra" data-ref="feast">${ic('star')}Add to Extra pages · ${dollars(100)}</button>`);
+  if(s==='extra-other')return sheetFrame('Something else','Something else you\'re proud of?',`
+    <div class="field"><label for="xtitle">What did you do?</label><textarea id="xtitle" placeholder="Helped Grandpa rake the leaves"></textarea></div>
+    <span class="hint">A grown-up will look it over and pick the amount.</span>
+    <button class="cta extra press" data-act="saveExtra" data-ref="other">${ic('pencil')}Add to Extra pages</button>`);
+  if(s==='pass')return sheetFrame('Grown-ups only','Enter the family passcode.',`
+    <div class="pin" aria-label="${S.pin.length} of 4 digits">${[0,1,2,3].map(i=>`<span class="${i<S.pin.length?'on':''}"></span>`).join('')}</div>
+    <div class="keypad-row"><div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'del'].map(n=>n===''?'<span></span>':`<button class="press num" data-act="pin" data-n="${n}" aria-label="${n==='del'?'Delete':n}">${n==='del'?ic('back'):n}</button>`).join('')}</div>
+      <button class="quick press" data-act="quick">${ic('lock')}Quick unlock</button></div>
+    <div class="pinmsg" role="status">${esc(S.pinMsg)}</div>
+    <p class="hint" style="text-align:center">Prototype hint: the passcode is 1234. On the real iPad this is Face ID.</p>`);
+  if(s==='parent')return parentSheet();
+  return '';
+}
+function parentSheet(){
+  const all=waiting().length;
+  const tabs=[['review','check','Review'],['tasks','broom','Tasks & prices'],['pay','coin','Payouts'],['settings','lock','Settings']];
+  const body=S.ptab==='tasks'?tasksTab():S.ptab==='pay'?payTab():S.ptab==='settings'?settingsTab():reviewTab();
+  return sheetFrame('Parent view',all?`${all} ${all===1?'thing is':'things are'} waiting. Quick and kind.`:'All caught up. Kids see your notes in their book.',`
+    <nav class="ptabs" role="tablist">${tabs.map(([id,i,n])=>`<button class="ptab press" role="tab" data-act="ptab" data-tab="${id}" aria-selected="${S.ptab===id}">${ic(i)}${n}${id==='review'&&all?`<span class="count num">${all}</span>`:''}</button>`).join('')}</nav>
+    ${body}`,true);
+}
+function stepper(act,attrs,val,lessLabel,moreLabel){
+  return `<div class="stepper sm"><button class="press" data-act="${act}" ${attrs} data-d="-1" aria-label="${lessLabel}">${ic('minus')}</button><span class="v num">${val}</span><button class="press" data-act="${act}" ${attrs} data-d="1" aria-label="${moreLabel}">${ic('plus')}</button></div>`;
+}
+function tasksTab(){
+  const kidTasks=id=>{const k=kidOf(id);return `<div class="k-${id}"><div class="rkid">${avatar(id)}<b>${k.name}'s tasks</b></div>
+    ${activeTasks(id).map(t=>`<div class="caprow"><span class="chip sm chores">${ic('broom')}</span>
+      <div><div class="lname">${esc(t.name)}</div><div class="lsub num">${used(id,t.id)} logged this week</div></div>
+      <div class="prow-acts">${stepper('price',`data-kid="${id}" data-ref="${t.id}"`,money(t.value),'Lower price','Raise price')}
+        ${stepper('cap',`data-kid="${id}" data-ref="${t.id}"`,`up to ${t.max}`,'Lower limit','Raise limit')}
+        <button class="ract back press" data-act="rmTask" data-kid="${id}" data-ref="${t.id}">${ic('x')}Remove</button></div></div>`).join('')}
+    <div class="caprow"><span class="chip sm music">${ic('notes')}</span>
+      <div><div class="lname">${k.instrument} practice</div><div class="lsub num">${used(id,'practice')} days logged</div></div>
+      <div class="prow-acts">${stepper('price',`data-kid="${id}" data-ref="practice"`,money(k.practice.value),'Lower price','Raise price')}
+        ${stepper('cap',`data-kid="${id}" data-ref="practice"`,`up to ${k.practice.max}`,'Fewer days','More days')}
+        ${stepper('goal',`data-kid="${id}"`,`${k.goal} min`,'Shorter goal','Longer goal')}</div></div>
+    <div class="caprow"><span class="chip sm money">${ic('coin')}</span>
+      <div><div class="lname">Base allowance</div><div class="lsub">Every week</div></div>
+      <div class="prow-acts">${stepper('base',`data-kid="${id}"`,dollars(k.base),'Lower allowance','Raise allowance')}</div></div></div>`};
+  const n=S.newTask;
+  return `${kidTasks('gaia')}${kidTasks('luca')}
+    <div class="addtask"><h5>Add a task</h5>
+      <div class="field"><label for="ntname">Task name</label><input id="ntname" data-input="ntname" value="${esc(n.name)}" placeholder="Water the plants" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field"><label>Price</label>${stepper('ntPrice','',money(n.value),'Lower price','Raise price')}</div>
+        <div class="field"><label>Weekly cap</label>${stepper('ntMax','',`up to ${n.max}`,'Lower cap','Raise cap')}</div></div>
+      <div class="field"><label>Assign to</label><div class="seg">${[['gaia','Gaia'],['luca','Luca'],['both','Both']].map(([v,l])=>`<button class="press" data-act="ntWho" data-who="${v}" aria-pressed="${n.who===v}">${l}</button>`).join('')}</div></div>
+      <button class="ract ink press" data-act="addTask">${ic('plus')}Add to ${n.who==='both'?'both books':kidOf(n.who).name+"'s book"}</button></div>`;
+}
+function payTab(){
+  const card=id=>{const k=kidOf(id),c=owed(id),s=split(c);return `<div class="wrapk k-${id}"><div class="nm">${k.name}</div>
+    <div class="hint">Unpaid this week</div><div class="big num">${dollars(c)}</div>
+    <div class="sp num">Spend ${dollars(s.spend)} · Save ${dollars(s.save)} · Give ${dollars(s.give)}</div>
+    ${S.paidOut[id]?`<div class="sp num">Already paid this week: ${dollars(S.paidOut[id])}</div>`:''}
+    <button class="cta money press" data-act="pay" data-kid="${id}" ${c?'':'disabled'}>${ic('jar')}${c?`Mark ${k.name} paid (${dollars(c)})`:`${k.name} is all paid`}</button></div>`};
+  const w=waiting().length;
+  return `<div class="wrapgrid">${card('gaia')}${card('luca')}</div>
+    ${w?`<p class="hint" style="margin-top:16px">${w} ${w===1?'thing is':'things are'} still waiting for review and not counted yet.</p>`:''}
+    <h4>Paid history</h4>
+    ${S.paidLog.length?`<div class="ledger paidlist">${S.paidLog.map(p=>`<div class="lrow k-${p.kid}"><span class="chip sm money">${ic('coin')}</span>
+      <div><div class="lname">${kidOf(p.kid).name} paid</div><div class="lsub num"><span>${esc(p.when)}</span><span>Spend ${dollars(p.split.spend)} · Save ${dollars(p.split.save)} · Give ${dollars(p.split.give)}</span>${p.note?`<span>${esc(p.note)}</span>`:''}</div></div>
+      <span class="amt num">${dollars(p.amount)}</span></div>`).join('')}</div>`:`<p class="quiet">Nothing paid yet this week.</p>`}
+    <button class="cta money press" data-act="wrapDo">${ic('sun')}Start fresh week</button>
+    <p class="hint">Any unpaid balance is recorded as paid first. Waiting items carry into the new week.</p>`;
+}
+function settingsTab(){
+  return `<h4>Lock Screen</h4>
+    <button class="switch press" role="switch" aria-checked="${S.showAmounts}" data-act="amounts">
+      <span><span class="t">Show dollar amounts on Lock Screen</span><br><span class="d num">${S.showAmounts?`Showing exact amounts, like ${dollars(approved('gaia'))}.`:"Off shows $— so passersby can't see allowances."}</span></span><span class="knob"></span></button>
+    <button class="ract plain press" style="margin-top:12px" data-act="lock">${ic('tablet')}Preview the Lock Screen</button>`;
+}
+function reviewTab(){
+  const all=waiting().length;
+  const kidBlock=id=>{const k=kidOf(id),w=waiting(id);if(!w.length)return '';
+    return `<div class="rkid k-${id}">${avatar(id)}<div><b>${k.name}</b><br><span>${k.name} logged ${w.length} ${w.length===1?'thing':'things'}. Look them over?</span></div></div>
+      ${w.map(e=>{const[d,i]=domain(e);return `<div class="ritem">
+        <div class="top"><span class="chip sm ${d}">${ic(i)}</span>
+          <div><div class="lname">${esc(label(e))}</div><div class="lsub"><span>${DAYS[e.day]}</span>${e.note?`<span>“${esc(e.note)}”</span>`:''}</div></div>
+          ${e.kind==='extra'?`<div class="stepper sm"><button class="press" data-act="amt" data-id="${e.id}" data-d="-25" aria-label="Less">${ic('minus')}</button><span class="v num">${e.amount==null?'$—':money(e.amount)}</span><button class="press" data-act="amt" data-id="${e.id}" data-d="25" aria-label="More">${ic('plus')}</button></div>`:`<span class="amt num">${money(e.amount)}</span>`}
+        </div>
+        ${S.sendBack===e.id?`<div class="field"><label for="bn">A kind note for ${k.name}</label><input id="bn" value="Let's redo this one together: "></div>
+          <div class="acts"><button class="ract back press" data-act="confirmBack" data-id="${e.id}">${ic('bubble')}Send it back</button><button class="ract plain press" data-act="cancelBack">Never mind</button></div>`
+        :`<div class="acts"><button class="ract ok press" data-act="approve" data-id="${e.id}" ${e.amount==null?'disabled style="opacity:.6"':''}>${ic('check')}${e.amount==null?'Pick an amount first':'Looks good'}</button>
+          <button class="ract back press" data-act="back" data-id="${e.id}">${ic('bubble')}Send back with a note</button>
+          ${e.kind==='music'?`<button class="ract plain press" data-act="heard" data-id="${e.id}">${ic('heart')}Heard it, looks good</button>`:''}</div>`}
+      </div>`}).join('')}`};
+  return all?kidBlock('gaia')+kidBlock('luca'):`<div class="allgood" style="margin-top:16px">${ic('check')}Nothing is waiting right now.</div>`;
 }
 
-function renderStage(){$("#stage").innerHTML=S.view==="review"?reviewPage():kidPage(kid(S.sel));}
-
-/* ---------- Lock Screen ---------- */
+/* ================= Lock Screen preview ================= */
+function practiceStatus(id){
+  const k=kidOf(id),e=S.entries.find(x=>x.kid===id&&x.kind==='music'&&x.day===S.today&&x.status!=='back');
+  if(!e)return `${k.instrument.toLowerCase()} not yet`;
+  return e.status==='done'?`${k.instrument.toLowerCase()} done`:`${k.instrument.toLowerCase()} ${e.minutes} min, waiting`;
+}
+function ring(n,max){const r=36,c=2*Math.PI*r,p=Math.min(1,n/max);
+  return `<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" fill="none" stroke="rgba(248,240,224,.25)" stroke-width="6"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="#F8F0E0" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*p} ${c}"/></svg>`}
 function renderLock(){
-  const c=clock(Date.now()),a=clock(S.lastChange),n=allWaiting().length;
-  $("#lkClock").textContent=c.t;
-  $("#lkInline").textContent=`${n} waiting for a parent · as of ${a.t} ${a.ap}`;
-  $("#lkWidgets").innerHTML=KIDS.map(k=>{const p=practiceToday(k.id),w=waitingOf(k.id).length;
-    return `<div class="wr"><b>${k.name}</b><span class="num">${S.showBal?fmt(balance(k.id)):"Balance hidden"}${w?` · ${w} waiting`:""}</span><span class="num">${p?`Practiced ${p.min} min`:"No practice today"}</span></div>`;}).join("")+
-    `<div class="wr"><b>Household</b><span class="num">${KIDS.filter(k=>practiceToday(k.id)).length} of ${KIDS.length} practiced</span><span>as of ${a.t} ${a.ap}</span></div>`;
+  if(!S.lock)return '';
+  const w=waiting().length,amt=id=>S.showAmounts?dollars(approved(id)):'$—';
+  const practiced=id=>S.entries.filter(e=>e.kid===id&&e.kind==='music'&&e.status!=='back').length;
+  const today=id=>!!S.entries.find(x=>x.kid===id&&x.kind==='music'&&x.day===S.today&&x.status==='done');
+  return `<div class="lockwrap" data-act="scrimLock"><div class="lockpanel" role="dialog" aria-modal="true" aria-label="Lock Screen preview">
+    <div class="sheet-head"><div><h3>Lock Screen preview</h3><p>How iPadOS really draws accessory widgets: monochrome vibrancy, so kids are told apart by glyph and initial, never by color.</p></div>
+    <button class="close press" data-act="lock" aria-label="Close">${ic('x')}</button></div>
+    <div class="ipad"><span class="grain"></span><div class="ls-inner">
+      <div class="ls-inline num">${ic('clock')}${w?`${w} ${w===1?'thing':'things'} waiting for review`:'Nothing waiting for review'}</div>
+      <div class="ls-date">${DAYS[S.today]==='Thu'?'Thursday':DAYS[S.today]+'day'}, ${DATES[S.today]}</div>
+      <div class="ls-time num">4:10</div>
+      <div class="ls-widgets">
+        <div class="ls-rect" aria-label="Rectangular widget">
+          <div class="ls-row num">${ic('gaia')}G ${amt('gaia')} · ${ic('luca')}L ${amt('luca')}</div>
+          <div class="ls-row sm num">${ic(today('gaia')?'check':'gaia')}G: ${practiceStatus('gaia')}</div>
+          <div class="ls-row sm num">${ic(today('luca')?'check':'luca')}L: ${practiceStatus('luca')}</div>
+        </div>
+        ${['gaia','luca'].map(id=>`<div class="ls-circ" aria-label="Circular widget for ${kidOf(id).name}">${ring(practiced(id),kidOf(id).practice.max)}
+          <span class="in num">${ic(kidOf(id).glyph)}${kidOf(id).initial}<small>${practiced(id)} of ${kidOf(id).practice.max}</small></span></div>`).join('')}
+      </div>
+      <div class="ls-foot"><span>Allowance · as of 4:10</span><span>Amounts ${S.showAmounts?'shown':'hidden'}</span></div>
+    </div></div>
+    <div class="locknotes">
+      <p>Widgets read a shared App Group snapshot the app writes on every change. Refresh is budgeted by the system, so it's glanceable, not live.</p>
+      <p>Amounts stay hidden as $— by default. Parents turn them on in Parent view · Settings. Circles show practice days this week.</p>
+      <button class="switch press" role="switch" aria-checked="${S.showAmounts}" data-act="amounts" style="width:auto"><span class="t">Preview amounts</span><span class="knob"></span></button>
+    </div></div></div>`;
 }
 
-function render(){renderSide();renderStage();renderLock();}
-
-/* ---------- Floats ---------- */
-function openFloat(html){$("#float").innerHTML=html;$("#scrim").classList.add("on");const b=$("#float").querySelector("button");b&&b.focus();}
-function closeFloat(){$("#scrim").classList.remove("on");}
-function pinFloat(){
-  openFloat(`<h2>Parent review</h2><p>Enter the parent passcode. Passcode 1234</p>
-    <div class="pins" aria-label="Passcode, ${S.pin.length} of 4 entered">${[0,1,2,3].map(i=>`<span class="pin">${S.pin[i]?"•":""}</span>`).join("")}</div>
-    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn num" data-pin="${d}">${d}</button>`).join("")}<button class="btn" data-act="pinBack">Delete</button><button class="btn num" data-pin="0">0</button><button class="btn" data-act="closeFloat">Cancel</button></div>
-    <p class="err" role="status">${S.pinErr}</p>
-    <div class="row"><button class="btn plain" data-act="skipPin">Unlock without passcode (prototype)</button></div>`);
-}
-function enterParent(){S.parent=true;S.view="review";S.pin="";S.pinErr="";closeFloat();render();}
-function payoutFloat(kidId){
-  const k=kid(kidId),w=waitingOf(kidId).length,total=k.opening+earned(kidId);
-  if(w){openFloat(`<h2>${k.name} has ${w} ${w===1?"item":"items"} waiting for a parent</h2><p>Review ${w===1?"it":"them"} first, so this page closes with every entry settled.</p><div class="row"><button class="btn big" data-act="goReview">Review waiting items</button><button class="btn big plain" data-act="closeFloat">Cancel</button></div>`);return;}
-  if(S.pay==null||S.payKid!==kidId){S.payKid=kidId;S.pay=Math.round(earned(kidId)*100)/100;}
-  const pay=S.pay,carry=total-pay;
-  openFloat(`<h2>Pay ${k.name} ${fmt(pay)} for the week of 14 December</h2>
-    <div class="line"><span>Opened with</span><span class="num">${fmt(k.opening)}</span></div>
-    <div class="line"><span>Approved this week</span><span class="num">${fmt(earned(kidId))}</span></div>
-    <div class="line"><span>Pay out now</span><span class="stepper small"><button class="btn" data-act="payAdj" data-d="-0.5" aria-label="Pay 50 cents less">−</button><output class="num">${fmt(pay)}</output><button class="btn" data-act="payAdj" data-d="0.5" aria-label="Pay 50 cents more">+</button></span></div>
-    <div class="line"><span>Carries forward as savings</span><b class="num">${fmt(carry)}</b></div>
-    <div class="row"><button class="btn primary big" data-act="confirmPay" data-kid="${kidId}">Pay ${fmt(pay)} and rule off</button><button class="btn big plain" data-act="closeFloat">Cancel</button></div>`);
+/* ================= Render ================= */
+function render(){
+  document.body.dataset.theme=S.theme;
+  renderRail();renderStage();
+  const prev=$('#layer .sheet'),top=prev?prev.scrollTop:0;
+  $('#layer').innerHTML=renderSheet()+renderLock();
+  const next=$('#layer .sheet');if(next&&prev)next.scrollTop=top;
+  S.lastId=null;
 }
 
-/* ---------- Actions ---------- */
-function tapTask(tid){
-  const k=kid(S.sel),t=TASKS[tid];
-  S.msg=null;
-  if(S.ruled[k.id]){S.msg={kid:k.id,task:tid,text:"This page is ruled off. A new page opens Monday 21 December."};return render();}
-  const used=live(k.id,tid);
-  if(tid==="practice"){
-    if(practiceToday(k.id)){S.msg={kid:k.id,task:tid,text:"Practice is logged for today. It opens again tomorrow."};S.pform=null;return render();}
-    S.xform=null;S.pform=S.pform?null:{kid:k.id,piece:k.piece,min:k.goal,note:""};return render();
-  }
-  if(used.length>=t.cap){S.msg={kid:k.id,task:tid,tone:"problem",text:`${t.short} is full this week. Ask a parent if this one should count.`};return render();}
-  const e=add(k.id,tid,TODAY,"waiting");touch();
-  S.msg={kid:k.id,task:tid,tone:"waiting",text:`${t.short} logged. Waiting for a parent.`,undo:e.id};render();
-}
-document.addEventListener("click",ev=>{
-  const b=ev.target.closest("button,[data-kid]");if(!b)return;
-  if(ev.target===$("#scrim")){closeFloat();return;}
-  const a=b.dataset.act;
-  if(b.dataset.pin!==undefined){S.pin+=b.dataset.pin;if(S.pin.length===4){if(S.pin==="1234")return enterParent();S.pin="";S.pinErr="That passcode didn’t match. Try again.";}pinFloat();return;}
-  if(b.classList.contains("kid")){S.sel=b.dataset.kid;S.view="kid";S.msg=null;S.pform=null;S.xform=null;return render();}
-  if(b.classList.contains("task")&&!a)return tapTask(b.dataset.task);
+/* ================= Actions ================= */
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,k=kidOf(S.kid);
+  if((a==='scrim'||a==='scrimLock')&&ev.target!==el)return;
   switch(a){
-    case "xOpen":{const k=kid(S.sel),x=b.dataset.x;S.msg=null;
-      if(S.ruled[k.id]){S.msg={kid:k.id,task:"extra",text:"This page is ruled off. A new page opens Monday 21 December."};break;}
-      S.pform=null;S.xform=S.xform&&S.xform.xt===x?null:{kid:k.id,xt:x,note:"",amt:EXTRA[x].rate??1.0};
-      render();const i=$("#xNote");i&&i.focus();return;}
-    case "xAmt":S.xform.amt=Math.max(0.25,Math.min(10,S.xform.amt+ +b.dataset.d));break;
-    case "xCancel":S.xform=null;break;
-    case "xSave":{const k=kid(S.sel),f=S.xform,x=EXTRA[f.xt],note=f.note.trim();
-      if(!note){S.msg={kid:k.id,task:"extra",text:"Add one line about what you did, then save."};break;}
-      const e=add(k.id,"extra",TODAY,"waiting",{xt:f.xt,note,amount:x.rate??f.amt});touch();S.xform=null;
-      S.msg={kid:k.id,task:"extra",tone:"waiting",text:`${x.name} logged. Waiting for a parent.`,undo:e.id};break;}
-    case "rvAmt":{const e=E.find(x=>x.id==b.dataset.id);e.amount=Math.max(0,Math.min(10,Math.round((e.amount+ +b.dataset.d)*100)/100));break;}
-    case "undo":{const i=E.findIndex(e=>e.id===S.msg.undo);if(i>=0)E.splice(i,1);touch();S.msg=null;break;}
-    case "minDown":S.pform.min=Math.max(5,S.pform.min-5);keepForm();break;
-    case "minUp":S.pform.min=Math.min(120,S.pform.min+5);keepForm();break;
-    case "cancelPractice":S.pform=null;break;
-    case "logPractice":{keepForm();const k=kid(S.sel),f=S.pform,piece=f.piece.trim()||k.piece;
-      const e=add(k.id,"practice",TODAY,"waiting",{min:f.min,piece,note:f.note.trim()});touch();S.pform=null;
-      S.msg={kid:k.id,task:"practice",tone:"waiting",text:`${f.min} minutes on ${esc(piece)}. Goal was ${k.goal}. Waiting for a parent.`,undo:e.id};break;}
-    case "openParent":S.pin="";S.pinErr="";pinFloat();return;
-    case "pinBack":S.pin=S.pin.slice(0,-1);pinFloat();return;
-    case "skipPin":return enterParent();
-    case "closeFloat":closeFloat();S.pay=null;return;
-    case "review":S.view="review";S.rvMsg=null;break;
-    case "leaveParent":S.parent=false;S.view="kid";S.rvMsg=null;break;
-    case "rev":S.reviewer=b.dataset.who;break;
-    case "approve":{const e=E.find(x=>x.id==b.dataset.id);e.status="approved";e.by=S.reviewer;touch();S.declining=null;
-      S.rvMsg={tone:"done",text:e.task==="extra"?`${esc(e.note)}. Approved by ${S.reviewer}, ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`:`Approved by ${S.reviewer}. ${fmt(e.amount)} added to ${kid(e.kid).name}’s week.`};break;}
-    case "decline":S.declining=+b.dataset.id;render();const inp=$("#declNote");inp&&inp.focus();return;
-    case "cancelDecline":S.declining=null;break;
-    case "confirmDecline":{const e=E.find(x=>x.id==b.dataset.id),note=($("#declNote").value||"").trim();
-      e.status="declined";e.pnote=note||null;e.pby=note?S.reviewer:null;touch();S.declining=null;
-      S.rvMsg={tone:"",text:note?`Not approved. ${S.reviewer}’s note: ${esc(note)}`:`Not approved by ${S.reviewer}.`};break;}
-    case "cap":{const t=TASKS[b.dataset.t];t.cap=Math.max(1,Math.min(14,t.cap+ +b.dataset.d));touch();break;}
-    case "rate":{const t=TASKS[b.dataset.t];t.rate=Math.max(0,Math.min(10,Math.round((t.rate+ +b.dataset.d)*100)/100));touch();break;}
-    case "payout":S.pay=null;payoutFloat(b.dataset.kid);return;
-    case "payAdj":{const k=kid(S.payKid),total=k.opening+earned(k.id);S.pay=Math.max(0,Math.min(total,Math.round((S.pay+ +b.dataset.d)*100)/100));payoutFloat(S.payKid);return;}
-    case "confirmPay":{const k=kid(b.dataset.kid),total=k.opening+earned(k.id);
-      S.ruled[k.id]={paid:S.pay,carry:Math.round((total-S.pay)*100)/100,by:S.reviewer};touch();S.pay=null;closeFloat();
-      S.rvMsg={tone:"done",text:`Paid ${k.name} ${fmt(S.ruled[k.id].paid)} for the week of 14 December.`};break;}
-    case "goReview":closeFloat();S.view="review";break;
+    case 'kid':S.kid=el.dataset.kid;S.jar=null;S.toast=null;break;
+    case 'tab':S.tab=el.dataset.tab;break;
+    case 'jar':S.jar=S.jar===el.dataset.jar?null:el.dataset.jar;break;
+    case 'theme':S.theme=S.theme==='sunny'?'evening':'sunny';break;
+    case 'lock':S.lock=!S.lock;break;
+    case 'scrimLock':S.lock=false;break;
+    case 'scrim':case 'close':S.sheet=null;S.sendBack=null;break;
+    case 'task':{
+      const t=taskOf(S.kid,el.dataset.ref);
+      if(used(S.kid,t.id)>=t.max){toast(`${t.short} ${t.short.endsWith('s')?'are':'is'} full for this week. Thanks for all the help.`,'full');break}
+      const e=add({kid:S.kid,kind:'task',ref:t.id,day:S.today,amount:t.value});S.lastId=e.id;
+      toast(`${t.short} done. Nice work. Waiting for a grown-up to check.`);break}
+    case 'music':
+      if(used(S.kid,'practice')>=k.practice.max){toast(`Practice is full for this week. Keep playing for the joy of it.`,'full');break}
+      S.draft.minutes=k.goal;S.sheet='music';break;
+    case 'min':S.draft.minutes=Math.max(5,Math.min(90,S.draft.minutes+ +el.dataset.d));break;
+    case 'saveMusic':{
+      const note=($('#mnote')||{}).value||'';
+      const e=add({kid:S.kid,kind:'music',ref:'practice',day:S.today,amount:k.practice.value,minutes:S.draft.minutes,note:note.trim()});
+      S.lastId=e.id;S.sheet=null;S.tab='week';
+      toast(`${S.draft.minutes} minutes on ${k.instrument.toLowerCase()} today. Sounds lovely.`);break}
+    case 'extra':S.sheet='extra-'+el.dataset.ref;break;
+    case 'saveExtra':{
+      const ref=el.dataset.ref,inp=$('#xtitle'),v=(inp&&inp.value.trim())||'';
+      if(!v){inp&&inp.focus();inp&&(inp.placeholder=ref==='read'?'Type the book title here':'Tell us a little about it');return}
+      const e=add({kid:S.kid,kind:'extra',ref,day:S.today,title:ref==='feast'&&/^\d+$/.test(v)?`Chapter ${v}`:v,amount:ref==='other'?null:100});
+      S.lastId=e.id;S.sheet=null;S.tab='extra';
+      toast(ref==='read'?`“${e.title}” is on your shelf. Waiting for a grown-up to check.`:ref==='feast'?`Feast Academy chapter done. That's real thinking.`:`Added. A grown-up will pick the amount.`);break}
+    case 'parent':S.sheet=S.unlocked?'parent':'pass';S.pin='';S.pinMsg='';break;
+    case 'quick':S.unlocked=true;S.sheet='parent';S.pin='';break;
+    case 'ptab':S.ptab=el.dataset.tab;S.sendBack=null;break;
+    case 'price':{const kk=kidOf(el.dataset.kid),ref=el.dataset.ref,t=ref==='practice'?kk.practice:kk.tasks.find(x=>x.id===ref);
+      t.value=Math.max(25,Math.min(1000,t.value+25*el.dataset.d));break}
+    case 'goal':{const kk=kidOf(el.dataset.kid);kk.goal=Math.max(5,Math.min(90,kk.goal+5*el.dataset.d));break}
+    case 'base':{const kk=kidOf(el.dataset.kid);kk.base=Math.max(0,Math.min(2000,kk.base+25*el.dataset.d));break}
+    case 'rmTask':{const t=taskOf(el.dataset.kid,el.dataset.ref);if(t)t.archived=true;break}
+    case 'ntPrice':S.newTask.value=Math.max(25,Math.min(1000,S.newTask.value+25*el.dataset.d));break;
+    case 'ntMax':S.newTask.max=Math.max(1,Math.min(14,S.newTask.max+ +el.dataset.d));break;
+    case 'ntWho':S.newTask.who=el.dataset.who;break;
+    case 'addTask':{
+      const n=S.newTask,name=n.name.trim();
+      if(!name){const i=$('#ntname');i&&(i.placeholder='Type a task name first',i.focus());return}
+      const who=n.who==='both'?['gaia','luca']:[n.who],id='t'+(S.nextId++);
+      who.forEach(kid=>kidOf(kid).tasks.push({id,name,short:name,value:n.value,max:n.max}));
+      S.newTask={name:'',value:50,max:3,who:n.who};
+      toast(`Added “${name}” to ${who.map(w=>kidOf(w).name).join(' and ')}'s book.`);break}
+    case 'pay':{const id=el.dataset.kid,c=payKid(id);if(c)toast(`${kidOf(id).name} paid ${dollars(c)}. Recorded in Paid history.`);break}
+    case 'pin':{
+      const n=el.dataset.n;
+      if(n==='del')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=n;
+      S.pinMsg='';
+      if(S.pin.length===4){if(S.pin==='1234'){S.unlocked=true;S.sheet='parent'}else{S.pin='';S.pinMsg="That's not it. Try again."}}
+      break}
+    case 'approve':{const e=S.entries.find(x=>x.id==el.dataset.id);if(e&&e.amount!=null){e.status='done';e.parentNote=e.parentNote||''}break}
+    case 'heard':{const e=S.entries.find(x=>x.id==el.dataset.id);if(e){e.status='done';e.parentNote=`A grown-up heard it: "${kidOf(e.kid).piece} is coming along."`}break}
+    case 'back':S.sendBack=+el.dataset.id;break;
+    case 'cancelBack':S.sendBack=null;break;
+    case 'confirmBack':{const e=S.entries.find(x=>x.id==el.dataset.id),v=($('#bn')||{}).value||'';
+      if(e){e.status='back';e.parentNote=v.trim()||"Let's redo this one together."}S.sendBack=null;break}
+    case 'amt':{const e=S.entries.find(x=>x.id==el.dataset.id);if(e){e.amount=Math.max(0,Math.min(500,(e.amount??0)+ +el.dataset.d))}break}
+    case 'cap':{const kk=kidOf(el.dataset.kid),ref=el.dataset.ref,t=ref==='practice'?kk.practice:kk.tasks.find(x=>x.id===ref);
+      t.max=Math.max(Math.max(1,used(kk.id,ref)),Math.min(14,t.max+ +el.dataset.d));break}
+    case 'amounts':S.showAmounts=!S.showAmounts;break;
+    case 'wrapDo':
+      ['gaia','luca'].forEach(id=>payKid(id,'Paid at week wrap-up'));
+      S.entries=S.entries.filter(e=>e.status==='wait').map(e=>Object.assign(e,{day:0}));
+      S.paidOut={gaia:0,luca:0};S.today=0;S.sheet=null;S.jar=null;
+      toast('New week. Tasks are fresh again.');break;
     default:return;
   }
   render();
+  if(S.sheet==='extra-read'||S.sheet==='extra-feast'||S.sheet==='extra-other'){const i=$('#xtitle');i&&i.focus()}
 });
-function keepForm(){const p=$("#pPiece"),n=$("#pNote");if(S.pform&&p){S.pform.piece=p.value;S.pform.note=n.value;}}
-document.addEventListener("input",ev=>{if(ev.target.id==="pPiece"||ev.target.id==="pNote")keepForm();if(ev.target.id==="xNote"&&S.xform)S.xform.note=ev.target.value;});
-document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="xNote"){ev.preventDefault();$('[data-act="xSave"]').click();}});
-document.addEventListener("change",ev=>{if(ev.target.id==="showBal"){S.showBal=ev.target.checked;touch();render();}});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("#scrim").classList.contains("on"))closeFloat();else if($("#lock").classList.contains("on"))$("#lock").classList.remove("on");}});
-$("#scrim").addEventListener("click",ev=>{if(ev.target.id==="scrim"){closeFloat();S.pay=null;}});
-$("#themeBtn").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";renderSide();};
-$("#lockBtn").onclick=()=>{renderLock();$("#lock").classList.add("on");$("#unlockBtn").focus();};
-$("#unlockBtn").onclick=()=>$("#lock").classList.remove("on");
-setInterval(renderLock,15000);
+document.addEventListener('input',ev=>{if(ev.target.dataset.input==='ntname')S.newTask.name=ev.target.value});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&(S.sheet||S.lock)){S.sheet=null;S.lock=false;S.sendBack=null;render()}
+  if(S.sheet==='pass'&&/^\d$/.test(ev.key)){const b=document.querySelector(`[data-act="pin"][data-n="${ev.key}"]`);b&&b.click()}
+  if(S.sheet==='pass'&&ev.key==='Backspace'){const b=document.querySelector('[data-act="pin"][data-n="del"]');b&&b.click()}
+});
 render();
 </script>
 </body>

@@ -1,403 +1,376 @@
 # Allowance Design
 
-Allowance is a household app for a shared family iPad. Three things come first:
+This document sets the design direction for **Allowance** (`jacklionheart/allowance`). It says what the app is for, which visual vocabulary is allowed, how the colors pass contrast checks, how it should sound, what iPadOS really allows on the Lock Screen, and how the four prototypes differ.
 
-- a weekly allowance,
-- weekly task limits,
-- a daily music practice log.
-
-Kids and parents both use it. It sits on the kitchen counter, and people read it from across the room or from the Lock Screen without unlocking. It carries the sibling repositories forward: warm materials and cold geometry from Loopflow, the music stand legibility of Kata, the single focal point of Etude, the quiet library of Manabot Academy, and the household voice of Hootro.
-
-This document is permanent. When a screen and this document disagree, fix the screen or change this document on purpose. Don't let them drift apart.
+The look is **Sunny Day**: a crisp white page with warm, joyful splashes of color, airy whitespace, crisp refined shapes and clean, friendly type. Picture a sleek modern kids' studio: Scandinavian stationery meets Charley Harper geometric craft. Vibrant, purposeful color on clean white, with zero toddler or cartoon puffiness. **Cozy Evening** is an optional dim mode for bedtime. Sunny Day is always the default and the hero.
 
 ---
 
 ## 1. Framing and purpose
 
-**What it is now.** One iPad, one household, one to four kids. Each kid has:
+Allowance is an open-source, iPad-first household app for kids and their parents. It starts with **Gaia** and **Luca** and works for 1–4 kids. It lives on a shared iPad in the kitchen. Kids walk up to it, tap what they did and see where their week stands. Parents review and approve from the same iPad or their own phones.
 
-- a weekly allowance, shown as a ledger,
-- a set of tasks, each with a weekly cap,
-- a daily practice log for their instrument,
-- optional extra credit: self-directed work that isn't a chore, like reading a book or a Feast Academy lesson.
+It does five jobs:
 
-Parents set the rules, review completed work, and approve payouts. Kids record what they did and can see exactly where they stand.
+1. **Weekly allowance.** Each kid has a base weekly amount plus whatever they earn. Money is always shown exactly, in tabular numerals. It splits into **Spend / Save / Give**.
+2. **Capped household tasks.** Each task has a value and a **weekly limit** ("Unload the dishwasher, 50¢, up to 5 times a week"). Once a task hits its limit it shows as **Full for this week**. This is a calm, positive state, not an error. Limits stop kids from grinding one task and keep the family budget predictable.
+3. **Optional extra credit.** This covers things like **reading a book**, **Feast Academy homework**, or a parent-defined **Other**. Extra credit is always optional. There are no empty slots, no "0 of 3 done" and no missing-it warnings. When nothing is logged, the area is simply quiet.
+4. **Daily music practice.** Each kid has their own instrument and daily goal. Each prototype tests a different idea of how practice relates to money (see §9).
+5. **Lock Screen glanceability.** A parent or kid should be able to see today's state without unlocking the iPad: whose practice is done, what's waiting for review, this week's total. This has to stay within what iPadOS actually supports (see §7).
 
-Extra credit carries no obligation. Unlike a capped task, it shows no empty slots, so nothing reads as owed. A kid records what they did (a book title, a Feast Academy lesson) and a parent approves it. It can be uncapped or have a loose cap.
-
-**What it becomes.** A household hub served from a small internal server on the home network: schedules, routines, meal plans, shared lists. Growth is additive. Each new module gets a place in the navigation. It never gets a spot on the first screen unless it earns it through daily use.
-
-**What it is not.** It is not a game, a behaviour-modification engine, a surveillance tool, or a cloud service. The household is one trust boundary. Data lives on the household server and the iPad. Rules are plain text anyone in the family can read.
-
-**The sacred constraint.** The family's flow is sacred. Every interaction either sustains it or breaks it. A kid should be able to log a task in two taps and walk away. A parent should be able to review the week in under a minute.
+**Future growth:** Allowance is the first room of a self-hosted **home server hub**. The data model and sync are local-first: the iPad app talks to a small server on the home network. The design system should stretch to later modules (family calendar, meal plan, shared lists) without a redesign. That is why colors are tokens by role, not by screen.
 
 ---
 
 ## 2. Core principles
 
-1. **Respect the kids.** Kids are members of the household doing real work for real money. The app treats their tasks, earnings, and practice with the same dignity as an adult's bank statement. It doesn't use cartoon rewards, guilt, or manipulation.
-
-2. **Legible from the kitchen counter.** The primary state of every kid must be readable at 2–3 m: name, this week's balance, and today's practice status. If it can't be read from the sink, it's too small, too light, or too crowded.
-
-3. **Quiet materials, clear stakes.** The surface is warm paper and ink. Color, weight, and motion go only to what needs a decision: a cap about to be reached, work waiting for a parent, a payout due. A healthy week looks calm.
-
-4. **Weekly limits are visible geometry.** A cap is a row of slots, not a number hidden in settings. "Dishes, 3 of 5 this week" appears as five cells with three filled. Kids learn the rule by seeing its shape. Extra credit deliberately has no empty slots, so optional work never looks like unfinished obligation.
-
-5. **Music practice is a craft.** Practice is logged like a musician's notebook: piece, minutes, one honest note. Each prototype below takes a deliberate stance on whether practice pays money. None of them treats practice as a streak to protect.
-
-6. **Glanceable from the Lock Screen.** The most-asked household question ("How much do I have? Did I practice?") is answered without unlocking. Lock Screen content is designed for monochrome tinting, so it never relies on hue.
-
-7. **One household, room to grow.** Local-first, self-hosted, inspectable. New household modules inherit these tokens and laws without exception. Growth never adds chrome to the first screen.
+1. **White page, happy splashes.** The canvas is crisp white. Color shows up in deliberate, generous splashes that carry meaning: a kid's header, a category chip, a celebration. Color is never wallpaper. If everything is colorful, nothing stands out.
+2. **Read it from across the kitchen.** A 6-year-old two meters away should know whose column is whose and what's left, from color, shape and size before they read any words. Primary kid controls are at least 56px, and the key numbers are big.
+3. **Refined to the touch, sharp in meaning.** Corners are gently rounded, shapes are crisp and taps respond with a smooth, subtle press. Numbers, limits and states are still exact and honest: `$4.50`, `3 of 5`, `Full for this week`.
+4. **Optional means optional.** Extra credit and bonus effort add to the week. Their absence never takes anything away visually or with words. No empty checkboxes waiting to shame anyone.
+5. **Encourage, never manipulate.** Warm praise for real effort. No streak-loss guilt, no loot boxes, no fake XP, no sibling leaderboards, no countdown pressure. Each kid is compared only to their own week.
+6. **Parents approve, kids own.** Kids log their own work. Parents review it quickly and kindly. "Waiting for a grown-up" is a normal, friendly state, not a locked gate.
+7. **Honest about the platform.** The Lock Screen, widgets and live updates are designed around what iPadOS really does (monochrome vibrancy, push budgets, no StandBy on iPad). We don't fake it in mockups.
 
 ---
 
 ## 3. Permitted vocabulary
 
-Anything outside this block is a lint failure. Tests parse the fenced block below.
+Everything below is the full allowed vocabulary. A lint pass (CSS and SwiftUI token checks) rejects any font, size, radius, shadow, duration or color that isn't listed here.
 
 ```permitted
-# Typography
-font.display        = "Old Standard TT"            # upright only; weights 400, 700
-font.ui             = "Atkinson Hyperlegible Next" # weights 400, 500, 700
-font.mono           = "Spline Sans Mono"           # machine bytes only: IDs, hashes, server logs
-font.italic.display = forbidden
-font.numeric        = tabular-nums                 # required on all money, counts, timers, dates
+# ---------- Type families (Google Fonts) ----------
+font.display      = "Outfit"             # weights 500, 600 only
+font.ui           = "Plus Jakarta Sans"  # weights 400, 500, 600, 700
+font.numeric      = "Plus Jakarta Sans" + font-variant-numeric: tabular-nums lining-nums
+fallback.display  = "Outfit", "Plus Jakarta Sans", system-ui, sans-serif
+fallback.ui       = "Plus Jakarta Sans", system-ui, sans-serif
+forbidden.fonts   = any serif, any monospace in UI, any second display face, any weight 800+
 
-# Type scale (pt, iPad; Dynamic Type scales from these)
-type.lockscreen     = system-widget                # WidgetKit renders with system font; see §7
-type.caption        = 15
-type.body           = 17
-type.label          = 19
-type.title          = 24
-type.kid-name       = 34                           # display
-type.balance        = 44                           # ui, 700, tabular
-type.stage          = 64                           # practice timer, single focal readout
-type.minimum.kitchen= 19                           # smallest text meant to be read at distance
-line-height.body    = 1.4
-line-height.display = 1.15
+# ---------- Type scale (px, line-height) ----------
+type.hero         = 56 / 60   Outfit 600             # kid name on station, weekly total
+type.display      = 40 / 44   Outfit 600             # screen titles
+type.title        = 28 / 34   Outfit 500             # section headers
+type.headline     = 22 / 28   Plus Jakarta Sans 700  # task names on kid buttons
+type.body-lg      = 20 / 28   Plus Jakarta Sans 500  # kid-facing body
+type.body         = 17 / 24   Plus Jakarta Sans 400  # parent-facing body
+type.label        = 15 / 20   Plus Jakarta Sans 600  # chips, buttons (sentence case)
+type.caption      = 14 / 20   Plus Jakarta Sans 500  # minimum size anywhere
+type.money-xl     = 64 / 68   Plus Jakarta Sans 700 tabular
+type.money        = 28 / 32   Plus Jakarta Sans 700 tabular
+type.timer        = 72 / 76   Plus Jakarta Sans 600 tabular
+text.transform    = none      # no uppercase, ever
+letter-spacing    = 0 | -0.01em (display sizes only)
 
-# Spacing (pt, 4-pt grid)
-space = 4, 8, 12, 16, 24, 32, 48, 64
-space.heading.above >= 2 * space.heading.below
+# ---------- Spacing (4px base) ----------
+space = 4, 8, 12, 16, 20, 24, 32, 40, 56, 72
 
-# Radii
-radius.none  = 0
-radius.tight = 4     # controls, slots, fields
-radius.sheet = 8     # stage sheets, floats
-radius.max   = 8     # no pills, no Capsule()
+# ---------- Radii ----------
+radius.sm   = 8     # small chips, inputs
+radius.md   = 12    # buttons, list rows
+radius.lg   = 16    # panels, sheets
+radius.xl   = 20    # kid columns, hero panels
+radius.pill = 999   # ONLY small toggle chips and dots (Spend/Save/Give, Heard, day dots); never large pills or stretched oval avatars
 
-# Lines and elevation
-border.hairline = 1px color.border
-border.strong   = 1px color.borderStrong      # floats only
-shadow.float    = 0 2px 8px rgba(35,27,22,0.12) # floats only; never on flat panels
-blur            = forbidden on reading surfaces
+# ---------- Elevation (warm, soft) ----------
+shadow.none  = none
+shadow.soft  = 0 1px 2px rgba(60,40,20,.06), 0 4px 12px rgba(60,40,20,.06)
+shadow.lift  = 0 2px 4px rgba(60,40,20,.08), 0 10px 24px rgba(60,40,20,.10)
+shadow.press = inset 0 2px 0 rgba(60,40,20,.08)
+border.hair  = 1px solid #ECE8E2
+max.depth    = 1   # one surface level on top of canvas; no card-in-card
 
-# Touch targets
-target.min          = 44x44
-target.kid.primary  = 52x52
-target.gap.min      = 8
+# ---------- Touch targets ----------
+target.min        = 48 x 48
+target.kid        = 56 x 56 minimum; kid primary buttons 72+ tall
+target.gap        = >= 12 between adjacent targets
 
-# Motion
-motion.color    = 100ms ease-out
-motion.move     = 180ms ease-out
-motion.sheet    = 240ms ease-out
-motion.spring   = forbidden (bounce, elastic, overshoot)
-motion.reduced  = travel 0ms; color changes retained
+# ---------- Motion ----------
+ease.soft    = cubic-bezier(.2, .8, .2, 1)
+ease.overshoot = forbidden   # no rubbery or springy rebound
+dur.tap      = 120ms    # scale .98 on press, ease.soft
+dur.settle   = 220ms
+dur.sheet    = 320ms
+dur.celebrate= 900ms max, once, never looping
+reduce-motion= fades only, no scale/translate
 
-# Colour tokens (values in §4)
-color.desk, color.stage, color.surfaceMuted, color.border, color.borderStrong,
-color.ink, color.inkSecondary, color.accent, color.onAccent,
-color.done, color.waiting, color.waitingFill, color.problem,
-color.pencilRed, color.pencilBlue, color.inTune,
-kid.pine, kid.sienna, kid.prussian, kid.plum
-
-# Accent budget
-accent.primary.per-scope = 1
+# ---------- Color tokens (see §4 for hex + contrast) ----------
+canvas.white, canvas.desk, canvas.line
+ink.strong, ink.soft
+kid.coral.{fill,wash,ink}    # Gaia
+kid.sky.{fill,wash,ink}      # Luca
+kid.meadow.{fill,wash,ink}   # kid 3
+kid.marigold.{fill,wash,ink} # kid 4
+domain.chores.{fill,wash,ink}
+domain.music.{fill,wash,ink}
+domain.extra.{fill,wash,ink}
+domain.money.{fill,wash,ink}
+state.done.{wash,ink}
+state.waiting.{wash,ink}
+state.full.{wash,ink}
+state.nudge.{wash,ink}
+evening.{ground,surface,ink,ink-soft,coral,sky}
 ```
 
 ---
 
-## 4. Materials, colour and kid identity
+## 4. Bright white & splashes of color (palette & contrast)
 
-### Surface roles
+**How contrast was calculated:** WCAG 2.x relative luminance (sRGB linearized), ratio `(L1 + 0.05) / (L2 + 0.05)`. Every **text** pairing passes **≥ 4.5:1**. The **fill** colors are bright splash colors for shapes, icons, avatars and progress. They are never used for text on white. When text sits on a fill, it is always `ink.strong`, and that pairing is listed too.
 
-| Role | Use |
-|---|---|
-| `desk` | The ground behind everything. It recedes. |
-| `stage` | The focused sheet: one kid's week, the practice stand. |
-| `surfaceMuted` | Wells: empty slots, input fields, inactive weeks. |
-| Float | Popovers and confirmations only. Opaque, with `borderStrong` and `shadow.float`. |
+Each splash comes in three tones:
 
-There is one framed level per scope. Content inside the stage is grouped by whitespace and at most one structural hairline.
+- **fill:** the bright splash
+- **wash:** a soft sunlit tint used for backgrounds
+- **ink:** the readable deep tone used for text
 
-### Day (Spruce Paper)
+### 4.1 Ground & neutral ink
 
-| Token | Hex | Contrast | Use |
+| Token | Hex | Role | Luminance |
 |---|---|---|---|
-| `desk` | `#F7F2EA` | — | Ground |
-| `stage` | `#FFFCF6` | — | Focused sheet |
-| `surfaceMuted` | `#EEE6DA` | — | Wells, empty slots |
-| `border` | `#DCD1C1` | non-text | Hairlines |
-| `borderStrong` | `#B9AC99` | non-text | Float edges, slot outlines |
-| `ink` | `#231B16` | 15.9:1 on desk | Primary text |
-| `inkSecondary` | `#6B5F54` | 5.6:1 on desk, 5.0:1 on muted | Secondary text |
-| `accent` | `#722F37` | 9.6:1 on desk | The one primary action |
-| `onAccent` | `#FFFCF6` | 10.2:1 on accent | Text on accent |
-| `done` | `#2D6A4F` | 5.7:1 on desk | Approved, paid |
-| `waiting` | `#7A5F24` | 5.4:1 on desk | Waiting for parent check (text, glyph) |
-| `waitingFill` | `#B0812A` | non-text only | Slot fill for pending work |
-| `problem` | `#A64038` | 5.5:1 on desk | Cap reached, conflict, failed sync |
-| `pencilRed` | `#C23B32` | 4.6:1 on stage | Parent annotation on practice notes |
-| `pencilBlue` | `#2F5DA8` | 6.2:1 on desk | Kid annotation on practice notes |
-| `inTune` | `#2F7469` | 5.6:1 on desk | Practice goal met |
+| `canvas.white` | `#FFFFFF` | Primary canvas | 1.000 |
+| `canvas.desk` | `#FAF9F6` | Warm off-white behind panels, sheets | 0.947 |
+| `canvas.line` | `#ECE8E2` | Hairlines only (non-text) | — |
+| `ink.strong` | `#252329` | Primary text | 0.0176 |
+| `ink.soft` | `#5F5B66` | Secondary text | 0.109 |
 
-### Evening (Warm Walnut)
-
-| Token | Hex | Contrast | Use |
-|---|---|---|---|
-| `desk` | `#1D1814` | — | Ground |
-| `stage` | `#29221C` | — | Focused sheet |
-| `surfaceMuted` | `#342B24` | — | Wells |
-| `border` | `#463B32` | non-text | Hairlines |
-| `borderStrong` | `#65574A` | non-text | Float edges |
-| `ink` | `#F2EADF` | 15.0:1 on desk | Primary text |
-| `inkSecondary` | `#B8AC9C` | 7.1:1 on stage | Secondary text |
-| `accent` | `#D98A93` | 6.1:1 on stage | Primary action |
-| `onAccent` | `#1D1814` | 6.9:1 on accent | Text on accent |
-| `done` | `#8CC4A8` | 7.5:1 on stage | Approved, paid |
-| `waiting` | `#D9B36A` | 8.0:1 on stage | Waiting for parent check |
-| `waitingFill` | `#9A7428` | non-text only | Pending slot fill |
-| `problem` | `#E58A7F` | 6.3:1 on stage | Cap reached, conflict |
-
-Contrast ratios use WCAG relative luminance. Any new token needs its computed ratio in this table before it merges.
-
-### Semantic tones
-
-Every semantic state has three carriers, and hue is always only one of them.
-
-| State | Glyph | Word | Tone |
-|---|---|---|---|
-| Done and approved | Filled slot with check | "Approved" | `done` |
-| Waiting for parent | Half-filled slot | "Waiting for a parent" | `waiting` / `waitingFill` |
-| Cap reached | All slots filled, closing rule | "Full for this week" | `ink`; `problem` only if someone tries to go over |
-| Problem | Outlined slot with cross | Names the problem | `problem` |
-| Idle or healthy | Nothing | Nothing | None |
-
-A full cap is not a failure. It shows in `ink` with its geometry closed. `problem` is reserved for an attempt that went over the limit.
-
-### Kid identity pigments
-
-There are four archival pigments, taken from Etude and adjusted for contrast. Each kid gets one at setup.
-
-| Token | Day | On Day desk | Evening | On Evening stage |
-|---|---|---|---|---|
-| `kid.pine` | `#1B4332` | 10.0:1 | `#7FB89A` | 7.0:1 |
-| `kid.sienna` | `#9A4A20` | 5.6:1 | `#E0996B` | 6.8:1 |
-| `kid.prussian` | `#245A8A` | 6.7:1 | `#8DB4E0` | 7.4:1 |
-| `kid.plum` | `#7A4576` | 6.6:1 | `#CFA0CB` | 7.2:1 |
-
-Rules for identity pigments:
-
-- **Identity is carried by name first.** The pigment sets the kid's name in `Old Standard TT` and draws one 1px hairline under their column header. It never fills a whole surface.
-- **No stripes.** The pigment never appears as a leading-edge bar, a dot, or a badge.
-- **No collision with status.** Pigment and status never share a surface. `kid.pine` and `done` are close in hue, and the separation is structural: a pigment appears only on the name and header rule, and a status tone appears only on slots and state words.
-- **Lock Screen.** WidgetKit tints Lock Screen widgets into monochrome vibrancy, so pigments disappear there. On the Lock Screen a kid is identified by their name or initial, never by color.
-
----
-
-## 5. Typography, hierarchy and legibility at a distance
-
-### Families by content type
-
-- **`Old Standard TT`, upright:** kid names, the household name, ledger titles ("Week of 14 December"), piece names ("Minuet in G"). Never italic, never body text, never below 24 pt.
-- **`Atkinson Hyperlegible Next`:** everything else. Task labels, buttons, states, money, counts, timers, dates. It is built for distinguishing letterforms, which helps early readers (I/l/1 and 0/O are distinct). Always `tabular-nums` for numbers.
-- **`Spline Sans Mono`:** server IDs, sync hashes, and diagnostic logs on the parent settings screen. Never a label, a count, or a balance.
-
-### Hierarchy
-
-Each screen has one focal point. Spend scale, whitespace, and position before color.
-
-| Screen | Focal point |
-|---|---|
-| Household overview | Each kid's balance (`type.balance`, 44 pt, 700) |
-| Kid week | That kid's slots for the week |
-| Practice stand | The timer (`type.stage`, 64 pt) |
-| Parent review | The count of items waiting, then the list |
-
-Layout rules:
-
-- Headings have at least twice as much space above as below.
-- Use balanced wraps for titles and pretty wraps for notes.
-- No orphaned single words on kid-facing labels.
-
-### Kitchen-distance minimums
-
-| Content | Min size | Weight | Readable at |
-|---|---|---|---|
-| Balance | 44 pt | 700 | 3 m |
-| Kid name | 34 pt | 400 display | 3 m |
-| Practice timer | 64 pt | 500 | 4 m |
-| Task label (kid-facing) | 19 pt | 500 | 1.5 m |
-| Secondary or meta text | 15 pt | 400 | Arm's length only |
-
-Nothing meant for distance reading goes below 19 pt. Secondary text at 15 pt is acceptable only on parent screens and notes. Dynamic Type scales up from these sizes, never down. Layouts reflow at the largest accessibility size without truncating money or names.
-
-### Numbers
-
-- Money is always written in full with its currency: "$4.50", never "4.5".
-- Counts read as "3 of 5", not "3/5", on kid-facing screens.
-- Timers read as "12:04" in tabular figures, so the digits don't shift.
-
----
-
-## 6. Voice and kid-respectful copy
-
-The voice is warm, direct, competent, and honest. It talks to kids the way a good music teacher or a fair older sibling does. It doesn't sound like a children's-show host, it doesn't fake enthusiasm, and it doesn't use guilt.
-
-Copy rules:
-
-- Use sentence case.
-- Lead actions with verbs.
-- Name the item affected.
-- Say what is uncertain.
-- Offer a real way forward.
-
-| Situation | Say this | Not this |
+| Pair | Ratio | Passes |
 |---|---|---|
-| Logging a task | "Log dishes" | "Complete quest!" |
-| Task logged | "Dishes logged. Waiting for a parent." | "AWESOME JOB!! 🎉" |
-| Cap reached | "Dishes is full for this week. It opens again Monday." | "Whoa, slow down, superstar!" |
-| Trying past the cap | "Dishes is full this week. Ask a parent if this one should count." | "Limit exceeded." |
-| Parent approves | "Approved by Dad. $1.00 added." | "Ka-ching! 💰" |
-| Logging extra credit | "Log extra credit" | "Earn bonus points!" |
-| Extra credit logged | "Feast Academy lesson logged. Waiting for a parent." | "Overachiever alert! 🌟" |
-| Extra credit approved | "Finished Charlotte's Web. Approved by Mom, $1.00 added." | "Bookworm bonus unlocked!" |
-| Parent declines | "Not approved. Mom's note: the counter still needs wiping." | "Rejected." |
-| Balance | "$12.50 this week" | "You're rich!" |
-| Payout | "Pay Ada $12.50 for the week of 14 December" | "Cash out!" |
-| Practice started | "Practicing Minuet in G" | "Let's rock! 🎸" |
-| Practice logged | "22 minutes on Minuet in G. Goal was 20." | "Streak: 14 days! Don't break it!" |
-| No practice yet | "No practice logged today." | "You're losing your streak 😢" |
-| Missed day | "Tuesday: no practice." | "You broke your streak." |
-| Practice note prompt | "What went well? What needs work?" | "How awesome was practice?" |
-| Sync uncertain | "Not synced since 8:14 pm. Changes are saved on this iPad." | "Oops! Something went wrong." |
-| Parent review queue | "4 items waiting for a parent" | "🔔 4 new!" |
-| Empty week | "Nothing logged yet this week." | "Get started on your adventure!" |
+| `ink.strong` on white | **15.5:1** | AAA |
+| `ink.strong` on desk | **14.8:1** | AAA |
+| `ink.soft` on white | **6.6:1** | AA |
+| `ink.soft` on desk | **6.3:1** | AA |
 
----
+### 4.2 Kid identity splashes
 
-## 7. iPad Lock Screen architecture and reality check
+Each kid's color sits on their avatar, column header wash, name and their own progress dots. Kids are also identified by name and by an avatar shape (Gaia is a sun, Luca is a moon-wave, and so on), so color is never the only cue.
 
-### Principles
+| Kid | Token | Fill | Wash | Ink | Ink on white | Ink on wash | `ink.strong` on fill |
+|---|---|---|---|---|---|---|---|
+| **Gaia** (Sunny Coral) | `kid.coral` | `#FF7850` | `#FFE8E0` | `#A02810` | **7.5:1** | **6.4:1** | **6.0:1** |
+| **Luca** (Bright Sky) | `kid.sky` | `#48A8F0` | `#E0F0FF` | `#1050A0` | **7.8:1** | **6.8:1** | **6.0:1** |
+| Kid 3 (Meadow) | `kid.meadow` | `#58C878` | `#E0F8E8` | `#186830` | **6.9:1** | **6.1:1** | **7.4:1** |
+| Kid 4 (Marigold) | `kid.marigold` | `#F8B820` | `#FFF0C8` | `#805000` | **6.8:1** | **6.1:1** | **8.8:1** |
 
-1. **Answer the two questions.** The Lock Screen answers "How much do I have this week?" and "Did I practice today?" for each kid. Nothing else goes there.
-2. **Read-only by default.** Nothing that changes money happens without unlocking. Logging and approval stay in the app.
-3. **Monochrome-first.** Design every Lock Screen surface as if it will render as a single tint, because it will.
-4. **Privacy matches the room.** The iPad is in a shared room. Only show data the household has agreed is fine for any visitor to see. Balances can be hidden per household in settings.
+`ink.soft` on kid washes (for secondary lines inside a kid's header) passes too: coral wash 5.6:1, sky wash 5.7:1, meadow wash 5.9:1, marigold wash 5.8:1.
 
-### What iPadOS actually supports
+### 4.3 Activity / domain splashes
 
-| Capability | Reality |
+Each domain has a color and an icon, always together.
+
+| Domain | Icon | Token | Fill | Wash | Ink | Ink on white | Ink on wash | `ink.strong` on fill |
+|---|---|---|---|---|---|---|---|---|
+| **Chores / Tasks** | broom-and-check | `domain.chores` (Sunshine) | `#FFE048` | `#FFF8D0` | `#706000` | **6.2:1** | **5.8:1** | **11.8:1** |
+| **Music practice** | two eighth notes | `domain.music` (Lilac) | `#B098F0` | `#F0E8FF` | `#6038B0` | **7.8:1** | **6.6:1** | **6.4:1** |
+| **Extra credit** | open book | `domain.extra` (Mint) | `#40C8B0` | `#D8F8F0` | `#106860` | **6.6:1** | **5.9:1** | **7.5:1** |
+| **Money / Rewards** | round coin | `domain.money` (Berry) | `#F070B0` | `#FFE0F0` | `#A01860` | **7.5:1** | **6.2:1** | **5.7:1** |
+
+`ink.soft` on domain washes: sunshine 6.2:1, lilac 5.6:1, mint 5.9:1, berry 5.4:1.
+
+**Kid color versus domain color:** a kid's color frames their space (column, header, avatar). Domain colors mark the things inside it (chips, icons, row washes). A domain wash never fills a whole kid column, and a kid wash never fills a domain chip.
+
+### 4.4 Semantic states
+
+| State | Token | Wash | Ink | Ratio | Pairing |
+|---|---|---|---|---|---|
+| **Done / Approved** | `state.done` | `#E0F8E8` | `#186830` | **6.1:1** | round checkmark |
+| **Waiting for a grown-up** | `state.waiting` | `#FFF0C8` | `#805000` | **6.1:1** | small clock |
+| **Full for this week** | `state.full` | `#F0F0F0` | `#5F5B66` | **5.8:1** | filled ring, "5 of 5" |
+| **Gentle nudge / problem** | `state.nudge` | `#FFE0D8` | `#A02810` | **6.0:1** | soft speech bubble (never a red ✕) |
+
+Every state also has an icon and words. Color alone never carries meaning, which keeps it readable for color-blind viewers.
+
+### 4.5 Cozy Evening (optional bedtime mode)
+
+A warm, low-glare dark mode for after dinner. It is dim and brown-black, never blue-black, and the splashes are softened.
+
+| Token | Hex | Role |
+|---|---|---|
+| `evening.ground` | `#201810` | Canvas |
+| `evening.surface` | `#302820` | Panels |
+| `evening.ink` | `#F8F0E0` | Primary text |
+| `evening.ink-soft` | `#C8B8A8` | Secondary text |
+| `evening.coral` | `#FF9878` | Gaia accent and text |
+| `evening.sky` | `#88C8F8` | Luca accent and text |
+
+| Pair | Ratio |
 |---|---|
-| **Lock Screen widgets (iPadOS 17+)** | WidgetKit `accessoryCircular`, `accessoryRectangular`, and `accessoryInline` families. In landscape they sit in a left-hand column beside the clock; in portrait they sit in a row below the clock. Inline sits above the clock. |
-| **Rendering** | Widgets render in vibrant or tinted monochrome. Custom colors, pigments, and fonts are largely overridden. Old Standard TT won't render reliably there, so don't depend on it. |
-| **Refresh budget** | Widgets update on a timeline plus a system-managed reload budget (roughly dozens per day, not real time). The app requests a reload via `WidgetCenter` after each change while it's running. Staleness has to be acceptable and visible ("as of 6:40 pm"). |
-| **Data access while locked** | Widget data lives in an App Group container with `NSFileProtectionCompleteUntilFirstUserAuthentication`. Complete protection would make the widget blank after the device locks. |
-| **Interactive widgets (iOS/iPadOS 17+)** | App Intent buttons exist. On the Lock Screen many intents require authentication, and money-changing actions must. Don't design Lock Screen taps that mutate state. |
-| **Live Activities (iPadOS 17+)** | ActivityKit Live Activities appear on the iPad Lock Screen (there's no Dynamic Island). They suit a running practice timer or "practice in progress". A Live Activity stays active for up to about 8 hours and lingers up to 4 more after it ends. Updates come from the running app or from ActivityKit push through APNs. |
-| **APNs and the home server** | Remote pushes require APNs, which is an outbound dependency on Apple. A local-only server can't push to the Lock Screen without it. The baseline therefore updates from the app itself. APNs is an opt-in for households that accept it. |
-| **StandBy** | StandBy is iPhone-only. It doesn't exist on iPad. Don't design for it. |
-| **Kitchen dock mode** | Guided Access (Settings → Accessibility) locks the iPad to Allowance with a passcode, optionally with a time limit. Pair it with Auto-Lock set to "Never" while docked. This is the "always visible" mode; the Lock Screen is the "glance when asleep" mode. |
-| **Shared iPad** | Apple's Shared iPad feature (multiple users) is for managed education and business devices, not consumer households. The household model is one device account with in-app family profiles, and parent actions are gated by a parent passcode or Face ID. |
+| ink on ground | **15.4:1** |
+| ink on surface | **12.8:1** |
+| ink-soft on ground | **9.1:1** |
+| ink-soft on surface | **7.5:1** |
+| coral on surface | **6.9:1** |
+| sky on surface | **8.0:1** |
 
-### What goes on the Lock Screen
+The other splash colors get evening variants the same way: lighten the fill until it passes ≥ 4.5:1 on `evening.surface`. Each variant must be verified in the token test suite before it ships.
 
-| Family | Content |
+---
+
+## 5. Typography, softness & legibility at a distance
+
+**Display: Outfit (500/600).** A sleek, friendly geometric sans. Its clean circles and simple single-story shapes are easy for early readers to recognize, and it looks modern rather than babyish. Outfit is used only for kid names, screen titles, section headers and the weekly total. It is never used for paragraphs.
+
+**UI: Plus Jakarta Sans (400–700).** A crisp, warm sans with open counters and generous x-height. It stays readable at 14px for parents and looks sharp at 22px on kid buttons. Use lighter, crisper weights: 600/700 for emphasis, never 800. **Every money amount, count and timer uses `tabular-nums lining-nums`** so `$4.50` and `$14.50` line up and a running practice timer doesn't jiggle. Before locking the choice in, confirm that the self-hosted Plus Jakarta Sans build includes the `tnum` feature.
+
+**Kitchen-counter sizes** (assuming a 10.9–13" iPad viewed from 1–2 m):
+
+| Use | Minimum |
 |---|---|
-| `accessoryRectangular` (one per kid, up to four) | Line 1: name. Line 2: "$12.50 · practiced 22 min". Line 3: "Dishes full · 2 waiting". |
-| `accessoryCircular` | Kid initial plus a ring showing today's practice minutes against goal. The ring shape carries the meaning, not its color. |
-| `accessoryInline` | A household summary, e.g. "3 of 4 practiced · 5 waiting for a parent". |
-| Live Activity | A running practice session: kid name, piece name, elapsed time (the system timer style), and minutes against goal. It ends when the session is logged. |
+| Kid name on station | 56px Outfit 600 |
+| Task name on kid button | 22px Plus Jakarta Sans 700 |
+| Weekly total | 64px tabular |
+| Practice timer | 72px tabular |
+| Anything a kid must read | 20px |
+| Anything at all | 14px |
 
-Never on the Lock Screen: parent notes, declined-item reasons, history, or anything that invites comparing siblings by rank.
+**Why this works for early readers:**
 
----
-
-## 8. Anti-slop law: what never ships
-
-### Inherited from Loopflow, Kata, Etude and Manabot
-
-- No leading-edge accent stripes (`border-left` ≥ 2px) on rows, cards, callouts, or items. Selection is a tonal fill with crisp ink.
-- No eyebrow pills, all-caps tracked kickers, sticker badges, or `Capsule()` in chrome.
-- No cards nested in cards. No border around every block.
-- No decorative status dots, pulsing dots, emoji bullets, or clip-art icons.
-- No frosted glass over reading surfaces, purple gradients, neon glows, or decorative gradients of any kind.
-- No bounce, elastic, or spring-overshoot motion. No scroll-reveal.
-- No text below 4.5:1 contrast. No meaning carried by hue alone.
-- No more than one primary accent action per active scope.
-- No truncated money, names, or state words.
-- No italic display type.
-- No mono type for UI labels or counts.
-- No giant standalone KPI cards. Show progression: slots, weeks, ledgers.
-
-### Specific to a kids' app
-
-- No confetti, fireworks, coins raining, or celebration overlays.
-- No streak counters, streak-loss warnings, or "don't break the chain" copy.
-- No XP, levels, points separate from real money, or virtual currency.
-- No mascots, cartoon characters, or talking animals.
-- No sibling leaderboards, rankings, or "Ada earned more than Theo" comparisons.
-- No loot boxes, random rewards, or variable-ratio reinforcement.
-- No push notifications that guilt, nag, or use a countdown to create urgency.
-- No sound effects on task completion. Only the practice metronome makes sound.
-- No parent surveillance framing ("Monitor your child"). Parents review work; they don't watch kids.
-- No exclamation marks in system copy.
-- No dark patterns for parents either: no upsells, no accounts, no cloud lock-in.
+- Sentence case only. Kids learn lowercase first, and ALL CAPS erases word shapes.
+- Short lines: at most 40 characters on kid-facing text.
+- An icon before every task name, so pre-readers can match by picture.
+- Numbers written the way kids say them: `3 of 5`, not `3/5`, and `$4.50`, not `4.5`.
+- No hyphenation, no justified text, no italics for meaning.
 
 ---
 
-## 9. Prototype exploration plan
+## 6. Voice & casual warm copy
 
-Four self-contained HTML prototypes, each a single file using the tokens in §3. Each one explores a distinct spatial model and a distinct stance on paying for practice. All four obey this document without exception.
+The voice sounds like a kind grown-up at the kitchen counter: warm, casual, specific and honest. It is never a bank statement, and it never sounds like a kids' TV host yelling "AWESOME!!!"
 
-### `prototypes/01-passbook-ledger.html`: "The passbook"
+Rules:
 
-- **Metaphor.** A savings passbook. Each kid has a bound ledger, and every approved task is an entry with date, item, and amount, with a running balance in the right column.
-- **iPad layout.** Landscape split view. The left column lists the kids' names in display type, each with the week's balance. The right stage is the selected kid's ledger page for the week. Pending entries are in `waiting`, approved ones in `ink`. Task caps sit above the ledger as a compact slot strip per task.
-- **Limits and rewards.** Each task has a price and a weekly cap. An entry becomes money only when a parent approves it. At the end of the week the page is ruled off, and the parent pays out in one action. Savings carry forward as the opening line of the next page. Extra credit is an optional strip below the capped tasks; each approved item enters the ledger with a short title or lesson note.
-- **Music practice stance.** *Practice is paid work.* Practice is a ledger line like any other task: "Practice, 20 min: $0.50", capped at once per day. Honest and simple, but it tests whether paying for practice cheapens it.
-- **Lock Screen.** One rectangular widget per kid: name, week balance, count of entries waiting. The inline widget shows the total waiting for a parent.
+- Praise the effort, not the kid's worth.
+- State limits plainly.
+- Never guilt.
+- Exclamation points are allowed, but at most one per screen.
+- Emoji don't appear in the interface text. Our own icons do that job.
 
-### `prototypes/02-week-board.html`: "The week board"
+| Moment | Say this | Not this |
+|---|---|---|
+| Kid opens station | "Hi Gaia! Here's your week." | "Welcome back, superstar!!! 🌟🌟" / "Account summary: Gaia" |
+| Logging a task | "Dishes done. Nice work." | "TASK COMPLETED +50 XP!" / "Transaction recorded." |
+| Waiting for review | "Waiting for a grown-up to check." | "Pending approval." / "Locked until a parent approves!" |
+| Weekly limit reached | "Dishes are full for this week. Thanks for all the help!" | "Limit reached. Cannot add." / "Max out other tasks to earn more!" |
+| No extra credit yet | *(nothing; the area stays quiet)* | "0 of 3 extra credit done" / "Don't forget your extra credit!" |
+| Extra credit: reading | "Finished a book? Tell us which one." | "Complete reading requirement." |
+| Extra credit: Feast Academy | "Feast Academy chapter done. That's real thinking." | "Homework module logged." |
+| Extra credit: Other | "Something else you're proud of?" | "Submit additional activity." |
+| Music: start | "Ready to play? Tap start when you are." | "Practice session initiated." |
+| Music: done today | "15 minutes on piano today. Sounds lovely." | "Daily goal achieved! Don't break your streak!" |
+| Music: missed yesterday | *(yesterday just shows as a blank dot)* | "You lost your 12-day streak 😢" |
+| Music: parent heard it | "Dad heard it: 'The left hand's getting smooth.'" | "Parent verification complete." |
+| Parent review | "Luca logged 3 things. Look them over?" | "3 items require action." |
+| Parent sends back | "Let's redo this one together: the towels need folding." | "Rejected." |
+| Weekly total | "This week: $6.50. Spend $4.00 · Save $2.00 · Give $0.50" | "Balance: 6.5" / "You're RICH!" |
+| Week wraps up | "New week! Tasks are fresh again." | "Week reset. Previous data archived." |
 
-- **Metaphor.** A household planning board on the fridge, as a grid: kids in rows, days of the week in columns.
-- **iPad layout.** A full-width landscape grid, readable from across the kitchen. Each cell holds that kid's slots for that day. Tapping a kid's name opens a stage sheet with their tasks, caps, and balance. Today's column is a tonal fill, not a stripe.
-- **Limits and rewards.** Caps are drawn as slot rows that span the week. A task with a cap of 5 shows five cells distributed across the days as they're used. The allowance is a fixed weekly base plus per-task pay, and the balance sits at the end of each row. Extra credit is logged from the kid's sheet and shows as a quiet plus mark on the day, with no empty slots.
-- **Music practice stance.** *Practice is not paid.* It gets its own row beneath each kid, separate from chores, and shows minutes per day against the teacher's goal. It never feeds the balance. This tests whether a visible, unpaid record is enough motivation on its own.
-- **Lock Screen.** A rectangular widget per kid showing seven small day cells for practice (filled, partial, or empty, with the shape carrying the meaning) and the balance as text. The circular widget shows today's practice ring.
+---
 
-### `prototypes/03-practice-room.html`: "The practice room"
+## 7. iPad Lock Screen architecture & reality check
 
-- **Metaphor.** A music stand. The app opens to the practice stand for whoever is up next. Chores and money are one tab away.
-- **iPad layout.** Portrait, made for a piano or music stand. The focal point is the 64 pt timer with the piece name in display type above it. Below are a metronome, a notes field with pencil tones (kid in `pencilBlue`, parent in `pencilRed`), and a log of the last seven sessions. The allowance ledger is a secondary tab.
-- **Limits and rewards.** Chores are identical to prototype 01 but secondary in layout. Tasks with reached caps collapse to a single "Full this week" line. Extra credit is a secondary section inside the Allowance tab, with notes in the same blue and red pencil tones.
-- **Music practice stance.** *Practice is a craft, heard and acknowledged.* Practice earns no money. Instead a parent marks a session "Heard" and can leave one written line. The reward is attention and a written record. The weekly view reads like a teacher's notebook: pieces, minutes, notes.
-- **Lock Screen.** A Live Activity while practicing (kid, piece, elapsed time, goal). When idle, a rectangular widget: "Ada: Minuet in G, 22 min today, heard". The circular widget shows a minutes ring and initial for each kid.
+What iPadOS **really** supports, and how we design around it:
 
-### `prototypes/04-kitchen-counter.html`: "The kitchen counter"
+- **Lock Screen widgets (iPadOS 17+).** Supported families are `accessoryCircular`, `accessoryRectangular` and `accessoryInline`. The system renders them in **vibrant (monochrome) mode**: our colors are replaced by the system's tinted translucency. **Kid splash colors will not show on the Lock Screen.** Identity has to come from shapes and text: the avatar glyph, the initial "G" / "L", filled versus open rings. Every Lock Screen mockup in the prototypes must be drawn in monochrome.
+  - Circular: one kid's practice ring plus their initial.
+  - Rectangular: "Gaia ✓ piano · Luca 10 of 20 min · 2 waiting".
+  - Inline: "2 things waiting for review".
+- **Home Screen widgets** can use full color (`systemSmall` / `systemMedium` / `systemLarge`). This is where the Sunny Day splashes appear outside the app.
+- **Widget refresh is budgeted.** WidgetKit timelines refresh roughly a few dozen times a day, at the system's discretion. The widget reads a shared App Group snapshot that the app writes on every change. It may also do a short fetch from the home server during a timeline reload. It is **glanceable, not real-time**. We show "as of 4:10" when freshness matters.
+- **Live Activities (iPad, iPadOS 17+)** appear on the Lock Screen. iPad has no Dynamic Island. We use exactly one: an active **practice timer**. It runs while a kid is practicing and ends when they stop. An activity can be active for up to about 8 hours and stays visible for a limited time after it ends. We don't run a permanent "family status" Live Activity. That would misuse the feature, and the system would end it anyway.
+- **Remote updates require APNs.** The home server cannot push to a Lock Screen widget or Live Activity directly on the LAN.
+  - **Local-only mode:** updates come from the app itself while it's running (Guided Access keeps it in the foreground) plus normal widget timeline reloads.
+  - **Optional relay mode:** the home server sends APNs pushes through an Apple developer key. It's opt-in and documented, and the server only sends minimal payloads (counts, not names or amounts where avoidable).
+- **No StandBy on iPad.** StandBy is iPhone-only. The always-on kitchen experience is **the app itself in Guided Access**: locked to Allowance, with Auto-Lock set to Never in the Guided Access options, and parent areas protected by a passcode or Face ID inside the app.
+- **Privacy on the Lock Screen.** Allowance amounts are hidden on the Lock Screen by default (shown as "$—"). Parents can turn them on. Counts and practice status are fine to show.
 
-- **Metaphor.** An always-on household station for Guided Access dock mode. It's built to be glanced at while walking past, and logging is fast.
-- **iPad layout.** Landscape with one column per kid (up to four), each headed by the name in its pigment with a 1px rule underneath. Each column shows, top to bottom: balance at 44 pt, today's practice status as words, and at most three task buttons at 52 pt. A parent corner, gated by passcode or Face ID, opens review as a float. Evening palette switches on at sunset.
-- **Limits and rewards.** Money is split at payout into three accounts set by the parents: Spend, Save, and Give. They are shown as three tabular figures, not as jar illustrations. Caps show as "2 of 3" beside each task button. When a cap fills, the button is replaced by the words "Full this week", not greyed out. Extra credit is a quiet trigger beside More tasks, so the 3 m view stays calm; approved items feed Spend, Save, and Give.
-- **Music practice stance.** *Practice is a household checkpoint.* It's a daily yes or no with minutes, and it gates nothing and pays nothing. Once practice is logged each day, the parent's weekly payout confirmation shows "Practiced 6 of 7 days" beside the amount. It's visible and fair, with no bonus attached.
-- **Lock Screen.** Built for when the iPad sleeps out of dock mode. The inline widget reads "3 of 4 practiced · 5 waiting". Rectangular widgets per kid show the Spend balance and practice status. The circular widget shows the count of items waiting for a parent.
+---
 
-### Evaluation across the four
+## 8. Design guardrails (what we keep out)
 
-Each prototype will be judged on:
+**Kept out:**
 
-- time to log a task (target: 2 taps, under 5 s),
-- time for a parent to review the week (target: under 60 s),
-- whether kitchen-distance reading works at 3 m,
-- whether Lock Screen content stays legible in monochrome,
-- which practice stance the family actually keeps using after two weeks.
+- Generic SaaS dashboards: purple-to-blue gradients, dark glassmorphism, stat-card grids, hero charts.
+- **Side-stripe accent bars** on cards or rows. Use a wash or an icon instead.
+- **Uppercase micro-kickers** ("TODAY'S TASKS") or any `text-transform: uppercase`.
+- **Nested card soup.** One surface level on the canvas, at most. Group with space and washes, not with boxes inside boxes.
+- **Manipulative patterns:** streak-loss guilt, "you'll lose…", countdown pressure, variable-reward loot boxes, fake XP or levels, confetti on every tap, sibling leaderboards or rankings, red badge counts aimed at kids.
+- **Empty obligation slots** for optional work.
+- Any text below **4.5:1**, any text on a bright fill other than `ink.strong`, and any meaning carried by color alone.
+- Stock "AI sparkle" glyphs used as decoration. Stock clip-art and 3D blob mascots. More than one display face. Any serif.
+- **Toddler puffiness:** chunky picture-book stickers, cartoon smiley faces, thick offset sticker shadows, blobby shapes, giant pills, stretched oval avatars, rubbery overshoot motion.
+
+**Welcomed:**
+
+- **Joyful color splashes** with meaning: kid washes, domain chips, a big sunshine coin for the weekly total.
+- **Refined geometry:** 8 / 12 / 16 / 20px corners, true circles, `999` only for small toggle chips and dots, airy whitespace and Charley Harper–style geometric craft shapes in empty areas.
+- **Sleek fine-line SVG icons:** one family, 1.75px stroke with a subtle tonal accent fill (a crisp geometric sun starburst for Gaia, a refined crescent-wave for Luca, notes, book, broom, coin, check, clock, heart for Give). No faces.
+- **Warm, small celebrations:** a check that draws in and settles into a meadow dot, a coin sliding into the Save jar, one 900ms moment when the practice goal is reached. Taps scale to .98 on `cubic-bezier(.2, .8, .2, 1)`. All of them respect Reduce Motion.
+- **Scandinavian stationery touches:** clean flat color blocks, precise layered geometric shapes on headers, paper-grain texture at ≤ 3% opacity on washes only.
+
+---
+
+## 9. Prototype exploration plan (4 distinct UI/UX directions)
+
+All four prototypes share these requirements:
+
+- Sunny Day tokens from §3–§4.
+- **Gaia** (coral, sun avatar) and **Luca** (sky, moon-wave avatar).
+- Capped tasks with visible "`n` of `max`" and a **Full for this week** state.
+- An optional **Extra credit** area (Reading a book · Feast Academy · Other) that stays quiet when nothing is logged.
+- The full **Parent view** (§9.1).
+- A **monochrome Lock Screen preview** panel showing the accessory widgets (and, where relevant, the practice Live Activity) as iPadOS would really render them.
+
+Each prototype tests a different **music practice stance**.
+
+### 9.1 Parent view (shared by every prototype)
+
+A dedicated, calm space for grown-ups, on white with `type.body` and no kid splashes beyond small avatars. It is gated lightly: passcode `1234` in prototypes, Face ID or the device passcode in production. It has four clear jobs:
+
+1. **Review queue.** Approve or gently send back waiting tasks, extra credit and music practice. For extra credit, parents set or edit the amount, especially on custom "Other" items.
+2. **Add & edit tasks.** Add a task (name, price, weekly cap, assigned to Gaia / Luca / both). Edit prices and weekly limits on existing tasks, edit each kid's daily practice minute goal, and archive or remove tasks.
+3. **Payouts: mark money as paid.** See what each kid is owed with its Spend / Save / Give split. Mark one kid's balance as **Paid**, which records a timestamped entry in a **Paid history** log, or wrap up and start a fresh week.
+4. **Settings.** Base weekly allowance, the Spend / Save / Give split, and the Lock Screen privacy toggle (show or hide dollar amounts, see §7).
+
+### `prototypes/01-passbook-ledger.html`: "The Allowance Book"
+
+- **Layout:** landscape split view. On the left, a sunny illustrated passbook for each kid: a coral or sky cloth-cover header with the avatar, then an open page of the week's entries as rows on white, each with its domain icon chip. On the right, a detail page for adding an entry or reviewing one.
+- **Money:** a running weekly total in `type.money-xl` with Spend/Save/Give pill chips underneath.
+- **Tasks:** rows show "Dishes · 50¢ · 3 of 5". When a task is full, its chip turns to `state.full` with a filled ring.
+- **Extra credit:** a mint "Extra pages" tab at the back of the book. Finished books get a small cover sketch and a title.
+- **Music stance: practice is paid work.** Each day's practice is a ledger entry like any task ("Piano · 20 min · 40¢"), with a weekly cap.
+- **Question it tests:** does paying for practice make kids feel proud and motivated, or does it make practice feel transactional?
+- **Lock Screen preview:** rectangular widget "G $6.50 · L $5.00" (amounts shown when the parent allows it), plus an inline widget for the waiting count.
+
+### `prototypes/02-week-board.html`: "The Fridge Board"
+
+- **Layout:** a landscape Mon–Sun grid, like a cheerful fridge chart. There is one row band per kid in their wash color with an Outfit name on the left. Days are columns. Task icons sit like round magnets in the cells, tap to add. Today's column gets a soft sunshine wash.
+- **Tasks:** a tray along the bottom holds task magnets with their remaining weekly count shown as dots. When a magnet runs out, it shows "Full for this week" and fades to `state.full`.
+- **Extra credit:** a separate small mint corner labeled "Extras this week". It is empty white when nothing is logged.
+- **Music stance: a separate unpaid minutes row.** Under each kid's band, a lilac row of minute bubbles for each day ("15", "20", blank). It never turns into money.
+- **Question it tests:** does keeping practice visible but unpaid, next to paid chores, read clearly to a 6-year-old?
+- **Lock Screen preview:** two circular widgets, one practice ring per kid with initials, plus a rectangular widget "Today: G ✓ piano · L 10 of 20 min".
+
+### `prototypes/03-practice-room.html`: "The Music Stand"
+
+- **Layout:** portrait. A bright, airy music stand takes most of the screen, with a lilac wash panel as the stand. It shows a huge soft tabular timer (`type.timer`), a round metronome dial with a gentle pulsing dot, and a note pad of colorful sticky notes. Kid notes ("hard part: bar 12") are in their own wash color. Parent notes are on white with an ink border.
+- **Music stance: unpaid craft, marked "Heard."** When a session ends, a parent can tap a **Heard** pill and leave a one-line note. Nothing turns into money, and a blank day is just a blank dot.
+- **Allowance:** one tab away. The tab bar has Music · Tasks · Money, and the Tasks and Money tabs are simple lists using the shared tokens. Extra credit lives in Tasks as a quiet mint section.
+- **Question it tests:** does making practice the centerpiece, with recognition instead of pay, feel like it honors the music?
+- **Lock Screen preview:** the practice **Live Activity** showing elapsed time, the kid's initial and a progress ring toward today's goal. Next to it is the accessory widget "Luca: heard today ✓".
+
+### `prototypes/04-kitchen-counter.html`: "The Kitchen Counter"
+
+- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, icon plus name plus "2 of 5"), then a daily practice checkpoint, then the week's coin total with Spend/Save/Give jars at the bottom.
+- **Extra credit:** a quiet "Extras" pill per kid. Tapping it opens a bottom sheet with three big choices (Read a book · Feast Academy · Something else). The pill has no count and no badge when nothing has been logged.
+- **Music stance: an unpaid daily checkpoint.** One round lilac button, "Practiced today?" It presses smoothly into a check and then shows "Waiting for a grown-up" until a parent confirms it. It resets each morning with no history of guilt.
+- **Parent access:** a small lock icon in the corner opens the Parent view (§9.1) after Face ID or a passcode.
+- **Cozy Evening:** switches on automatically after a parent-chosen time and dims the station for the evening.
+- **Question it tests:** can both kids use a shared station side by side, at a glance, with no reading required?
+- **Lock Screen preview:** a rectangular widget "Gaia ✓ · Luca — · 3 waiting", an inline widget, and a note in the preview that this station mostly lives in Guided Access rather than on the Lock Screen.
+
+**How the four will be compared:** run with the kids, not only the parents.
+
+- Can Gaia and Luca each find their own column and log a task without help?
+- Do they understand "Full for this week"?
+- Does extra credit feel like a bonus rather than homework?
+- Which practice stance do the kids and parents prefer after one real week?
