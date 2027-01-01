@@ -1,6 +1,6 @@
 # Allowance Design
 
-This document sets the design direction for **Allowance** (`jacklionheart/allowance`). It says what the app is for, which visual vocabulary is allowed, how the colors pass contrast checks, how it should sound, what iPadOS really allows on the Lock Screen, and how the four prototypes differ.
+This document sets the design direction for **Allowance** (`jacklionheart/allowance`). It says what the app is for, which visual vocabulary is allowed, how the colors pass contrast checks, how it should sound, what iPadOS really allows on the Lock Screen, and how the synthesized design (`index.html`) fits together.
 
 The look is **Sunny Day**: a crisp white page with warm, joyful splashes of color, airy whitespace, crisp refined shapes and clean, friendly type. Picture a sleek modern kids' studio: Scandinavian stationery meets Charley Harper geometric craft. Vibrant, purposeful color on clean white, with zero toddler or cartoon puffiness. **Cozy Evening** is an optional dim mode for bedtime. Sunny Day is always the default and the hero.
 
@@ -15,7 +15,7 @@ It does five jobs:
 1. **Family bank account.** Each kid has a **running credit balance** (e.g., Gaia `$18.50`, Luca `$14.00`), like a family bank account. No physical cash changes hands. Approved tasks and approved extra credit **add** to the balance, which carries over week to week and keeps growing. When a kid wants something (a LEGO set, a book, ice cream), they ask a parent. The parent buys it and **deducts the cost** in Parent view → Bank, which records a dated purchase such as `-$6.50 · Sketchbook`. Parents can also add an optional deposit (birthday money, a base allowance). Money is always shown exactly, in tabular numerals.
 2. **Capped household tasks.** Each task has a value and a **weekly limit** ("Unload the dishwasher, 50¢, up to 5 times a week"). Weekly limits **reset each Monday**: every task's dots start fresh, while each kid's bank credit stays. Once a task hits its limit it shows as **Full for this week**. This is a calm, positive state, not an error. Limits stop kids from grinding one task and keep the family budget predictable.
 3. **Optional extra credit.** This covers things like **reading a book**, **Feast Academy homework**, or a parent-defined **Other**. Extra credit is always optional. There are no empty slots, no "0 of 3 done" and no missing-it warnings. When nothing is logged, the area is simply quiet.
-4. **Daily music practice.** Each kid has their own instrument and daily goal. Each prototype tests a different idea of how practice relates to money (see §9).
+4. **Daily music practice.** Each kid has their own instrument and daily goal. Parents choose whether practice is paid work or unpaid and marked **Heard** (see §9).
 5. **Lock Screen glanceability.** A parent or kid should be able to see today's state without unlocking the iPad: whose practice is done, what's waiting for review, each kid's credit balance. This has to stay within what iPadOS actually supports (see §7).
 
 **Built for a 5- and a 7-year-old.** Luca is 5 and an early reader or not yet reading. Gaia is 7 and reads at a first- or second-grade level. The kid-facing screen is designed for them, not for parents. The kid screen shows pictures, dots and one number. Sentences, Bank history, math and settings belong in **Parent view** (§9.1). This rule overrides any other guidance about the kid screen (see §2, principle 1).
@@ -278,7 +278,7 @@ Rules:
 
 What iPadOS **really** supports, and how we design around it:
 
-- **Lock Screen widgets (iPadOS 17+).** Supported families are `accessoryCircular`, `accessoryRectangular` and `accessoryInline`. The system renders them in **vibrant (monochrome) mode**: our colors are replaced by the system's tinted translucency. **Kid splash colors will not show on the Lock Screen.** Identity has to come from shapes and text: the avatar glyph, the initial "G" / "L", filled versus open rings. Every Lock Screen mockup in the prototypes must be drawn in monochrome.
+- **Lock Screen widgets (iPadOS 17+).** Supported families are `accessoryCircular`, `accessoryRectangular` and `accessoryInline`. The system renders them in **vibrant (monochrome) mode**: our colors are replaced by the system's tinted translucency. **Kid splash colors will not show on the Lock Screen.** Identity has to come from shapes and text: the avatar glyph, the initial "G" / "L", filled versus open rings. Every Lock Screen mockup in `index.html` must be drawn in monochrome.
   - Circular: one kid's practice ring plus their initial.
   - Rectangular: "Gaia ✓ piano · Luca 10 of 20 min · 2 waiting".
   - Inline: "2 things waiting for review".
@@ -290,6 +290,31 @@ What iPadOS **really** supports, and how we design around it:
   - **Optional relay mode:** the home server sends APNs pushes through an Apple developer key. It's opt-in and documented, and the server only sends minimal payloads (counts, not names or amounts where avoidable).
 - **No StandBy on iPad.** StandBy is iPhone-only. The always-on kitchen experience is **the app itself in Guided Access**: locked to Allowance, with Auto-Lock set to Never in the Guided Access options, and parent areas protected by a passcode or Face ID inside the app.
 - **Privacy on the Lock Screen.** Allowance amounts are hidden on the Lock Screen by default (shown as "$—"). Parents can turn them on. Counts and practice status are fine to show.
+
+### 7.1 Goal Picker: TCGplayer Pokémon cards & Amazon toys
+
+**Kid experience (ages 5 and 7)**
+
+- **Pick goal.** A kid taps `Pick goal` on their Goal Card and chooses one of three tiles: **Pokémon cards** (priced from TCGplayer), **Toys** (Amazon) or **Other goals** (art supplies, books, or a custom item a parent adds).
+- **Toys.** A picture grid of parent-curated Amazon picks (e.g. a LEGO set, a plush), each with its photo, a 1–2 word name and one price. Parents add picks in Parent view by pasting an Amazon link or entering a custom toy (name, price, optional photo).
+- **Browse without spelling.** A 5-year-old can't always spell "Charizard", so the Pokémon browser leads with **visual type filters**: Fire, Electric, Water, Psychic, Grass and Colorless, each an icon plus a one-word label. Search is there too. Each result shows crisp card art, the card name and **one clear price**. This is the one kid screen that shows a price, because the price is the goal; it reads as a single number, never a price range or a condition code.
+- **Condition preference (default: Lightly Played).** In Parent view, parents set a default card condition per kid: `NM`, `LP` or `MP`. The default is **LP** so cards stay affordable. Kids never see condition codes; the price they see already reflects the condition chosen for them.
+- **Up next.** A kid can queue 1–3 cards, toys or custom goals on an `Up next` wishlist shelf beneath the active goal.
+- **Buy goal & deduct.** When a kid's bank credit reaches the goal price, Parent view → Bank shows a one-tap **Buy goal & deduct** action. It deducts the cost, records the purchase in Bank history (e.g. `-$4.25 · Pikachu (LP)`) and promotes the first `Up next` item to the active goal.
+
+**TCGplayer API reality check (home server)**
+
+- **Direct TCGplayer API.** Condition-specific prices (`NM`, `LP`, `MP`, `HP`, `DMG`) are keyed by **SKU** (product × condition × printing × language). New developer API keys are gated and restricted, so we can't assume we'll get access.
+- **Free art and metadata: `pokemontcg.io` and `tcgcsv.com`.** Both give free card search, set info and daily aggregate TCGplayer `marketPrice`. `pokemontcg.io` also serves high-res card art from `images.pokemontcg.io`. Neither gives SKU-level prices, so **neither can tell an `LP` price from an `NM` price**. If we use only these sources, the "LP price" is really a market price, and the UI must not claim it is condition-specific.
+- **Condition-specific (`LP`) pricing.** True Lightly Played prices need a condition-aware aggregator API (**JustTCG** or **TCGAPIs**, both with paid tiers and rate limits) or direct TCGplayer SKU endpoints if we're approved.
+- **Home server role.** The home server caches card art and a **daily** price snapshot locally. The iPad never calls these APIs directly. Prices are "as of" that day's snapshot, not live.
+- **Parent confirms the real price.** The listed price is an estimate. Before deducting, **Buy goal & deduct** lets the parent confirm or override the actual checkout total, including shipping and tax. Bank history records the amount actually paid.
+
+**Amazon API reality check (home server)**
+
+- **Product Advertising API is gated.** It requires an active Amazon Associates account with qualifying sales, and access lapses without them. A family home server can't count on it.
+- **Simplest reliable path: paste a link.** A parent pastes an Amazon URL; the home server reads the page title, image and price **once, on add**, and caches them locally. If the read fails (Amazon often blocks automated fetches), the parent enters the name and price by hand. There is no ongoing scraping or price tracking.
+- **Price is a snapshot.** The cached price is "as of" the day it was added. As with cards, the parent confirms the real checkout total in **Buy goal & deduct**.
 
 ---
 
@@ -317,70 +342,33 @@ What iPadOS **really** supports, and how we design around it:
 
 ---
 
-## 9. Prototype exploration plan (4 distinct UI/UX directions)
+## 9. Synthesized design (`index.html`)
 
-All four prototypes share these requirements:
+The four exploratory prototypes (Allowance Book, Fridge Board, Goal Shelf, Kitchen Counter) live in git history. They converge into one design, `index.html`:
 
-- Sunny Day tokens from §3–§4.
-- **Gaia** (coral, sun avatar) and **Luca** (sky, moon-wave avatar).
-- **The kid-screen rule from §2.1:** 1–2 word labels, an icon plus countable dots (`● ● ● ○ ○`), one big credit balance per kid, no sentences and quiet chrome. Prices, `n of max` counts, purchases and Bank history appear only in Parent view.
-- The **bank model** (§1): approvals add to a running credit balance, parents deduct purchases, and task dots reset each Monday while credit stays.
-- Capped tasks whose dots fill in and then settle into **All done**. Parent view calls this "Full for this week".
-- An optional **Extra credit** area (`Read a book` · `Feast Academy` · `Other`) that stays quiet when nothing is logged.
-- The full **Parent view** (§9.1).
-- A **monochrome Lock Screen preview** panel showing the accessory widgets (and, where relevant, the practice Live Activity) as iPadOS would really render them.
+- **Layout (from 01, the Allowance Book):** landscape split view. A calm **left kid rail** holds Gaia (coral, sun avatar) and Luca (sky, moon-wave avatar), each with their name and bank credit. Tapping a kid opens their book on the **open white right stage**. Parent view, Lock Screen preview and theme controls are small, quiet chrome.
+- **The kid's book (right stage), top to bottom:**
+  1. **Bank credit:** one big number in `type.money-xl` (`$18.50`). Nothing beside it.
+  2. **Goal card (from 03):** a picture of the active goal and a smooth progress bar filled by their credit. `Pick goal` opens the Goal Picker (§7.1): **Pokémon cards** (TCGplayer, default `LP`), **Toys** (curated Amazon picks) or **Other**. Below it, an `Up next` shelf of 1–3 queued items.
+  3. **Jobs:** capped tasks as big icon + 1–2 word label + countable dots (`● ● ● ○ ○`), settling into `All done`. Zero sentences.
+  4. **Extras:** a quiet mint area (`Read a book` · `Feast Academy` · `Other`) with no empty slots.
+  5. **Music:** one lilac check-in tap per day; no stopwatch or metronome. A parent setting makes it either **paid** (earns credit on approval, with a weekly cap) or **unpaid and marked Heard** (a grown-up taps Heard and can add a warm one-liner).
+- **Bank model (§1):** approvals add to a running credit balance and parents deduct purchases. No physical cash, no Spend/Save/Give split. Task dots reset each Monday; credit stays.
+- **Kid-screen rule (§2.1):** prices appear only on goals. `n of max` counts, purchases and Bank history live in Parent view.
+- **Lock Screen preview:** a monochrome panel with the accessory widgets (rectangular "G $18.50 · L $14.00" when amounts are allowed, otherwise "$—"; an inline waiting count) and the practice Live Activity, as iPadOS really renders them.
 
-Each prototype tests a different **music practice stance**.
+### 9.1 Parent view
 
-### 9.1 Parent view (shared by every prototype)
+A calm space for grown-ups, on white with `type.body` and no kid splashes beyond small avatars. It is gated lightly: passcode `1234` in the prototype, Face ID or the device passcode in production. Four tabs:
 
-A dedicated, calm space for grown-ups, on white with `type.body` and no kid splashes beyond small avatars. It is gated lightly: passcode `1234` in prototypes, Face ID or the device passcode in production. It has four clear jobs:
+1. **Review.** Approve or gently send back waiting tasks, extra credit and music. Each approval adds its value to the kid's credit. Parents set or edit extra-credit amounts (especially "Other") and tap **Heard** on unpaid practice.
+2. **Tasks & goals.** Add, edit, archive or remove tasks (name, price, weekly cap, assigned to Gaia / Luca / both); edit each kid's practice goal; set each kid's active goal and `Up next`; add toy picks by pasting an Amazon link or entering a custom toy.
+3. **Bank.** See each kid's credit. **Deduct a purchase** (amount plus short note, recorded as `-$6.50 · Sketchbook`), **Buy goal & deduct** (confirm the real checkout total, then promote `Up next`), optionally **add credit** (birthday money, base allowance), and view the dated **Bank history**. **Start a fresh week** resets only the task dots; credit stays.
+4. **Settings.** Default Pokémon card condition per kid (`LP` default, `NM`, `MP`); music practice **paid** vs **unpaid (Heard)**; optional automatic base allowance deposit; Lock Screen amounts privacy (show or hide dollar amounts, see §7).
 
-1. **Review queue.** Approve or gently send back waiting tasks, extra credit and music practice. Each approval adds its value to the kid's credit balance. For extra credit, parents set or edit the amount, especially on custom "Other" items.
-2. **Add & edit tasks.** Add a task (name, price, weekly cap, assigned to Gaia / Luca / both). Edit prices and weekly limits on existing tasks, edit each kid's daily practice minute goal, and archive or remove tasks.
-3. **Bank: deduct purchases & history.** See Gaia's and Luca's credit balances. **Deduct a purchase** from one kid's credit (amount plus a short note, recorded as `-$6.50 · Sketchbook`), optionally **add credit** (birthday money, base allowance), and view the dated **Bank history** of earnings, purchases and deposits. **Start a fresh week** resets only the weekly task dots; every kid's credit stays.
-4. **Settings.** An optional automatic base allowance deposit, and the Lock Screen privacy toggle (show or hide dollar amounts, see §7).
+**How we'll test it:** with the kids, not only the parents.
 
-### `prototypes/01-passbook-ledger.html`: "The Allowance Book"
-
-- **Layout:** landscape split view. On the left, a sunny illustrated passbook for each kid: a coral or sky cloth-cover header with the avatar, then an open page of the week's entries as rows on white, each with its domain icon chip. On the right, a detail page for adding an entry or reviewing one.
-- **Money:** one credit balance in `type.money-xl`. Bank history is behind `See more` and in Parent view.
-- **Tasks:** rows show an icon, `Dishes` and `● ● ● ○ ○`. Prices show only in Parent view. When a task is full, its chip turns to `state.full` with a filled ring and `All done`.
-- **Extra credit:** a mint "Extra pages" tab at the back of the book. Finished books get a small cover sketch and a title.
-- **Music stance: practice is paid work.** The kid page shows a `Music` row with dots. In Parent view, each day's practice is a ledger entry ("Piano · 20 min · 40¢") with a weekly cap.
-- **Question it tests:** does paying for practice make kids feel proud and motivated, or does it make practice feel transactional?
-- **Lock Screen preview:** rectangular widget "G $6.50 · L $5.00" (amounts shown when the parent allows it), plus an inline widget for the waiting count.
-
-### `prototypes/02-week-board.html`: "The Fridge Board"
-
-- **Layout:** a landscape Mon–Sun grid, like a cheerful fridge chart. There is one row band per kid in their wash color with an Outfit name on the left. Days are columns. Task icons sit like round magnets in the cells, tap to add. Today's column gets a soft sunshine wash.
-- **Tasks:** a tray along the bottom holds task magnets with their remaining weekly count shown as dots. When a magnet runs out, it shows "Full for this week" and fades to `state.full`.
-- **Extra credit:** a separate small mint corner labeled `Extras`. It is empty white when nothing is logged.
-- **Music stance: a separate unpaid practice row.** Under each kid's band is a lilac row with one dot per day: filled for played, open for not yet. Minutes show only in Parent view. It never turns into money.
-- **Question it tests:** does keeping practice visible but unpaid, next to paid chores, read clearly to a 5-year-old and a 7-year-old?
-- **Lock Screen preview:** two circular widgets, one practice ring per kid with initials, plus a rectangular widget "Today: G ✓ piano · L 10 of 20 min".
-
-### `prototypes/03-goal-shelf.html`: "The Goal Shelf"
-
-- **Layout:** portrait iPad. Bank credit and tangible goals sit front and center on crisp white. A Gaia / Luca switcher sits at the top, followed by the kid's active **Goal** hero (e.g., Gaia's `$18.50` credit toward a `$25.00` watercolor set; Luca's `$14.00` toward a `$30.00` LEGO Space Rover) shown as a picture of the goal and a smooth progress bar filled by their credit. When a kid is ready, a parent buys it and deducts it in Parent view → Bank. Below sit capped tasks (a sunshine icon, a 1–2 word label, countable dots and `All done`), a quiet mint `Extras` shelf (`Read a book`, `Feast Academy`, `Other`, with no empty slots) and a lightweight lilac `Music` check-in.
-- **Music stance: unpaid craft, marked "Heard" — without becoming a practice app.** No stopwatch, no metronome, no piece switcher (that belongs in Kata). A kid simply taps `Music` to check off today, with nothing to type. Minutes and notes are optional and are logged in Parent view; in Parent view a grown-up taps **Heard** and can add a warm one-line response. Blank days are just calm open dots.
-- **Parent view:** 4 tabs — **Review** (approve tasks/extra credit, mark music Heard), **Tasks & goals** (add/edit/remove tasks, set prices & weekly caps, and edit/add each kid's goal target), **Bank** (deduct purchases, optionally add credit, Bank history, start a fresh week), and **Settings** (Lock Screen amounts toggle).
-- **Question it tests:** does tying bank credit directly to a concrete goal (while keeping music practice a lightweight daily check-in) feel more motivating and natural than a ledger or week grid?
-- **Lock Screen preview:** portrait monochrome iPadOS widgets — two circular goal/practice rings for `G` and `L`, plus rectangular widgets showing today's practice status, goal progress, and waiting count.
-
-### `prototypes/04-kitchen-counter.html`: "The Kitchen Counter"
-
-- **Layout:** landscape, always on, a Guided Access station. Two tall columns: Gaia on the left on a coral wash header, Luca on the right on a sky wash header. Each column has a `type.hero` name, then 3–5 huge soft task buttons (72px tall or more, each with an icon, a 1–2 word label and countable dots), then a daily `Music` checkpoint, then one big credit balance at the bottom. Purchases and Bank history are in Parent view.
-- **Extra credit:** a quiet `Extras` button per kid. Tapping it opens a bottom sheet with three big choices (`Read a book` · `Feast Academy` · `Other`). The button has no count and no badge when nothing has been logged.
-- **Music stance: an unpaid daily checkpoint.** One round lilac `Music` button. It presses smoothly into a check and then shows a small clock, meaning it's waiting for a grown-up, until a parent confirms it. It resets each morning with no history of guilt.
-- **Parent access:** a small lock icon in the corner opens the Parent view (§9.1) after Face ID or a passcode.
-- **Cozy Evening:** switches on automatically after a parent-chosen time and dims the station for the evening.
-- **Question it tests:** can both kids use a shared station side by side, at a glance, with no reading required?
-- **Lock Screen preview:** a rectangular widget "Gaia ✓ · Luca — · 3 waiting", an inline widget, and a note in the preview that this station mostly lives in Guided Access rather than on the Lock Screen.
-
-**How the four will be compared:** run with the kids, not only the parents.
-
-- Can Gaia and Luca each find their own column and log a task without help?
+- Can Gaia and Luca each find themselves in the rail and log a task without help?
 - Can Luca (5) count the dots to see what's left, and does Gaia (7) understand `All done`?
-- Does extra credit feel like a bonus rather than homework?
-- Which practice stance do the kids and parents prefer after one real week?
+- Does the goal card make credit feel concrete, and does extra credit feel like a bonus rather than homework?
+- After a real week, does paid or Heard music practice suit the family better?

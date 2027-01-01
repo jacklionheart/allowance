@@ -1,575 +1,829 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="sunny">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Allowance — Sunny Day Prototypes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root,
-    [data-theme="sunny"] {
-      --canvas-white: #FFFFFF;
-      --canvas-desk: #FAF9F6;
-      --canvas-line: #ECE8E2;
-      --ink-strong: #252329;
-      --ink-soft: #5F5B66;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allowance · Heart Family</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#FFFFFF;--desk:#FAF9F6;--line:#ECE8E2;--ink:#252329;--soft:#5F5B66;
+  --coral:#FF7850;--coral-wash:#FFE8E0;--coral-ink:#A02810;
+  --sky:#48A8F0;--sky-wash:#E0F0FF;--sky-ink:#1050A0;
+  --sun:#FFE048;--sun-wash:#FFF8D0;--sun-ink:#706000;
+  --lilac:#B098F0;--lilac-wash:#F0E8FF;--lilac-ink:#6038B0;
+  --mint:#40C8B0;--mint-wash:#D8F8F0;--mint-ink:#106860;
+  --berry:#F070B0;--berry-wash:#FFE0F0;--berry-ink:#A01860;
+  --done-wash:#E0F8E8;--done-ink:#186830;--meadow:#58C878;
+  --wait-wash:#FFF0C8;--wait-ink:#805000;
+  --full-wash:#F0F0F0;--full-ink:#5F5B66;
+  --nudge-wash:#FFE0D8;--nudge-ink:#A02810;
+  --shadow-soft:0 1px 2px rgba(60,40,20,.06),0 4px 12px rgba(60,40,20,.06);
+  --shadow-lift:0 2px 4px rgba(60,40,20,.08),0 10px 24px rgba(60,40,20,.10);
+  --shadow-press:inset 0 2px 0 rgba(60,40,20,.08);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --display:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;
+  --ui:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+body.evening{
+  --white:#302820;--desk:#201810;--line:#46392C;--ink:#F8F0E0;--soft:#C8B8A8;
+  --coral:#FF9878;--coral-wash:#46302A;--coral-ink:#FF9878;
+  --sky:#88C8F8;--sky-wash:#263646;--sky-ink:#88C8F8;
+  --sun:#F0D060;--sun-wash:#3E3620;--sun-ink:#F0D878;
+  --lilac:#C8B8F8;--lilac-wash:#383048;--lilac-ink:#C8B8F8;
+  --mint:#70D8C0;--mint-wash:#203C36;--mint-ink:#80E0C8;
+  --berry:#F898C8;--berry-wash:#462838;--berry-ink:#F8A8D0;
+  --done-wash:#24402C;--done-ink:#90E0A8;--meadow:#78D890;
+  --wait-wash:#46391E;--wait-ink:#F0C870;
+  --full-wash:#3A322A;--full-ink:#C8B8A8;
+  --nudge-wash:#4A2C24;--nudge-ink:#FF9878;
+  --shadow-soft:0 1px 2px rgba(0,0,0,.2),0 4px 12px rgba(0,0,0,.2);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font:400 17px/24px var(--ui);-webkit-font-smoothing:antialiased;transition:background 320ms var(--ease),color 320ms var(--ease)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}
+button{transition:transform 120ms var(--ease),background 220ms var(--ease),box-shadow 220ms var(--ease)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i .a{fill:currentColor;fill-opacity:.2}
+:focus-visible{outline:2px solid var(--sky-ink);outline-offset:2px}
 
-      --coral-fill: #FF7850;
-      --coral-wash: #FFE8E0;
-      --coral-ink: #A02810;
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:268px 1fr;gap:16px;min-height:100vh;padding:16px;max-width:1400px;margin:0 auto}
+.rail{position:sticky;top:16px;height:calc(100vh - 32px);min-height:560px;display:flex;flex-direction:column;gap:16px;padding:8px 4px}
+.mark{display:flex;align-items:center;gap:12px;padding:8px 8px 12px}
+.mark-glyph{width:40px;height:40px;border-radius:12px;background:var(--white);box-shadow:var(--shadow-soft);display:grid;place-items:center;color:var(--berry-ink)}
+.mark b{display:block;font:600 22px/28px var(--display);letter-spacing:-.01em}
+.mark span{font:500 14px/20px var(--ui);color:var(--soft)}
+.covers{display:flex;flex-direction:column;gap:12px}
+.cover{display:flex;align-items:center;gap:16px;padding:16px;border-radius:20px;text-align:left;min-height:96px;border:2px solid transparent;position:relative;overflow:hidden}
+.cover.gaia{background:var(--coral-wash)}
+.cover.luca{background:var(--sky-wash)}
+.cover.on{background:var(--white);box-shadow:var(--shadow-lift)}
+.cover.gaia.on{border-color:var(--coral)}
+.cover.luca.on{border-color:var(--sky)}
+.cover .nm{font:600 28px/34px var(--display);letter-spacing:-.01em}
+.cover.gaia .nm{color:var(--coral-ink)}
+.cover.luca .nm{color:var(--sky-ink)}
+.cover .cr{font:700 20px/28px var(--ui)}
+.emb{width:52px;height:52px;flex:none;border-radius:50%}
+.rail-bottom{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qbtn{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;font:600 15px/20px var(--ui);color:var(--soft);text-align:left}
+.qbtn:hover{background:var(--white)}
+.qbtn svg.i{width:20px;height:20px}
+.qbtn.wide{grid-column:1/-1;background:var(--white);box-shadow:var(--shadow-soft);color:var(--ink)}
+.badge{margin-left:auto;min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--wait-wash);color:var(--wait-ink);font:700 14px/24px var(--ui);text-align:center}
 
-      --sky-fill: #48A8F0;
-      --sky-wash: #E0F0FF;
-      --sky-ink: #1050A0;
+.stage{background:var(--white);border-radius:20px;box-shadow:var(--shadow-soft);overflow:hidden;min-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.khead{display:flex;gap:24px;align-items:stretch;padding:24px;position:relative;overflow:hidden}
+.khead.gaia{background:var(--coral-wash)}
+.khead.luca{background:var(--sky-wash)}
+.khead .deco{position:absolute;right:-40px;bottom:-60px;opacity:.5;pointer-events:none}
+.kid-id{display:flex;align-items:center;gap:20px;flex:1;min-width:0;position:relative}
+.kid-id .emb{width:72px;height:72px}
+.kid-id h1{font:600 56px/60px var(--display);letter-spacing:-.01em}
+.khead.gaia h1{color:var(--coral-ink)}
+.khead.luca h1{color:var(--sky-ink)}
+.bank{display:flex;align-items:center;gap:12px;margin-top:4px}
+.bank .coin{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:#252329}
+.bank .amt{font:700 56px/60px var(--ui)}
+.goalcard{position:relative;width:420px;flex:none;background:var(--white);border-radius:16px;box-shadow:var(--shadow-soft);padding:16px;display:flex;gap:16px;align-items:center;text-align:left}
+.goalcard .art{width:72px;height:100px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+.goalcard .art img{width:100%;height:100%;object-fit:contain}
+.goalcard .body{flex:1;min-width:0}
+.goalcard .gt{font:600 22px/28px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalcard .gs{font:500 14px/20px var(--ui);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalcard .gp{font:600 15px/20px var(--ui);margin:8px 0 6px}
+.bar{display:flex;gap:3px;height:14px}
+.bar i{flex:1;border-radius:3px;background:var(--line);transition:background 320ms var(--ease)}
+.bar.coral i.f{background:var(--coral)}
+.bar.sky i.f{background:var(--sky)}
+.goalrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font:600 14px/20px var(--ui)}
+.chip svg.i{width:16px;height:16px}
+.chip.ready{background:var(--done-wash);color:var(--done-ink)}
+.chip.wait{background:var(--wait-wash);color:var(--wait-ink)}
+.chip.full{background:var(--full-wash);color:var(--full-ink)}
+.chip.mint{background:var(--mint-wash);color:var(--mint-ink)}
+.pickbtn{margin-left:auto;height:36px;padding:0 14px;border-radius:12px;background:var(--desk);font:600 15px/20px var(--ui);color:var(--ink);border:1px solid var(--line)}
 
-      --chores-fill: #FFE048;
-      --chores-wash: #FFF8D0;
-      --chores-ink: #706000;
+.tabs{display:flex;gap:8px;padding:12px 24px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{min-height:48px;padding:0 20px;border-radius:12px;display:flex;align-items:center;gap:8px;font:600 17px/24px var(--ui);color:var(--soft)}
+.tab.on{background:var(--desk);color:var(--ink);box-shadow:var(--shadow-press)}
+.tab .dot{width:10px;height:10px;border-radius:50%}
+.content{padding:24px;flex:1}
 
-      --music-fill: #B098F0;
-      --music-wash: #F0E8FF;
-      --music-ink: #6038B0;
+/* jobs */
+.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.job{display:flex;align-items:center;gap:20px;padding:20px;border-radius:20px;background:var(--desk);text-align:left;min-height:128px;border:1px solid var(--line)}
+.job .ic{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;flex:none}
+.job .ic svg.i{width:40px;height:40px}
+.job .ic.chores{background:var(--sun-wash);color:var(--sun-ink)}
+.job .ic.music{background:var(--lilac-wash);color:var(--lilac-ink)}
+.job .jn{font:700 22px/28px var(--ui)}
+.job .jp{font:600 15px/20px var(--ui);color:var(--soft);margin-left:8px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--kid);display:block}
+.dots i.f{background:var(--kid)}
+.dots i.h{background:linear-gradient(90deg,var(--kid) 50%,transparent 50%)}
+.job.full{background:var(--full-wash)}
+.job.full .alldone{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 17px/24px var(--ui);color:var(--done-ink)}
 
-      --extra-fill: #40C8B0;
-      --extra-wash: #D8F8F0;
-      --extra-ink: #106860;
+/* goals */
+.subbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.pill{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);font:600 15px/20px var(--ui);display:inline-flex;align-items:center;gap:8px;background:var(--white)}
+.pill.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.pill .n{min-width:22px;height:22px;border-radius:999px;background:var(--berry-wash);color:var(--berry-ink);font:700 14px/22px var(--ui);text-align:center;padding:0 6px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:12px;background:var(--desk);border:1px solid var(--line)}
+.search input{flex:1;border:0;background:transparent;font:500 17px/24px var(--ui);outline:none;min-width:0}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;font:600 15px/20px var(--ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--desk);border:1px solid var(--line)}
+.btn svg.i{width:20px;height:20px}
+.btn.primary{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.btn.good{background:var(--done-wash);color:var(--done-ink);border-color:transparent}
+.btn.soft{background:transparent;border-color:transparent;color:var(--soft)}
+.btn:disabled{opacity:.5;cursor:default}
+.types{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.type{height:44px;padding:0 14px 0 10px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font:600 15px/20px var(--ui);border:1px solid var(--line);background:var(--white);min-width:48px}
+.type .sw{width:18px;height:18px;border-radius:50%}
+.type.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.conds{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.cond{height:36px;min-width:52px;padding:0 12px;border-radius:999px;font:700 14px/20px var(--ui);border:1px solid var(--line)}
+.cond.on{background:var(--sun);color:#252329;border-color:var(--sun)}
+.conds .lbl{font:500 14px/20px var(--ui);color:var(--soft);margin-left:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.pcard{text-align:left;border-radius:16px;padding:10px;background:var(--desk);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pcard .img{aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--line)}
+.pcard .img img,.pcard .img svg{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pn{font:600 15px/20px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pp{font:700 20px/28px var(--ui)}
+.pcard.active{border-color:var(--kid);box-shadow:inset 0 0 0 1px var(--kid)}
+.note{font:500 14px/20px var(--ui);color:var(--soft)}
+.sec-t{font:500 28px/34px var(--display);margin:8px 0 16px}
+.toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.toy{text-align:left;border-radius:16px;padding:12px;background:var(--desk);border:1px solid var(--line)}
+.toy .tart{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.toy .tart svg{width:70%;height:70%}
+.form{display:grid;grid-template-columns:2fr 1fr auto auto;gap:12px;align-items:end;padding:20px;border-radius:16px;background:var(--desk);margin-top:24px}
+.form h3{grid-column:1/-1;font:500 22px/28px var(--display)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font:600 14px/20px var(--ui);color:var(--soft)}
+.field input,.field select{height:48px;border-radius:8px;border:1px solid var(--line);background:var(--white);padding:0 12px;font:500 17px/24px var(--ui);outline:none;min-width:0}
+.list{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:12px;background:var(--desk)}
+.row .rt{flex:1;min-width:0}
+.row .rt b{display:block;font:600 17px/24px var(--ui)}
+.row .rt span{font:500 14px/20px var(--ui);color:var(--soft)}
+.thumb{width:48px;height:64px;border-radius:6px;overflow:hidden;flex:none;display:grid;place-items:center}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:cover}
+.empty{padding:40px 20px;text-align:center;color:var(--soft);font:500 17px/24px var(--ui)}
 
-      --money-fill: #F070B0;
-      --money-wash: #FFE0F0;
-      --money-ink: #A01860;
+/* extras */
+.xbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.xbtn{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:24px;border-radius:20px;background:var(--mint-wash);color:var(--mint-ink);min-height:160px;text-align:left}
+.xbtn svg.i{width:44px;height:44px}
+.xbtn b{font:700 22px/28px var(--ui)}
+.amt-pos{color:var(--done-ink);font:700 17px/24px var(--ui)}
+.amt-neg{color:var(--berry-ink);font:700 17px/24px var(--ui)}
 
-      --shadow-soft: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 12px rgba(60, 40, 20, .06);
-      --shadow-lift: 0 2px 4px rgba(60, 40, 20, .08), 0 10px 24px rgba(60, 40, 20, .10);
-    }
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(37,35,41,.32);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;animation:fade 220ms var(--ease)}
+.sheet{background:var(--white);border-radius:20px;box-shadow:var(--shadow-lift);width:min(620px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:24px;animation:rise 320ms var(--ease)}
+.sheet h2{font:600 28px/34px var(--display);margin-bottom:4px}
+.sheet .x{float:right;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--desk)}
+.detail{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-top:16px}
+.detail .big{border-radius:12px;overflow:hidden;aspect-ratio:63/88;background:var(--line);display:grid;place-items:center}
+.detail .big img,.detail .big svg{width:100%;height:100%;object-fit:cover}
+.detail .price{font:700 64px/68px var(--ui);margin:12px 0 8px}
+.togo{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;font:600 15px/20px var(--ui)}
+.togo.need{background:var(--berry-wash);color:var(--berry-ink)}
+.togo.ok{background:var(--done-wash);color:var(--done-ink)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+a.ext{display:inline-flex;align-items:center;gap:6px;color:var(--sky-ink);font:600 15px/20px var(--ui);text-decoration:none;margin-top:12px}
+a.ext svg.i{width:18px;height:18px}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
 
-    [data-theme="evening"] {
-      --canvas-white: #302820;
-      --canvas-desk: #201810;
-      --canvas-line: #44382C;
-      --ink-strong: #F8F0E0;
-      --ink-soft: #C8B8A8;
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:var(--white);border-radius:16px;padding:12px 12px 12px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-lift);z-index:80;font:600 17px/24px var(--ui);animation:rise 220ms var(--ease)}
+.toast button{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.14);font:700 15px/20px var(--ui);color:inherit}
 
-      --coral-fill: #FF9878;
-      --coral-wash: #442C24;
-      --coral-ink: #FF9878;
+/* parent */
+.parent{position:fixed;inset:0;background:var(--desk);z-index:40;overflow:auto;animation:fade 220ms var(--ease)}
+.pwrap{max-width:1120px;margin:0 auto;padding:24px}
+.phead{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.phead h1{font:600 40px/44px var(--display);letter-spacing:-.01em;flex:1}
+.ptabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.panel{background:var(--white);border-radius:16px;box-shadow:var(--shadow-soft);padding:24px;margin-bottom:16px}
+.panel h2{font:500 28px/34px var(--display);margin-bottom:16px}
+.panel h3{font:600 20px/28px var(--ui);margin:16px 0 12px;display:flex;align-items:center;gap:10px}
+.mini-emb{width:32px;height:32px;border-radius:50%;flex:none}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:2px}
+.stepper button{width:44px;height:44px;border-radius:10px;font:600 20px/24px var(--ui)}
+.stepper span{min-width:64px;text-align:center;font:700 15px/20px var(--ui)}
+.iconbtn{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--soft)}
+.iconbtn:hover{background:var(--nudge-wash);color:var(--nudge-ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bankcard{border-radius:16px;padding:20px}
+.bankcard.gaia{background:var(--coral-wash)}
+.bankcard.luca{background:var(--sky-wash)}
+.bankcard .big{font:700 40px/44px var(--ui);margin:8px 0}
+.seg{display:inline-flex;background:var(--desk);border-radius:12px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{min-height:44px;padding:0 16px;border-radius:10px;font:600 15px/20px var(--ui);color:var(--soft)}
+.seg button.on{background:var(--white);color:var(--ink);box-shadow:var(--shadow-soft)}
+.guard{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--nudge-wash);color:var(--nudge-ink);font:500 15px/20px var(--ui);display:flex;gap:8px;align-items:center}
+.setrow{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow:last-child{border:0}
+.setrow .rt{flex:1;min-width:240px}
+.setrow b{display:block;font:600 17px/24px var(--ui)}
+.setrow span{color:var(--soft);font:400 15px/20px var(--ui)}
+.pass{max-width:380px;margin:64px auto;text-align:center}
+.pass h1{font:600 40px/44px var(--display);margin:16px 0 8px}
+.pdots{display:flex;justify-content:center;gap:16px;margin:24px 0}
+.pdots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.pdots i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys button{height:72px;border-radius:16px;background:var(--white);box-shadow:var(--shadow-soft);font:600 28px/32px var(--ui)}
 
-      --sky-fill: #88C8F8;
-      --sky-wash: #243848;
-      --sky-ink: #88C8F8;
+/* lock screen */
+.lock{position:fixed;inset:0;z-index:60;background:#15171c;color:#fff;overflow:hidden;animation:fade 320ms var(--ease)}
+.lock .wall{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#3a3d46 0,transparent 45%),radial-gradient(circle at 80% 70%,#2b2e36 0,transparent 50%),#15171c}
+.lock .inner{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:40px 24px}
+.lock .inl{font:600 17px/24px var(--ui);opacity:.82;display:flex;gap:8px;align-items:center}
+.lock .time{font:600 120px/1 var(--display);letter-spacing:-.02em;opacity:.92;margin:8px 0}
+.lock .date{font:500 22px/28px var(--ui);opacity:.75}
+.widgets{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+.wcirc{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(20px);display:grid;place-items:center;position:relative}
+.wcirc svg{position:absolute;inset:6px;width:72px;height:72px;transform:rotate(-90deg)}
+.wcirc b{font:700 28px/32px var(--ui)}
+.wrect{width:300px;height:84px;border-radius:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px);padding:12px 16px;display:flex;gap:12px;align-items:center}
+.wrect .g{width:40px;height:40px;flex:none}
+.wrect .l1{font:700 17px/22px var(--ui)}
+.wrect .l2,.wrect .l3{font:500 14px/18px var(--ui);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock .caption{margin-top:auto;font:500 14px/20px var(--ui);opacity:.6;text-align:center;max-width:560px}
+.lock .close{position:absolute;top:24px;right:24px;min-height:48px;padding:0 18px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:600 15px/20px var(--ui)}
 
-      --chores-fill: #F8D860;
-      --chores-wash: #3E3620;
-      --chores-ink: #F8D860;
-
-      --music-fill: #C8B8F8;
-      --music-wash: #352D48;
-      --music-ink: #C8B8F8;
-
-      --extra-fill: #70D8C4;
-      --extra-wash: #223B36;
-      --extra-ink: #70D8C4;
-
-      --money-fill: #F49AC4;
-      --money-wash: #422836;
-      --money-ink: #F49AC4;
-
-      --shadow-soft: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .22);
-      --shadow-lift: 0 2px 6px rgba(0, 0, 0, .35), 0 12px 28px rgba(0, 0, 0, .30);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      background: var(--canvas-desk);
-      color: var(--ink-strong);
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-variant-numeric: tabular-nums lining-nums;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      margin: 0;
-      padding: 32px 24px 72px;
-      background: var(--canvas-desk);
-      color: var(--ink-strong);
-      font-size: 17px;
-      line-height: 1.45;
-      transition: background-color 220ms cubic-bezier(.2, .8, .2, 1), color 220ms cubic-bezier(.2, .8, .2, 1);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: 0ms !important;
-        animation-duration: 0ms !important;
-      }
-    }
-
-    .shell {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 32px;
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    h1 {
-      margin: 0;
-      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-weight: 600;
-      font-size: 38px;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-
-    .kid-pills {
-      display: inline-flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .kid-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .kid-chip.gaia {
-      background: var(--coral-wash);
-      color: var(--coral-ink);
-    }
-
-    .kid-chip.luca {
-      background: var(--sky-wash);
-      color: var(--sky-ink);
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--ink-soft);
-      font-size: 17px;
-      max-width: 60ch;
-    }
-
-    .theme-btn {
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      min-height: 48px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--canvas-line);
-      background: var(--canvas-white);
-      color: var(--ink-strong);
-      box-shadow: var(--shadow-soft);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 120ms cubic-bezier(.34, 1.4, .64, 1), background-color 220ms cubic-bezier(.2, .8, .2, 1);
-    }
-
-    .theme-btn:hover {
-      background: var(--chores-wash);
-    }
-
-    .theme-btn:active {
-      transform: scale(.96);
-    }
-
-    .theme-btn:focus-visible,
-    a:focus-visible {
-      outline: 3px solid var(--sky-fill);
-      outline-offset: 2px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      background: var(--canvas-white);
-      border: 1px solid var(--canvas-line);
-      border-radius: 18px;
-      box-shadow: var(--shadow-soft);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms cubic-bezier(.2, .8, .2, 1);
-    }
-
-    .card:hover {
-      box-shadow: var(--shadow-lift);
-    }
-
-    .card-head {
-      padding: 24px 28px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .card[data-splash="coral"] .card-head {
-      background: var(--coral-wash);
-      color: var(--coral-ink);
-    }
-
-    .card[data-splash="chores"] .card-head {
-      background: var(--chores-wash);
-      color: var(--chores-ink);
-    }
-
-    .card[data-splash="music"] .card-head {
-      background: var(--music-wash);
-      color: var(--music-ink);
-    }
-
-    .card[data-splash="sky"] .card-head {
-      background: var(--sky-wash);
-      color: var(--sky-ink);
-    }
-
-    .card-title {
-      margin: 0 0 4px;
-      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-weight: 600;
-      font-size: 24px;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
-
-    .card-sub {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink-soft);
-    }
-
-    .icon-badge {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: var(--canvas-white);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-soft);
-    }
-
-    .card-body {
-      padding: 24px 28px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-
-    .stance-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .domain-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .domain-pill.music {
-      background: var(--music-wash);
-      color: var(--music-ink);
-    }
-
-    .domain-pill.extra {
-      background: var(--extra-wash);
-      color: var(--extra-ink);
-    }
-
-    .desc {
-      margin: 0;
-      color: var(--ink-strong);
-      font-size: 17px;
-      font-weight: 500;
-    }
-
-    .lock-note {
-      margin: 0;
-      color: var(--ink-soft);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .open-btn {
-      margin-top: auto;
-      min-height: 50px;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--ink-strong);
-      transition: transform 120ms cubic-bezier(.34, 1.4, .64, 1), filter 120ms ease-out;
-    }
-
-    .card[data-splash="coral"] .open-btn { background: var(--coral-fill); color: #252329; }
-    .card[data-splash="chores"] .open-btn { background: var(--chores-fill); color: #252329; }
-    .card[data-splash="music"] .open-btn { background: var(--music-fill); color: #252329; }
-    .card[data-splash="sky"] .open-btn { background: var(--sky-fill); color: #252329; }
-
-    .open-btn:active {
-      transform: scale(.96);
-    }
-
-    .open-btn:hover {
-      filter: brightness(1.04);
-    }
-
-    .footer-panel {
-      margin-top: 32px;
-      background: var(--canvas-white);
-      border: 1px solid var(--canvas-line);
-      border-radius: 20px;
-      padding: 24px 28px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      box-shadow: var(--shadow-soft);
-    }
-
-    .footer-panel h2 {
-      margin: 0 0 8px;
-      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-weight: 600;
-      font-size: 20px;
-    }
-
-    .footer-panel p,
-    .footer-panel li {
-      margin: 0 0 6px;
-      font-size: 15px;
-      color: var(--ink-soft);
-      font-weight: 600;
-    }
-
-    .footer-panel ul {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    .footer-panel a {
-      color: var(--sky-ink);
-      text-underline-offset: 3px;
-    }
-
-    @media (max-width: 860px) {
-      .grid,
-      .footer-panel {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+/* responsive: portrait & narrow */
+@media (max-width:1060px){
+  .goalcard{width:360px}
+}
+@media (max-width:920px), (orientation:portrait) and (max-width:1100px){
+  .app{grid-template-columns:1fr;padding:12px;gap:12px}
+  .rail{position:static;height:auto;min-height:0;padding:0}
+  .mark{padding:4px 4px 0}
+  .covers{flex-direction:row}
+  .cover{flex:1;min-height:80px}
+  .rail-bottom{grid-template-columns:repeat(3,1fr);margin-top:0}
+  .qbtn.wide{grid-column:auto}
+  .stage{min-height:0}
+  .khead{flex-direction:column}
+  .goalcard{width:100%}
+  .xbtns{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .detail{grid-template-columns:1fr}
+  .detail .big{max-width:240px}
+  .form{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  .jobs{grid-template-columns:1fr}
+  .kid-id h1,.bank .amt{font-size:44px;line-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:fade 220ms linear !important}
+  button:active{transform:none}
+}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-row">
-          <h1>Allowance</h1>
-          <span class="kid-pills" aria-label="Kids">
-            <span class="kid-chip gaia">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="5" fill="#FF7850" stroke="#A02810" stroke-width="2"/>
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#A02810" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-              Gaia
-            </span>
-            <span class="kid-chip luca">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M19 14.5A7 7 0 0 1 9.5 5a7 7 0 1 0 9.5 9.5Z" fill="#48A8F0" stroke="#1050A0" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-              Luca
-            </span>
-          </span>
-        </div>
-        <p class="subtitle">Four bright, casual iPad prototypes for Gaia and Luca. Same Sunny Day palette and weekly limits — four different ways to handle daily music practice and the Lock Screen.</p>
-      </div>
-      <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">Cozy Evening</button>
-    </header>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<script>
+/* ---------- icons ---------- */
+const P={
+  dishes:'<circle cx="12" cy="12" r="8.5"/><circle class="a" cx="12" cy="12" r="4.5"/>',
+  bed:'<path d="M3 19V6M3 15h18v4M21 15v-2.5A3 3 0 0 0 18 9.5h-7V15"/><circle class="a" cx="7" cy="12" r="2"/>',
+  towel:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path class="a" d="M5 9h14v4H5z"/><path d="M9 17h6"/>',
+  music:'<path d="M9 18V6.5l10-2V16"/><circle class="a" cx="6.5" cy="18" r="2.5"/><circle class="a" cx="16.5" cy="16" r="2.5"/>',
+  toys:'<rect class="a" x="3.5" y="12.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="12.5" width="7.5" height="7.5" rx="1.5"/><rect x="8.25" y="4" width="7.5" height="7.5" rx="1.5"/>',
+  table:'<path d="M6 3v5a3 3 0 0 0 6 0V3M9 3v18"/><path class="a" d="M18 21V3c-2.2 2-3.5 5-3.5 9H18"/>',
+  cat:'<path class="a" d="M5 20v-8.5L4 4.5l4.5 3.5h7L20 4.5l-1 7V20z"/><path d="M9 20v-4M15 20v-4"/>',
+  book:'<path d="M3 5.5c3-1.2 6-1 9 1V20c-3-2-6-2.2-9-1z"/><path class="a" d="M21 5.5c-3-1.2-6-1-9 1V20c3-2 6-2.2 9-1z"/>',
+  feast:'<path d="M4 20 12 4l8 16z"/><path class="a" d="M8 14h8l2 6H6z"/>',
+  other:'<path d="M6 21V4"/><path class="a" d="M6 4h11l-2.5 4L17 12H6"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><circle class="a" cx="12" cy="12" r="4.5"/>',
+  bag:'<path class="a" d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  check:'<path d="M5 12.5 10 17l9-10"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  lock:'<rect class="a" x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  moon:'<path class="a" d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',
+  sunny:'<circle class="a" cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  phone:'<rect class="a" x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18h4"/>',
+  parent:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle class="a" cx="17" cy="10" r="2.5"/><path d="M15.5 20a4.5 4.5 0 0 1 6-4.2"/>',
+  star:'<path class="a" d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  bolt:'<path class="a" d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  flame:'<path class="a" d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2.5 2-4 4.5-4 7-1-.5-1.5-1.8-1.5-3C6.5 10.5 6 12.8 6 15a6 6 0 0 0 6 6z"/>',
+  drop:'<path class="a" d="M12 3c3 4 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3-7 6-11z"/>',
+  eye:'<circle class="a" cx="12" cy="12" r="3"/><path d="M2.5 12c2.5-4.5 5.8-6.5 9.5-6.5s7 2 9.5 6.5c-2.5 4.5-5.8 6.5-9.5 6.5S5 16.5 2.5 12z"/>',
+  leaf:'<path class="a" d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19 13 11"/>',
+  circ:'<circle class="a" cx="12" cy="12" r="7"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect class="a" x="13" y="13" width="7" height="7" rx="1.5"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 
-    <section class="grid" aria-label="Prototype directions">
-      <article class="card" data-splash="coral">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">The Allowance Book</h2>
-            <p class="card-sub">Landscape split view · sunny passbook</p>
-          </div>
-          <div class="icon-badge" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <rect x="4" y="3" width="16" height="18" rx="3" fill="#FFE8E0" stroke="#A02810" stroke-width="2"/>
-              <path d="M8 8h8M8 12h6M8 16h4" stroke="#A02810" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stance-row">
-            <span class="domain-pill music">Music: paid work</span>
-            <span class="domain-pill extra">Mint extra pages</span>
-          </div>
-          <p class="desc">Gaia and Luca each have a simple family bank book showing their running credit balance, big countable task cards, a mint Extras tab for books and Feast Academy, and a History tab for deposits and purchases.</p>
-          <p class="lock-note">Lock Screen: monochrome rectangular widget with balances (hidden by default as $—) plus inline waiting count.</p>
-          <a class="open-btn" href="prototypes/01-passbook-ledger.html">Open Allowance Book</a>
-        </div>
-      </article>
+function emblem(kid,cls='emb'){
+  if(kid==='gaia'){
+    let rays='';for(let k=0;k<12;k++){const a=k*Math.PI/6;rays+=`<line x1="${26+Math.cos(a)*11.5}" y1="${26+Math.sin(a)*11.5}" x2="${26+Math.cos(a)*(k%2?16:19)}" y2="${26+Math.sin(a)*(k%2?16:19)}"/>`;}
+    return `<svg class="${cls}" viewBox="0 0 52 52" aria-label="Sunburst"><circle cx="26" cy="26" r="26" fill="var(--coral)"/><g stroke="#fff" stroke-width="1.75" stroke-linecap="round">${rays}</g><circle cx="26" cy="26" r="7.5" fill="#fff"/><circle cx="26" cy="26" r="3.5" fill="var(--sun)"/></svg>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 52 52" aria-label="Crescent wave"><circle cx="26" cy="26" r="26" fill="var(--sky)"/><path d="M30 11a12 12 0 1 0 9 19 10 10 0 0 1-9-19z" fill="#fff"/><path d="M12 38c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 9 0" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round"/></svg>`;
+}
+function monoGlyph(kid){
+  return kid==='gaia'
+   ?`<svg class="g" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M5.3 18.7l2-2M16.7 7.3l2-2"/></svg>`
+   :`<svg class="g" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round"><path d="M14 3a7 7 0 1 0 6 10.5A6 6 0 0 1 14 3z" fill="#fff"/><path d="M3 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/></svg>`;
+}
 
-      <article class="card" data-splash="chores">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">The Fridge Board</h2>
-            <p class="card-sub">Landscape Mon–Sun grid · task magnets</p>
-          </div>
-          <div class="icon-badge" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="4" width="18" height="16" rx="3" fill="#FFF8D0" stroke="#706000" stroke-width="2"/>
-              <circle cx="8.5" cy="10" r="2" fill="#FFE048" stroke="#706000" stroke-width="1.8"/>
-              <circle cx="15.5" cy="10" r="2" fill="#40C8B0" stroke="#106860" stroke-width="1.8"/>
-              <path d="M7 15.5h10" stroke="#706000" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stance-row">
-            <span class="domain-pill music">Music: separate unpaid row</span>
-            <span class="domain-pill extra">Mint extras corner</span>
-          </div>
-          <p class="desc">A cheerful Mon–Sun family chart with visual icon badges, countable task buttons, a separate lilac row for daily music, and each kid's live running credit balance.</p>
-          <p class="lock-note">Lock Screen: monochrome circular practice rings for G and L alongside a rectangular today summary.</p>
-          <a class="open-btn" href="prototypes/02-week-board.html">Open Fridge Board</a>
-        </div>
-      </article>
+/* ---------- data ---------- */
+const TYPES=[['All','grid','var(--line)'],['Electric','bolt','var(--sun)'],['Fire','flame','var(--coral)'],['Water','drop','var(--sky)'],['Psychic','eye','var(--lilac)'],['Grass','leaf','var(--mint)'],['Colorless','circ','#D8D4CE']];
+const TYPECOL={Electric:'#FFE048',Fire:'#FF7850',Water:'#48A8F0',Psychic:'#B098F0',Grass:'#40C8B0',Colorless:'#D8D4CE'};
+const CARDS=[
+ ['pikachu','Pikachu VMAX','Vivid Voltage','044','swsh4/44','Electric',22.90,18.40,14.10],
+ ['charizard','Charizard ex','Obsidian Flames','125','sv3/125','Fire',15.50,12.80,9.90],
+ ['mew','Mew ex','151','151','sv3pt5/151','Psychic',10.80,8.90,6.80],
+ ['bulbasaur','Bulbasaur','151','166','sv3pt5/166','Grass',26.50,21.50,16.50],
+ ['squirtle','Squirtle','151','170','sv3pt5/170','Water',28.00,22.80,17.40],
+ ['charmander','Charmander','151','168','sv3pt5/168','Fire',29.50,24.00,18.50],
+ ['umbreon','Umbreon V','Evolving Skies','094','swsh7/94','Psychic',13.40,11.20,8.50],
+ ['rayquaza','Rayquaza VMAX','Evolving Skies','111','swsh7/111','Colorless',29.00,24.50,18.90],
+ ['gengar','Gengar VMAX','Fusion Strike','157','swsh8/157','Psychic',34.50,28.90,22.00],
+ ['lugia','Lugia V','Silver Tempest','138','swsh12/138','Colorless',11.50,9.60,7.40],
+ ['snorlax','Snorlax','151','143','sv3pt5/143','Colorless',5.90,4.80,3.60],
+ ['eevee','Eevee','Twilight Masquerade','188','sv6/188','Colorless',16.00,13.20,10.10]
+].map(a=>({id:a[0],name:a[1],set:a[2],no:a[3],img:`https://images.pokemontcg.io/${a[4]}.png`,type:a[5],prices:{NM:a[6],LP:a[7],MP:a[8]}}));
+const CARD={};CARDS.forEach(c=>CARD[c.id]=c);
+const CONDNAME={LP:'Lightly Played',NM:'Near Mint',MP:'Moderately Played'};
 
-      <article class="card" data-splash="music">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">The Goal Shelf</h2>
-            <p class="card-sub">Portrait iPad · savings goals &amp; checklist</p>
-          </div>
-          <div class="icon-badge" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="8.5" fill="#FFE0F0" stroke="#A01860" stroke-width="1.75"/>
-              <path d="M12 7v10M14.5 9.5c-.5-.8-1.4-1.1-2.5-1.1-1.4 0-2.5.7-2.5 1.8S10.6 12 12 12s2.5.7 2.5 1.8-1.1 1.8-2.5 1.8c-1.1 0-2-.3-2.5-1.1" stroke="#A01860" stroke-width="1.75" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stance-row">
-            <span class="domain-pill music">Music: lightweight Heard check-in</span>
-            <span class="domain-pill extra">Savings goals + extra credit</span>
-          </div>
-          <p class="desc">Puts each kid's tangible savings goal front and center — filled directly by their running bank credit — above simple 2×2 job cards, mint extra credit, and a one-tap lilac Music check-in.</p>
-          <p class="lock-note">Lock Screen: portrait monochrome rings for Gaia and Luca with goal progress, practice status, and waiting count.</p>
-          <a class="open-btn" href="prototypes/03-goal-shelf.html">Open Goal Shelf</a>
-        </div>
-      </article>
+const TOYART={
+ rover:'<rect x="14" y="30" width="52" height="20" rx="4" fill="#FF7850"/><rect x="24" y="18" width="22" height="14" rx="3" fill="#48A8F0"/><path d="M50 30V16l8-6" stroke="#252329" stroke-width="1.75" fill="none" stroke-linecap="round"/><circle cx="58" cy="10" r="3" fill="#FFE048"/><g fill="#252329"><circle cx="22" cy="56" r="7"/><circle cx="40" cy="56" r="7"/><circle cx="58" cy="56" r="7"/></g><g fill="#fff"><circle cx="22" cy="56" r="2.5"/><circle cx="40" cy="56" r="2.5"/><circle cx="58" cy="56" r="2.5"/></g>',
+ water:'<rect x="8" y="22" width="48" height="34" rx="6" fill="#fff" stroke="#252329" stroke-width="1.75"/><circle cx="20" cy="33" r="5" fill="#FF7850"/><circle cx="32" cy="33" r="5" fill="#FFE048"/><circle cx="44" cy="33" r="5" fill="#48A8F0"/><circle cx="20" cy="46" r="5" fill="#40C8B0"/><circle cx="32" cy="46" r="5" fill="#B098F0"/><circle cx="44" cy="46" r="5" fill="#F070B0"/><path d="M58 60 72 16" stroke="#252329" stroke-width="3" stroke-linecap="round"/><path d="M56 66l2-8 4 1.5z" fill="#FF7850"/>',
+ tiles:'<path d="M10 56 26 28l16 28z" fill="#48A8F0"/><rect x="36" y="32" width="24" height="24" rx="2" fill="#FFE048"/><path d="M44 28 56 8l12 20z" fill="#FF7850"/><rect x="18" y="12" width="18" height="18" rx="2" fill="#40C8B0"/><path d="M10 56 26 28l16 28zM36 32h24v24H36z" fill="none" stroke="#252329" stroke-width="1.75" stroke-linejoin="round"/>',
+ capy:'<rect x="10" y="28" width="50" height="28" rx="14" fill="#C89870"/><rect x="48" y="20" width="22" height="22" rx="9" fill="#C89870"/><circle cx="54" cy="20" r="4" fill="#A87850"/><rect x="18" y="52" width="8" height="10" rx="3" fill="#A87850"/><rect x="44" y="52" width="8" height="10" rx="3" fill="#A87850"/><circle cx="30" cy="12" r="6" fill="#FFE048"/>',
+ magic:'<rect x="18" y="26" width="32" height="28" rx="2" fill="#252329"/><rect x="10" y="52" width="48" height="8" rx="4" fill="#252329"/><rect x="18" y="42" width="32" height="6" fill="#F070B0"/><path d="M52 24 70 8" stroke="#B098F0" stroke-width="4" stroke-linecap="round"/><path d="M68 6l4 4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="30" r="3" fill="#FFE048"/><circle cx="70" cy="22" r="2" fill="#FFE048"/>',
+ pokebook:'<rect x="14" y="8" width="44" height="56" rx="4" fill="#FF7850"/><rect x="14" y="8" width="8" height="56" fill="#A02810" opacity=".5"/><circle cx="40" cy="34" r="12" fill="#fff" stroke="#252329" stroke-width="1.75"/><path d="M28 34h24" stroke="#252329" stroke-width="1.75"/><circle cx="40" cy="34" r="4" fill="#fff" stroke="#252329" stroke-width="1.75"/><rect x="28" y="52" width="24" height="4" rx="2" fill="#fff"/>',
+ soccer:'<circle cx="40" cy="36" r="26" fill="#fff" stroke="#252329" stroke-width="1.75"/><path d="M40 26l9 6.5-3.5 10.5h-11L31 32.5z" fill="#252329"/><path d="M40 26V10M49 32.5l14-5M45.5 43l8 12M34.5 43l-8 12M31 32.5l-14-5" stroke="#252329" stroke-width="1.75"/>',
+ markers:'<g transform="rotate(-20 40 36)"><rect x="14" y="14" width="10" height="44" rx="3" fill="#FF7850"/><rect x="28" y="14" width="10" height="44" rx="3" fill="#48A8F0"/><rect x="42" y="14" width="10" height="44" rx="3" fill="#40C8B0"/><rect x="56" y="14" width="10" height="44" rx="3" fill="#B098F0"/><g fill="#252329"><path d="M15 14l4-8 4 8zM29 14l4-8 4 8zM43 14l4-8 4 8zM57 14l4-8 4 8z"/></g></g>'
+};
+const TOYS=[
+ ['rover','LEGO Space Rover',29.99,'var(--sky-wash)'],['water','Watercolor set',24.99,'var(--coral-wash)'],
+ ['tiles','Magna-Tiles Mini',19.99,'var(--sun-wash)'],['capy','Plush Capybara',14.50,'var(--berry-wash)'],
+ ['magic','Magic Kit',16.99,'var(--lilac-wash)'],['pokebook','Pokémon Book',15.50,'var(--nudge-wash)'],
+ ['soccer','Soccer Ball',21.99,'var(--done-wash)'],['markers','Brush Markers',18.00,'var(--mint-wash)']
+].map(a=>({id:a[0],name:a[1],price:a[2],bg:a[3]}));
+const TOY={};TOYS.forEach(t=>TOY[t.id]=t);
+const toySvg=id=>`<svg viewBox="0 0 80 72">${TOYART[id]||'<rect x="16" y="20" width="48" height="36" rx="6" fill="#F070B0"/><path d="M16 32h48M40 20v36" stroke="#fff" stroke-width="3"/>'}</svg>`;
 
-      <article class="card" data-splash="sky">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">The Kitchen Counter</h2>
-            <p class="card-sub">Always-on landscape · Guided Access</p>
-          </div>
-          <div class="icon-badge" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="4" width="8" height="16" rx="2.5" fill="#FFE8E0" stroke="#A02810" stroke-width="2"/>
-              <rect x="13" y="4" width="8" height="16" rx="2.5" fill="#E0F0FF" stroke="#1050A0" stroke-width="2"/>
-            </svg>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="stance-row">
-            <span class="domain-pill music">Music: daily checkpoint</span>
-            <span class="domain-pill extra">Quiet Extras pill</span>
-          </div>
-          <p class="desc">Two huge side-by-side columns for Gaia and Luca readable from across the kitchen, with their live bank credit in the header, simple countable-dot task buttons, and one-tap Music and Extras buttons.</p>
-          <p class="lock-note">Lock Screen: monochrome status widget for when the iPad sleeps out of Guided Access dock mode.</p>
-          <a class="open-btn" href="prototypes/04-kitchen-counter.html">Open Kitchen Counter</a>
-        </div>
-      </article>
-    </section>
+function fbSvg(name,type){
+  const c=TYPECOL[type]||'#D8D4CE';
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 88"><rect width="63" height="88" rx="4" fill="#FFE048"/><rect x="3" y="3" width="57" height="82" rx="3" fill="${c}"/><rect x="7" y="14" width="49" height="34" rx="2" fill="#fff" opacity=".9"/><circle cx="31.5" cy="31" r="10" fill="none" stroke="#252329" stroke-width="1.2"/><path d="M21.5 31h20" stroke="#252329" stroke-width="1.2"/><circle cx="31.5" cy="31" r="3" fill="#fff" stroke="#252329" stroke-width="1.2"/><rect x="7" y="53" width="49" height="3" rx="1.5" fill="#fff" opacity=".7"/><rect x="7" y="60" width="36" height="3" rx="1.5" fill="#fff" opacity=".7"/><text x="7" y="10.5" font-family="Plus Jakarta Sans,sans-serif" font-size="5.5" font-weight="700" fill="#252329">${String(name).replace(/[<&"]/g,'').slice(0,20)}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+window.fb=function(el){el.onerror=null;el.src=fbSvg(el.dataset.n,el.dataset.t);};
+const cardImg=c=>`<img src="${c.img||fbSvg(c.name,c.type)}" data-n="${esc(c.name)}" data-t="${c.type}" alt="${esc(c.name)}" loading="lazy" onerror="fb(this)">`;
 
-    <section class="footer-panel" aria-label="How to test">
-      <div>
-        <h2>Try it out</h2>
-        <ul>
-          <li>Tap any task for Gaia or Luca to log it, or tap a full task to see the calm weekly-limit message.</li>
-          <li>Try logging optional extra credit (Read a book, Feast Academy homework, or Something else).</li>
-          <li>Open <strong>Parent view</strong> (passcode 1234 or Quick unlock) to approve items, add tasks and set prices, or go to <strong>Bank</strong> to deduct a purchase from a kid's credit.</li>
-          <li>Tap Lock Screen inside any prototype to see live-synced monochrome iPadOS widgets.</li>
-        </ul>
-      </div>
-      <div>
-        <h2>Design system</h2>
-        <p>Built to <a href="DESIGN.md">DESIGN.md</a>: crisp white canvas with WCAG-verified color splashes, Outfit + Plus Jakarta Sans tabular typography, sleek geometric icons, full Parent view, and honest iPadOS Lock Screen constraints.</p>
-      </div>
-    </section>
-  </main>
+const S={
+  kid:'gaia',tab:'jobs',gtab:'pokemon',type:'All',q:'',live:null,liveState:'',
+  settings:{cond:'LP',payMusic:true,lockAmounts:false},
+  parentOpen:false,unlocked:false,ptab:'review',bankMode:'deduct',bankWho:'luca',bankNote:'',bankAmt:'',
+  kids:{
+    gaia:{name:'Gaia',color:'coral',credit:18.50,
+      tasks:[{id:'g1',label:'Dishes',icon:'dishes',price:.5,cap:5,done:3},{id:'g2',label:'Make bed',icon:'bed',price:.25,cap:7,done:4},{id:'g3',label:'Fold towels',icon:'towel',price:.5,cap:3,done:3},{id:'g4',label:'Music',icon:'music',price:.5,cap:7,done:3,music:true}],
+      goal:{kind:'amazon',id:'water'},
+      upnext:[{kind:'amazon',id:'markers'},{kind:'tcg',id:'mew'}],
+      extras:[{id:'x1',kind:'book',note:"Charlotte's Web",amt:1,status:'done'}],
+      history:[{d:'Dec 30',l:'Read "Charlotte\'s Web"',a:1},{d:'Dec 30',l:'Dishes',a:.5},{d:'Dec 29',l:'Fold towels',a:.5},{d:'Dec 28',l:'Sketchbook',a:-6.5},{d:'Dec 26',l:'Birthday money from Grandma',a:10}]},
+    luca:{name:'Luca',color:'sky',credit:14.00,
+      tasks:[{id:'l1',label:'Dishes',icon:'dishes',price:.5,cap:5,done:2},{id:'l2',label:'Toys',icon:'toys',price:.25,cap:7,done:4},{id:'l3',label:'Set table',icon:'table',price:.5,cap:5,done:1},{id:'l4',label:'Feed cat',icon:'cat',price:.25,cap:7,done:7},{id:'l5',label:'Music',icon:'music',price:.5,cap:7,done:2,music:true}],
+      goal:{kind:'tcg',id:'pikachu'},
+      upnext:[{kind:'tcg',id:'charizard'},{kind:'amazon',id:'rover'}],
+      extras:[{id:'x2',kind:'feast',note:'Chapter 4',amt:1,status:'waiting'}],
+      history:[{d:'Dec 30',l:'Feed cat',a:.25},{d:'Dec 29',l:'Set table',a:.5},{d:'Dec 27',l:'Comic book',a:-4.5},{d:'Dec 26',l:'Birthday money from Grandma',a:10}]}
+  },
+  queue:[
+    {id:'q1',kid:'gaia',type:'task',taskId:'g1',label:'Dishes',when:'Today, 8:05'},
+    {id:'q2',kid:'gaia',type:'task',taskId:'g4',label:'Music',when:'Today, 4:30'},
+    {id:'q3',kid:'luca',type:'task',taskId:'l2',label:'Toys',when:'Today, 9:12'},
+    {id:'q4',kid:'luca',type:'extra',extraId:'x2',label:'Feast Academy · Chapter 4',when:'Yesterday'}
+  ]
+};
+let uid=10;const nid=p=>p+(uid++);
+const XK={book:['Read a book','book',1],feast:['Feast Academy','feast',1],other:['Something else','other',.5]};
 
-  <script>
-    const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('allowance-v2-theme');
-    if (saved === 'evening') {
-      root.setAttribute('data-theme', 'evening');
-      toggle.textContent = 'Sunny Day';
-      toggle.setAttribute('aria-pressed', 'true');
-    }
-    toggle.addEventListener('click', () => {
-      const evening = root.getAttribute('data-theme') === 'evening';
-      const next = evening ? 'sunny' : 'evening';
-      root.setAttribute('data-theme', next);
-      localStorage.setItem('allowance-v2-theme', next);
-      toggle.textContent = evening ? 'Cozy Evening' : 'Sunny Day';
-      toggle.setAttribute('aria-pressed', String(!evening));
-    });
-  </script>
+/* ---------- helpers ---------- */
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const $=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const cents=n=>n<1?Math.round(n*100)+'¢':$(n);
+const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const K=()=>S.kids[S.kid];
+const cardOf=g=>CARD[g.id]||(S.liveMap&&S.liveMap[g.id]);
+function gTitle(g){if(!g)return '';if(g.kind==='tcg')return cardOf(g)?.name||g.title;if(g.kind==='amazon')return TOY[g.id].name;return g.title;}
+function gCond(g){return g.cond||S.settings.cond;}
+function gPrice(g){if(!g)return 0;if(g.override!=null)return g.override;if(g.kind==='tcg')return cardOf(g).prices[gCond(g)];if(g.kind==='amazon')return TOY[g.id].price;return g.price;}
+function gSub(g){if(g.kind==='tcg'){const c=cardOf(g);return `${c.set} #${c.no} · ${gCond(g)} · ${$(gPrice(g))}`;}if(g.kind==='amazon')return `Amazon · ${$(gPrice(g))}`;return `${g.src||'My own'} · ${$(gPrice(g))}`;}
+function gSource(g){return g.kind==='tcg'?`TCGplayer · ${gCond(g)}`:g.kind==='amazon'?'Amazon':(g.src||'My own');}
+function gArt(g){
+  if(g.kind==='tcg')return cardImg(cardOf(g));
+  if(g.kind==='amazon')return `<div style="background:${TOY[g.id].bg};width:100%;height:100%;display:grid;place-items:center">${toySvg(g.id)}</div>`;
+  if(g.src==='TCGplayer')return `<img src="${fbSvg(g.title,'Colorless')}" alt="">`;
+  return `<div style="background:var(--berry-wash);color:var(--berry-ink);width:100%;height:100%;display:grid;place-items:center">${ic(g.src==='Amazon'?'bag':'star')}</div>`;
+}
+function gLink(g){const t=encodeURIComponent(gTitle(g));if(g.url)return g.url;return g.kind==='tcg'?`https://www.tcgplayer.com/search/pokemon/product?q=${t}`:`https://www.amazon.com/s?k=${t}`;}
+const pendingFor=(kid,tid)=>S.queue.filter(q=>q.kid===kid&&q.taskId===tid).length;
+const waitCount=()=>S.queue.length;
+function taskPrice(t){return t.music&&!S.settings.payMusic?0:t.price;}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('app').innerHTML=rail()+stage();
+  bindSearch();
+}
+function rail(){
+  const cov=id=>{const k=S.kids[id];return `<button class="cover ${id} ${S.kid===id?'on':''}" onclick="pickKid('${id}')">${emblem(id)}<div><div class="nm">${k.name}</div><div class="cr num">${$(k.credit)}</div></div></button>`;};
+  const ev=document.body.classList.contains('evening');
+  return `<aside class="rail">
+   <div class="mark"><div class="mark-glyph">${ic('coin')}</div><div><b>Allowance</b><span>Heart Family</span></div></div>
+   <div class="covers">${cov('gaia')}${cov('luca')}</div>
+   <div class="rail-bottom">
+    <button class="qbtn wide" onclick="openParent()">${ic('parent')}Parent view${waitCount()?`<span class="badge num">${waitCount()}</span>`:''}</button>
+    <button class="qbtn" onclick="openLock()">${ic('phone')}Lock Screen</button>
+    <button class="qbtn" onclick="toggleEvening()">${ic(ev?'sunny':'moon')}${ev?'Day':'Evening'}</button>
+   </div></aside>`;
+}
+function goalCard(kid){
+  const k=S.kids[kid],g=k.goal;
+  if(!g)return `<button class="goalcard" onclick="goTab('goals')"><div class="art" style="background:var(--desk);color:var(--soft)">${ic('plus')}</div><div class="body"><div class="gt">Pick a goal</div><div class="gs">Cards, toys or your own</div></div></button>`;
+  const p=gPrice(g),pct=Math.min(1,k.credit/p),segs=10,fill=Math.round(pct*segs);
+  return `<div class="goalcard" role="button" tabindex="0" onclick="openGoalDetail('active')" style="cursor:pointer">
+    <div class="art">${gArt(g)}</div>
+    <div class="body"><div class="gt">${esc(gTitle(g))}</div><div class="gs num">${esc(gSub(g))}</div>
+    <div class="gp num">${$(Math.min(k.credit,p))} of ${$(p)}</div>
+    <div class="bar ${k.color}" aria-label="${Math.round(pct*100)} percent">${Array.from({length:segs},(_,i)=>`<i class="${i<fill?'f':''}"></i>`).join('')}</div>
+    <div class="goalrow">${k.credit>=p?`<span class="chip ready">${ic('check')}Ready to buy</span>`:`<span class="note num">${Math.floor(pct*100)}%</span>`}<button class="pickbtn" onclick="event.stopPropagation();goTab('goals')">Pick goal</button></div></div></div>`;
+}
+function stage(){
+  const k=K();
+  const tabs=[['jobs','Jobs','var(--sun)'],['goals','Goals','var(--berry)'],['extras','Extras','var(--mint)'],['history','History','var(--sky)']];
+  let body='';
+  if(S.tab==='jobs')body=jobs();else if(S.tab==='goals')body=goals();else if(S.tab==='extras')body=extras();else body=history();
+  return `<main class="stage" style="--kid:var(--${k.color})">
+   <header class="khead ${S.kid}">
+    <svg class="deco" width="260" height="200" viewBox="0 0 260 200">${S.kid==='gaia'?'<circle cx="130" cy="130" r="110" fill="var(--coral)" opacity=".12"/><circle cx="130" cy="130" r="70" fill="var(--sun)" opacity=".18"/>':'<circle cx="130" cy="130" r="110" fill="var(--sky)" opacity=".12"/><path d="M20 120c30-20 60-20 90 0s60 20 90 0" stroke="var(--sky)" stroke-width="12" fill="none" opacity=".16"/>'}</svg>
+    <div class="kid-id">${emblem(S.kid)}<div><h1>${k.name}</h1><div class="bank"><span class="coin">${ic('coin')}</span><span class="amt num">${$(k.credit)}</span></div></div></div>
+    ${goalCard(S.kid)}
+   </header>
+   <nav class="tabs">${tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" onclick="goTab('${t[0]}')"><span class="dot" style="background:${t[2]}"></span>${t[1]}</button>`).join('')}</nav>
+   <section class="content">${body}</section></main>`;
+}
+function dots(t){
+  const pend=pendingFor(S.kid,t.id);let h='';
+  for(let i=0;i<t.cap;i++)h+=`<i class="${i<t.done?'f':i<t.done+pend?'h':''}"></i>`;
+  return `<div class="dots" aria-label="${t.done+pend} of ${t.cap}">${h}</div>`;
+}
+function jobs(){
+  return `<div class="jobs">${K().tasks.map(t=>{
+    const full=t.done+pendingFor(S.kid,t.id)>=t.cap,pr=taskPrice(t);
+    return `<button class="job ${full?'full':''}" onclick="logTask('${t.id}')"><span class="ic ${t.music?'music':'chores'}">${ic(t.icon)}</span><span><span class="jn">${t.label}</span>${pr?`<span class="jp num">${cents(pr)}</span>`:''}${full?`<br><span class="alldone">${ic('check')}All done</span>`:dots(t)}</span></button>`;}).join('')}</div>`;
+}
+function goals(){
+  const n=K().upnext.length;
+  const sb=`<div class="subbar">
+    <button class="pill ${S.gtab==='pokemon'?'on':''}" onclick="gTab('pokemon')">${ic('star')}Pokémon cards</button>
+    <button class="pill ${S.gtab==='amazon'?'on':''}" onclick="gTab('amazon')">${ic('bag')}Amazon toys</button>
+    <button class="pill ${S.gtab==='upnext'?'on':''}" onclick="gTab('upnext')">${ic('clock')}Up next${n?`<span class="n num">${n}</span>`:''}</button></div>`;
+  if(S.gtab==='pokemon')return sb+pokemon();
+  if(S.gtab==='amazon')return sb+amazon();
+  return sb+upnext();
+}
+function pokemon(){
+  return `<div class="toolbar"><label class="search">${ic('search')}<input id="pq" placeholder="Search Pokémon..." value="${esc(S.q)}" autocomplete="off"></label>
+   <button class="btn" onclick="liveSearch()">${ic('search')}Search all Pokémon (live)</button>
+   <button class="btn" onclick="customCardSheet()">${ic('link')}Custom card / TCGplayer link</button></div>
+   <div class="types">${TYPES.map(t=>`<button class="type ${S.type===t[0]?'on':''}" onclick="setType('${t[0]}')"><span class="sw" style="background:${t[2]}"></span>${t[0]}</button>`).join('')}</div>
+   <div class="conds">${['LP','NM','MP'].map(c=>`<button class="cond ${S.settings.cond===c?'on':''}" onclick="setCond('${c}')" title="${CONDNAME[c]}">${c}</button>`).join('')}<span class="lbl">TCGplayer · ${CONDNAME[S.settings.cond]}</span></div>
+   <div id="pgrid">${pgrid()}</div>`;
+}
+function pgrid(){
+  const q=S.q.trim().toLowerCase();
+  let h='';
+  if(S.liveState){h+=`<div class="row" style="margin-bottom:16px"><div class="rt"><b>${S.liveState==='loading'?'Searching all Pokémon cards…':S.liveState==='offline'?'Live search is offline right now':'Live results'}</b><span>${S.liveState==='offline'?'Showing our saved cards instead. Try again in a bit.':S.liveState==='ok'?'TCGplayer market price, LP estimated at 82%':'pokemontcg.io'}</span></div><button class="btn soft" onclick="clearLive()">${ic('x')}Clear</button></div>`;}
+  let list=(S.liveState==='ok'&&S.live)?S.live:CARDS.filter(c=>!q||c.name.toLowerCase().includes(q));
+  list=list.filter(c=>S.type==='All'||c.type===S.type);
+  if(!list.length)return h+`<div class="empty">No cards here yet. Try another type, or tap Search all Pokémon (live).</div>`;
+  const g=K().goal;
+  return h+`<div class="cards">${list.map(c=>`<button class="pcard ${g&&g.kind==='tcg'&&g.id===c.id?'active':''}" onclick="openCard('${c.id}')"><div class="img">${cardImg(c)}</div><div class="pn">${esc(c.name)}</div><div class="pp num">${$(c.prices[S.settings.cond])}</div></button>`).join('')}</div>`;
+}
+function amazon(){
+  const g=K().goal;
+  return `<div class="toys">${TOYS.map(t=>`<button class="toy pcard ${g&&g.kind==='amazon'&&g.id===t.id?'active':''}" onclick="openToy('${t.id}')"><div class="tart" style="background:${t.bg}">${toySvg(t.id)}</div><div class="pn">${t.name}</div><div class="pp num">${$(t.price)}</div></button>`).join('')}</div>
+  <div class="form"><h3>Paste Amazon link or add toy</h3>
+   <div class="field"><label for="az-u">Amazon link or toy name</label><input id="az-u" placeholder="amazon.com/… or Kite"></div>
+   <div class="field"><label for="az-p">Price</label><input id="az-p" inputmode="decimal" placeholder="$0.00"></div>
+   <button class="btn primary" onclick="addOwn('az','Amazon',true)">Make my goal</button>
+   <button class="btn" onclick="addOwn('az','Amazon',false)">${ic('plus')}Save for later</button></div>`;
+}
+function upnext(){
+  const k=K();
+  const list=k.upnext.length?`<div class="list">${k.upnext.map((g,i)=>`<div class="row"><div class="thumb">${gArt(g)}</div><div class="rt"><b>${esc(gTitle(g))}</b><span class="num">${esc(gSource(g))} · ${$(gPrice(g))}</span></div><button class="btn good" onclick="makeActive(${i})">${ic('check')}Make active</button><button class="iconbtn" aria-label="Remove" onclick="removeUp(${i})">${ic('trash')}</button></div>`).join('')}</div>`:`<div class="empty">Nothing saved yet.</div>`;
+  return list+`<div class="form"><h3>Write my own</h3>
+   <div class="field"><label for="own-u">What is it?</label><input id="own-u" placeholder="Ice cream"></div>
+   <div class="field"><label for="own-p">Price</label><input id="own-p" inputmode="decimal" placeholder="$6.00"></div>
+   <button class="btn primary" onclick="addOwn('own','My own',true)">Make my goal</button>
+   <button class="btn" onclick="addOwn('own','My own',false)">${ic('plus')}Save for later</button></div>`;
+}
+function extras(){
+  const k=K();
+  return `<div class="xbtns">${Object.entries(XK).map(([id,x])=>`<button class="xbtn" onclick="extraSheet('${id}')">${ic(x[1])}<b>${x[0]}</b></button>`).join('')}</div>
+  ${k.extras.length?`<h2 class="sec-t" style="margin-top:32px">This week</h2><div class="list">${k.extras.map(e=>`<div class="row"><span class="job"><span></span></span><span style="color:var(--mint-ink)">${ic(XK[e.kind][1])}</span><div class="rt"><b>${e.kind==='book'?`Read “${esc(e.note)}”`:esc(XK[e.kind][0])+(e.note?' · '+esc(e.note):'')}</b></div>${e.status==='done'?`<span class="num amt-pos">${$(e.amt)}</span><span class="chip ready">${ic('check')}Done</span>`:`<span class="chip wait">${ic('clock')}Waiting</span>`}</div>`).join('').replace(/<span class="job"><span><\/span><\/span>/g,'')}</div>`:''}`;
+}
+function history(){
+  const k=K();
+  return `<div class="list">${k.history.map(h=>`<div class="row"><span style="color:${h.a<0?'var(--berry-ink)':'var(--done-ink)'}">${ic(h.a<0?'bag':'coin')}</span><div class="rt"><b>${esc(h.l)}</b><span>${h.d}</span></div><span class="num ${h.a<0?'amt-neg':'amt-pos'}">${h.a<0?'-':'+'}${$(Math.abs(h.a))}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- kid actions ---------- */
+function pickKid(id){S.kid=id;S.tab='jobs';render();}
+function goTab(t){S.tab=t;render();}
+function gTab(t){S.gtab=t;render();}
+function setType(t){S.type=t;render();}
+function setCond(c){S.settings.cond=c;render();if(S.parentOpen)renderParent();}
+function bindSearch(){const i=document.getElementById('pq');if(!i)return;i.oninput=()=>{S.q=i.value;if(S.liveState&&S.liveState!=='loading'){S.liveState='';S.live=null;}document.getElementById('pgrid').innerHTML=pgrid();};i.onkeydown=e=>{if(e.key==='Enter')liveSearch();};}
+function clearLive(){S.liveState='';S.live=null;document.getElementById('pgrid').innerHTML=pgrid();}
+async function liveSearch(){
+  const q=S.q.trim();if(!q){toast('Type a Pokémon name first');return;}
+  S.liveState='loading';document.getElementById('pgrid').innerHTML=pgrid();
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+    const r=await fetch(`https://api.pokemontcg.io/v2/cards?q=name:*${encodeURIComponent(q.replace(/[^\w\s'-]/g,''))}*&pageSize=8`,{signal:ctl.signal});
+    clearTimeout(to);if(!r.ok)throw 0;
+    const j=await r.json();S.liveMap=S.liveMap||{};
+    S.live=(j.data||[]).map(d=>{
+      const pr=d.tcgplayer&&d.tcgplayer.prices||{};const v=Object.values(pr)[0]||{};
+      const m=v.market||v.mid||v.low||2;
+      const c={id:'live-'+d.id,name:d.name,set:d.set?.name||'',no:d.number||'',img:d.images?.small,type:(d.types&&d.types[0])||'Colorless',
+        prices:{NM:+m.toFixed(2),LP:+(m*.82).toFixed(2),MP:+(m*.65).toFixed(2)},url:d.tcgplayer?.url};
+      if(!TYPECOL[c.type])c.type=({Lightning:'Electric',Fighting:'Colorless',Darkness:'Psychic',Metal:'Colorless',Dragon:'Colorless',Fairy:'Psychic'})[c.type]||'Colorless';
+      S.liveMap[c.id]=c;return c;});
+    S.liveState='ok';if(!S.live.length){S.liveState='offline';}
+  }catch(e){S.liveState='offline';S.live=null;}
+  const g=document.getElementById('pgrid');if(g)g.innerHTML=pgrid();
+}
+function logTask(id){
+  const k=K(),t=k.tasks.find(x=>x.id===id);
+  if(t.done+pendingFor(S.kid,id)>=t.cap){toast(`${t.label}: all done this week`);return;}
+  const q={id:nid('q'),kid:S.kid,type:'task',taskId:id,label:t.label,when:'Just now'};
+  S.queue.push(q);render();
+  toast('Checked!',()=>{S.queue=S.queue.filter(x=>x!==q);render();});
+}
+
+/* ---------- sheets ---------- */
+const layer=document.getElementById('layer');
+function sheet(html){layer.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close" onclick="closeSheet()">${ic('x')}</button>${html}</div></div>`;}
+function closeSheet(){layer.innerHTML='';}
+let toastT;
+function toast(msg,undo){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${esc(msg)}</span>`;
+  if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();d.remove();};d.appendChild(b);}
+  document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),4000);
+}
+let draft=null;
+function toGo(p){const c=K().credit;return c>=p?`<span class="togo ok">${ic('check')}You have enough!</span>`:`<span class="togo need num">${$(p-c)} to go</span>`;}
+function openCard(id){draft={kind:'tcg',id,cond:S.settings.cond};detailSheet();}
+function openToy(id){draft={kind:'amazon',id};detailSheet();}
+function openGoalDetail(){draft=Object.assign({},K().goal);draft._active=true;detailSheet();}
+function detailSheet(){
+  const g=draft,p=gPrice(g);let art,meta;
+  if(g.kind==='tcg'){const c=cardOf(g);art=cardImg(Object.assign({},c));meta=`${esc(c.set)} · #${esc(c.no)}`;}
+  else{art=gArt(g);meta=esc(gSource(g));}
+  sheet(`<h2>${esc(gTitle(g))}</h2><div class="note">${meta}</div>
+   <div class="detail"><div class="big">${art}</div><div>
+    ${g.kind==='tcg'&&g.override==null?`<div class="conds" style="margin:0">${['NM','LP','MP'].map(c=>`<button class="cond ${gCond(g)===c?'on':''}" onclick="draft.cond='${c}';detailSheet()">${c}</button>`).join('')}<span class="lbl">${CONDNAME[gCond(g)]}</span></div>`:''}
+    <div class="price num">${$(p)}</div>${toGo(p)}<br>
+    <a class="ext" href="${gLink(g)}" target="_blank" rel="noopener">${ic('ext')}Look on ${g.kind==='tcg'||g.src==='TCGplayer'?'TCGplayer':'Amazon'}</a>
+    <div class="actions">${g._active?`<button class="btn primary" onclick="closeSheet();goTab('goals')">Pick a different goal</button>`:`<button class="btn primary" onclick="setGoal(true)">${ic('star')}Make my goal</button><button class="btn" onclick="setGoal(false)">${ic('plus')}Save for later</button>`}</div>
+   </div></div>`);
+}
+function setGoal(active,g){
+  g=g||draft;const k=K();const clean=Object.assign({},g);delete clean._active;
+  if(clean.kind==='tcg'&&clean.cond===S.settings.cond)delete clean.cond;
+  if(active){if(k.goal)k.upnext.unshift(k.goal);k.upnext=k.upnext.filter(x=>gTitle(x)!==gTitle(clean)).slice(0,3);k.goal=clean;toast(`${gTitle(clean)} is your goal`);}
+  else{if(k.upnext.length>=3)k.upnext.pop();k.upnext.push(clean);toast('Saved for later');}
+  closeSheet();render();
+}
+function makeActive(i){const k=K();const g=k.upnext.splice(i,1)[0];if(k.goal)k.upnext.unshift(k.goal);k.goal=g;render();toast(`${gTitle(g)} is your goal`);}
+function removeUp(i){const k=K();const g=k.upnext.splice(i,1)[0];render();toast('Removed',()=>{k.upnext.splice(i,0,g);render();});}
+function parseMoney(v){const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isNaN(n)?null:Math.round(n*100)/100;}
+function slugTitle(u){
+  try{const url=new URL(u.startsWith('http')?u:'https://'+u);const parts=url.pathname.split('/').filter(Boolean);
+    let s='';
+    if(url.hostname.includes('amazon')){const i=parts.indexOf('dp');s=i>0?parts[i-1]:'';if(s.toLowerCase()==='gp')s='';}
+    else if(url.hostname.includes('tcgplayer')){const i=parts.indexOf('product');s=i>=0?(parts[i+2]||''):'';s=s.replace(/^pokemon-/,'');}
+    s=decodeURIComponent(s).replace(/[-_]+/g,' ').trim();
+    if(!s)return null;return s.split(' ').slice(0,6).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');}catch(e){return null;}
+}
+function addOwn(pfx,src,active){
+  const u=document.getElementById(pfx+'-u').value.trim(),p=parseMoney(document.getElementById(pfx+'-p').value);
+  if(!u){toast('Add a name or link first');return;}
+  if(p==null||p<=0){toast('Add a price');return;}
+  const isLink=/\.(com|net)|^https?:/i.test(u);
+  const title=isLink?(slugTitle(u)||(src==='Amazon'?'Amazon toy':'Custom card')):u;
+  setGoal(active,{kind:'custom',title,price:p,src,url:isLink?(u.startsWith('http')?u:'https://'+u):undefined});
+}
+function customCardSheet(){
+  sheet(`<h2>Custom card</h2><div class="note">Paste a TCGplayer link, or type the card and price.</div>
+   <div style="display:grid;gap:12px;margin-top:20px"><div class="field"><label for="tc-u">TCGplayer link or card name</label><input id="tc-u" placeholder="tcgplayer.com/product/…"></div>
+   <div class="field"><label for="tc-p">Price</label><input id="tc-p" inputmode="decimal" placeholder="$0.00"></div></div>
+   <div class="actions"><button class="btn primary" onclick="addOwn('tc','TCGplayer',true)">${ic('star')}Make my goal</button><button class="btn" onclick="addOwn('tc','TCGplayer',false)">${ic('plus')}Save for later</button></div>`);
+  setTimeout(()=>document.getElementById('tc-u')?.focus(),50);
+}
+function extraSheet(kind){
+  const x=XK[kind];
+  sheet(`<h2>${x[0]}</h2><div class="note">${kind==='book'?'Which book?':kind==='feast'?'Which chapter?':'What did you do?'}</div>
+   <div class="field" style="margin-top:20px"><input id="x-n" placeholder="${kind==='book'?'Book title':kind==='feast'?'Chapter 5':'Helped Grandma'}"></div>
+   <div class="actions"><button class="btn primary" onclick="logExtra('${kind}')">${ic('check')}Done</button></div>`);
+  setTimeout(()=>document.getElementById('x-n')?.focus(),50);
+}
+function logExtra(kind){
+  const note=document.getElementById('x-n').value.trim();const k=K();
+  const e={id:nid('x'),kind,note,amt:XK[kind][2],status:'waiting'};k.extras.unshift(e);
+  S.queue.push({id:nid('q'),kid:S.kid,type:'extra',extraId:e.id,label:XK[kind][0]+(note?' · '+note:''),when:'Just now'});
+  closeSheet();render();
+  toast('Checked!',()=>{k.extras=k.extras.filter(y=>y!==e);S.queue=S.queue.filter(q=>q.extraId!==e.id);render();});
+}
+
+/* ---------- parent view ---------- */
+let code='';
+function openParent(){S.parentOpen=true;renderParent();}
+function closeParent(){S.parentOpen=false;document.getElementById('parent')?.remove();render();}
+function renderParent(){
+  let el=document.getElementById('parent');
+  if(!el){el=document.createElement('div');el.id='parent';el.className='parent';document.body.appendChild(el);}
+  if(!S.unlocked){
+    el.innerHTML=`<div class="pwrap"><div class="phead"><span style="flex:1"></span><button class="btn" onclick="closeParent()">${ic('x')}Back to kids</button></div>
+    <div class="pass"><div style="color:var(--soft)">${ic('lock')}</div><h1>Parent view</h1><div class="note">Enter the family passcode</div>
+    <div class="pdots">${[0,1,2,3].map(i=>`<i class="${i<code.length?'f':''}"></i>`).join('')}</div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>n===''?'<span></span>':`<button onclick="key('${n}')">${n}</button>`).join('')}</div>
+    <button class="btn" style="margin-top:20px;width:100%" onclick="S.unlocked=true;renderParent()">Quick unlock</button></div></div>`;return;}
+  const tabs=[['review','Review'],['tasks','Tasks & goals'],['bank','Bank'],['settings','Settings']];
+  let b=S.ptab==='review'?pReview():S.ptab==='tasks'?pTasks():S.ptab==='bank'?pBank():pSettings();
+  el.innerHTML=`<div class="pwrap"><div class="phead"><h1>Parent view</h1><button class="btn" onclick="S.unlocked=false;code='';closeParent()">${ic('lock')}Lock</button><button class="btn primary" onclick="closeParent()">Back to kids</button></div>
+   <div class="ptabs">${tabs.map(t=>`<button class="pill ${S.ptab===t[0]?'on':''}" onclick="S.ptab='${t[0]}';renderParent()">${t[1]}${t[0]==='review'&&waitCount()?`<span class="n num">${waitCount()}</span>`:''}</button>`).join('')}</div>${b}</div>`;
+}
+function key(n){if(n==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=n;
+  if(code.length===4){if(code==='1234'){S.unlocked=true;code='';}else{code='';renderParent();toast('Not quite. Try again.');return;}}renderParent();}
+function qAmount(q){const k=S.kids[q.kid];if(q.type==='task'){const t=k.tasks.find(x=>x.id===q.taskId);return taskPrice(t);}return k.extras.find(e=>e.id===q.extraId)?.amt||0;}
+function pReview(){
+  if(!S.queue.length)return `<div class="panel"><div class="empty">All caught up. Nothing waiting.</div></div>`;
+  const by=['gaia','luca'].map(id=>{const qs=S.queue.filter(q=>q.kid===id);if(!qs.length)return '';
+   return `<h3>${emblem(id,'mini-emb')}${S.kids[id].name} logged ${qs.length} ${qs.length===1?'thing':'things'}. Look them over?</h3><div class="list">${qs.map(q=>{
+    const k=S.kids[id];const t=q.type==='task'?k.tasks.find(x=>x.id===q.taskId):null;
+    const heard=t&&t.music&&!S.settings.payMusic;
+    const ex=q.type==='extra'?k.extras.find(e=>e.id===q.extraId):null;
+    return `<div class="row" style="flex-wrap:wrap"><span style="color:${t&&t.music?'var(--lilac-ink)':q.type==='extra'?'var(--mint-ink)':'var(--sun-ink)'}">${ic(t?t.icon:XK[ex.kind][1])}</span>
+     <div class="rt"><b>${esc(q.label)}</b><span class="num">${q.when}${t?` · ${t.done+1} of ${t.cap} this week`:''}${heard?' · unpaid practice':''}</span></div>
+     ${heard?`<input class="field" id="hn-${q.id}" placeholder="Optional note: sounds lovely" style="height:48px;border-radius:8px;border:1px solid var(--line);padding:0 12px;min-width:220px;background:var(--white)">`
+      :ex?`<label class="note">Amount</label><input id="am-${q.id}" class="num" value="${ex.amt.toFixed(2)}" inputmode="decimal" style="width:96px;height:48px;border-radius:8px;border:1px solid var(--line);padding:0 12px;background:var(--white)">`
+      :`<span class="num amt-pos">+${$(qAmount(q))}</span>`}
+     <button class="btn good" onclick="approve('${q.id}')">${ic('check')}${heard?'Heard':'Approve'}</button>
+     <button class="btn soft" onclick="sendBack('${q.id}')">Send back</button></div>`;}).join('')}</div>`;}).join('');
+  return `<div class="panel"><h2>Review</h2>${by}</div>`;
+}
+function approve(qid){
+  const q=S.queue.find(x=>x.id===qid),k=S.kids[q.kid];let amt=qAmount(q),label=q.label;
+  if(q.type==='task'){const t=k.tasks.find(x=>x.id===q.taskId);t.done=Math.min(t.cap,t.done+1);
+    if(t.music&&!S.settings.payMusic){const n=document.getElementById('hn-'+qid)?.value.trim();amt=0;label='Music heard'+(n?`: “${n}”`:'');}}
+  else{const e=k.extras.find(x=>x.id===q.extraId);const v=parseMoney(document.getElementById('am-'+qid)?.value);if(v!=null)e.amt=v;amt=e.amt;e.status='done';label=e.kind==='book'&&e.note?`Read "${e.note}"`:q.label;}
+  if(amt>0){k.credit=Math.round((k.credit+amt)*100)/100;k.history.unshift({d:today(),l:label,a:amt});}
+  S.queue=S.queue.filter(x=>x!==q);renderParent();render();
+  toast(amt>0?`${k.name}: +${$(amt)} added to the bank`:`Marked heard for ${k.name}`);
+}
+function sendBack(qid){const q=S.queue.find(x=>x.id===qid),k=S.kids[q.kid];
+  if(q.type==='extra')k.extras=k.extras.filter(e=>e.id!==q.extraId);
+  S.queue=S.queue.filter(x=>x!==q);renderParent();render();toast(`Sent back to ${k.name}. Let's redo it together.`);}
+function pTasks(){
+  return ['gaia','luca'].map(id=>{const k=S.kids[id],g=k.goal;
+   return `<div class="panel"><h2 style="display:flex;gap:12px;align-items:center">${emblem(id,'mini-emb')}${k.name}</h2>
+    <div class="list">${k.tasks.map(t=>`<div class="row" style="flex-wrap:wrap"><span style="color:${t.music?'var(--lilac-ink)':'var(--sun-ink)'}">${ic(t.icon)}</span><div class="rt"><b>${esc(t.label)}</b><span class="num">${t.done} of ${t.cap} this week${t.done>=t.cap?' · Full for this week':''}${t.music&&!S.settings.payMusic?' · unpaid':''}</span></div>
+     <span class="stepper"><button aria-label="Lower price" onclick="adj('${id}','${t.id}','price',-.25)">−</button><span class="num">${cents(t.price)}</span><button aria-label="Raise price" onclick="adj('${id}','${t.id}','price',.25)">+</button></span>
+     <span class="stepper"><button aria-label="Lower limit" onclick="adj('${id}','${t.id}','cap',-1)">−</button><span class="num">${t.cap} a week</span><button aria-label="Raise limit" onclick="adj('${id}','${t.id}','cap',1)">+</button></span>
+     <button class="iconbtn" aria-label="Remove" onclick="rmTask('${id}','${t.id}')">${ic('trash')}</button></div>`).join('')}</div>
+    <h3>Goal</h3>${g?`<div class="row" style="flex-wrap:wrap"><div class="thumb">${gArt(g)}</div><div class="rt"><b>${esc(gTitle(g))}</b><span class="num">${esc(gSource(g))} · ${$(k.credit)} of ${$(gPrice(g))}</span></div>
+     <label class="note" for="gp-${id}">Real price</label><input id="gp-${id}" class="num" value="${gPrice(g).toFixed(2)}" inputmode="decimal" style="width:100px;height:48px;border-radius:8px;border:1px solid var(--line);padding:0 12px;background:var(--white)">
+     <button class="btn" onclick="setOverride('${id}')">Save price</button><a class="ext" style="margin:0" href="${gLink(g)}" target="_blank" rel="noopener">${ic('ext')}Look up</a></div>`:'<div class="note">No goal picked yet.</div>'}
+    ${k.upnext.length?`<div class="note" style="margin-top:12px">Up next: ${k.upnext.map(u=>esc(gTitle(u))+' · '+$(gPrice(u))).join(', ')}</div>`:''}</div>`;}).join('')+
+  `<div class="panel"><h2>Add a task</h2><div class="form" style="margin:0;grid-template-columns:2fr 1fr 1fr 1fr auto">
+   <div class="field"><label for="nt-n">Name</label><input id="nt-n" placeholder="Water plants"></div>
+   <div class="field"><label for="nt-p">Price</label><input id="nt-p" value="0.50" inputmode="decimal"></div>
+   <div class="field"><label for="nt-c">Weekly limit</label><input id="nt-c" value="3" inputmode="numeric"></div>
+   <div class="field"><label for="nt-w">For</label><select id="nt-w"><option value="both">Both</option><option value="gaia">Gaia</option><option value="luca">Luca</option></select></div>
+   <button class="btn primary" onclick="addTask()">${ic('plus')}Add</button></div></div>`;
+}
+function adj(kid,tid,f,d){const t=S.kids[kid].tasks.find(x=>x.id===tid);
+  if(f==='price')t.price=Math.max(.25,Math.round((t.price+d)*100)/100);else t.cap=Math.max(1,Math.min(14,t.cap+d));renderParent();render();}
+function rmTask(kid,tid){const k=S.kids[kid];const i=k.tasks.findIndex(x=>x.id===tid),t=k.tasks[i];k.tasks.splice(i,1);S.queue=S.queue.filter(q=>q.taskId!==tid);renderParent();render();
+  toast(`${t.label} removed`,()=>{k.tasks.splice(i,0,t);renderParent();render();});}
+function addTask(){
+  const n=document.getElementById('nt-n').value.trim(),p=parseMoney(document.getElementById('nt-p').value),c=parseInt(document.getElementById('nt-c').value,10),w=document.getElementById('nt-w').value;
+  if(!n||!p||!c){toast('Add a name, price and weekly limit');return;}
+  const iconFor=s=>/dish/i.test(s)?'dishes':/bed/i.test(s)?'bed':/towel|laundry|fold/i.test(s)?'towel':/toy|tidy/i.test(s)?'toys':/table/i.test(s)?'table':/cat|dog|pet/i.test(s)?'cat':'check';
+  (w==='both'?['gaia','luca']:[w]).forEach(id=>S.kids[id].tasks.splice(S.kids[id].tasks.findIndex(t=>t.music),0,{id:nid('t'),label:n,icon:iconFor(n),price:p,cap:Math.min(14,c),done:0}));
+  renderParent();render();toast(`${n} added`);
+}
+function setOverride(id){const v=parseMoney(document.getElementById('gp-'+id).value);if(v==null)return;S.kids[id].goal.override=v;renderParent();render();toast('Goal price saved');}
+function pBank(){
+  const cards=['gaia','luca'].map(id=>{const k=S.kids[id],g=k.goal,p=g?gPrice(g):0,ok=g&&k.credit>=p;
+   return `<div class="bankcard ${id}"><div style="display:flex;gap:12px;align-items:center">${emblem(id,'mini-emb')}<b>${k.name}'s credit</b></div><div class="big num">${$(k.credit)}</div>
+    ${g?`<div class="note num">${esc(gTitle(g))} · ${$(Math.min(k.credit,p))} of ${$(p)} · ${Math.floor(Math.min(1,k.credit/p)*100)}%</div>
+    <div class="actions" style="margin-top:12px">${ok?`<button class="btn primary" onclick="buyGoal('${id}')">${ic('bag')}Buy goal & deduct</button>`:`<button class="btn" onclick="fillDeduct('${id}')">Fill deduct form</button><span class="note" style="align-self:center">${$(p-k.credit)} to go</span>`}</div>`:'<div class="note">No goal yet.</div>'}</div>`;}).join('');
+  const who=S.kids[S.bankWho],amt=parseMoney(S.bankAmt);const short=S.bankMode==='deduct'&&amt!=null&&amt>who.credit;
+  const all=[];['gaia','luca'].forEach(id=>S.kids[id].history.forEach((h,i)=>all.push(Object.assign({kid:id,i},h))));
+  return `<div class="panel"><h2>Bank</h2><div class="grid2">${cards}</div></div>
+  <div class="panel"><div class="seg"><button class="${S.bankMode==='deduct'?'on':''}" onclick="S.bankMode='deduct';renderParent()">Deduct purchase</button><button class="${S.bankMode==='add'?'on':''}" onclick="S.bankMode='add';renderParent()">Add credit</button></div>
+   <div class="form" style="grid-template-columns:1fr 2fr 1fr auto;margin-top:16px;background:var(--desk)">
+    <div class="field"><label for="bk-w">Who</label><select id="bk-w" onchange="S.bankWho=this.value;renderParent()">${['gaia','luca'].map(id=>`<option value="${id}" ${S.bankWho===id?'selected':''}>${S.kids[id].name}</option>`).join('')}</select></div>
+    <div class="field"><label for="bk-n">${S.bankMode==='deduct'?'What was bought':'What for'}</label><input id="bk-n" value="${esc(S.bankNote)}" placeholder="${S.bankMode==='deduct'?'Sketchbook':'Birthday money'}" oninput="S.bankNote=this.value"></div>
+    <div class="field"><label for="bk-a">Amount</label><input id="bk-a" class="num" value="${esc(S.bankAmt)}" placeholder="$0.00" inputmode="decimal" oninput="S.bankAmt=this.value;const g=document.getElementById('guard');const a=parseMoney(this.value);if(g)g.style.display=(S.bankMode==='deduct'&&a!=null&&a>S.kids[S.bankWho].credit)?'flex':'none'"></div>
+    <button class="btn primary" onclick="bankSubmit()">${S.bankMode==='deduct'?'Deduct':'Add credit'}</button></div>
+   <div class="guard" id="guard" style="display:${short?'flex':'none'}">${ic('clock')}${who.name} has ${$(who.credit)} in credit right now.</div></div>
+  <div class="panel"><h2>Bank history</h2><div class="list">${all.map(h=>`<div class="row">${emblem(h.kid,'mini-emb')}<div class="rt"><b>${h.a<0?'-':'+'}${$(Math.abs(h.a))} · ${esc(h.l)}</b><span>${S.kids[h.kid].name} · ${h.d}</span></div><span class="num ${h.a<0?'amt-neg':'amt-pos'}">${h.a<0?'Purchase':'Credit'}</span></div>`).join('')}</div></div>
+  <div class="panel" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b style="font:600 20px/28px var(--ui)">Start new week</b><div class="note">Task and music dots start fresh for Monday. Every kid's bank stays.</div></div><button class="btn primary" onclick="newWeek()">Start new week</button></div>`;
+}
+function fillDeduct(id){const g=S.kids[id].goal;S.bankMode='deduct';S.bankWho=id;S.bankNote=gTitle(g)+(g.kind==='tcg'?` (${gCond(g)})`:'');S.bankAmt=gPrice(g).toFixed(2);renderParent();}
+function buyGoal(id){
+  const k=S.kids[id],g=k.goal;
+  sheet(`<h2>Buy ${esc(gTitle(g))}</h2><div class="note">Confirm the real checkout total, with shipping and tax.</div>
+   <div class="field" style="margin-top:20px"><label for="bg-a">Amount paid</label><input id="bg-a" class="num" value="${gPrice(g).toFixed(2)}" inputmode="decimal"></div>
+   <div class="note" style="margin-top:8px">${k.name} has ${$(k.credit)}.${k.upnext.length?` Next up: ${esc(gTitle(k.upnext[0]))}.`:''}</div>
+   <div class="actions"><button class="btn primary" onclick="confirmBuy('${id}')">${ic('bag')}Deduct from ${k.name}'s bank</button></div>`);
+}
+function confirmBuy(id){
+  const k=S.kids[id],g=k.goal,a=parseMoney(document.getElementById('bg-a').value);
+  if(a==null||a<=0){toast('Add the amount paid');return;}
+  if(a>k.credit){toast(`${k.name} has ${$(k.credit)} in credit right now.`);return;}
+  const label=gTitle(g)+(g.kind==='tcg'?` (${gCond(g)})`:'');
+  k.credit=Math.round((k.credit-a)*100)/100;k.history.unshift({d:today(),l:label,a:-a});
+  k.goal=k.upnext.shift()||null;closeSheet();renderParent();render();
+  toast(`${label} bought. ${$(a)} came out of ${k.name}'s bank.`);
+}
+function bankSubmit(){
+  const k=S.kids[S.bankWho],a=parseMoney(S.bankAmt),n=S.bankNote.trim();
+  if(!n||a==null||a<=0){toast('Add a note and an amount');return;}
+  if(S.bankMode==='deduct'){if(a>k.credit){renderParent();return;}k.credit=Math.round((k.credit-a)*100)/100;k.history.unshift({d:today(),l:n,a:-a});toast(`${n} bought. ${$(a)} came out of ${k.name}'s bank.`);}
+  else{k.credit=Math.round((k.credit+a)*100)/100;k.history.unshift({d:today(),l:n,a});toast(`${$(a)} added to ${k.name}'s bank`);}
+  S.bankNote='';S.bankAmt='';renderParent();render();
+}
+function newWeek(){['gaia','luca'].forEach(id=>S.kids[id].tasks.forEach(t=>t.done=0));S.queue=S.queue.filter(q=>q.type!=='task');renderParent();render();toast('New week! Tasks are fresh again. Your bank stays.');}
+function pSettings(){
+  return `<div class="panel"><h2>Settings</h2>
+   <div class="setrow"><div class="rt"><b>Default Pokémon card condition</b><span>Prices across the card browser and card goals use this.</span></div><div class="seg">${['LP','NM','MP'].map(c=>`<button class="${S.settings.cond===c?'on':''}" onclick="setCond('${c}')">${CONDNAME[c]} (${c})</button>`).join('')}</div></div>
+   <div class="setrow"><div class="rt"><b>Pay for music practice</b><span>${S.settings.payMusic?'Each approved practice adds 50¢.':'Practice is unpaid and gets marked Heard.'}</span></div><div class="seg"><button class="${S.settings.payMusic?'on':''}" onclick="S.settings.payMusic=true;renderParent();render()">On · 50¢ each</button><button class="${!S.settings.payMusic?'on':''}" onclick="S.settings.payMusic=false;renderParent();render()">Off · marked Heard</button></div></div>
+   <div class="setrow"><div class="rt"><b>Show credit on Lock Screen</b><span>${S.settings.lockAmounts?'Exact amounts are shown.':'Amounts show as $—.'}</span></div><div class="seg"><button class="${!S.settings.lockAmounts?'on':''}" onclick="S.settings.lockAmounts=false;renderParent()">Hidden ($—)</button><button class="${S.settings.lockAmounts?'on':''}" onclick="S.settings.lockAmounts=true;renderParent()">Show amounts</button></div></div>
+   <div class="setrow"><div class="rt"><b>Theme</b><span>Cozy Evening dims the station for bedtime.</span></div><button class="btn" onclick="toggleEvening();renderParent()">${ic('moon')}Toggle Evening</button></div></div>`;
+}
+
+/* ---------- lock screen ---------- */
+function openLock(){
+  const now=new Date();
+  const t=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/,'');
+  const d=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const n=waitCount();
+  const ring=id=>{const k=S.kids[id],g=k.goal,p=g?Math.min(1,k.credit/gPrice(g)):0,c=2*Math.PI*32;
+    return `<div class="wcirc" aria-label="${k.name} goal ${Math.round(p*100)}%"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="36" cy="36" r="32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*p} ${c}"/></svg><b>${k.name[0]}</b></div>`;};
+  const rect=id=>{const k=S.kids[id],g=k.goal,m=k.tasks.find(t=>t.music);
+    const musicPend=m&&pendingFor(id,m.id);
+    return `<div class="wrect">${monoGlyph(id)}<div style="min-width:0"><div class="l1 num">${k.name} · ${S.settings.lockAmounts?$(k.credit):'$—'}</div><div class="l2 num">${g?esc(gTitle(g))+' · '+Math.floor(Math.min(1,k.credit/gPrice(g))*100)+'%':'No goal yet'}</div><div class="l3">${musicPend?'Music ✓ · waiting':m&&m.done?`Music ${m.done} of ${m.cap} this week`:'Music not yet'}</div></div></div>`;};
+  layer.innerHTML=`<div class="lock" role="dialog" aria-label="Lock Screen preview"><div class="wall"></div><div class="inner">
+   <button class="close" onclick="closeSheet()">Close preview</button>
+   <div class="inl">${ic('clock')}${n} ${n===1?'thing':'things'} waiting for review</div>
+   <div class="time num">${t}</div><div class="date">${d}</div>
+   <div class="widgets">${ring('gaia')}${rect('gaia')}${rect('luca')}${ring('luca')}</div>
+   <div class="caption">Monochrome vibrancy, the way iPadOS renders Lock Screen widgets. Kid colors don't show here, so the sun and moon-wave glyphs and initials carry identity. Amounts show as $— unless a parent turns them on in Settings. Widgets refresh on the system's schedule.</div>
+  </div></div>`;
+}
+function toggleEvening(){document.body.classList.toggle('evening');render();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(layer.innerHTML)closeSheet();else if(S.parentOpen)closeParent();}});
+render();
+</script>
 </body>
 </html>
