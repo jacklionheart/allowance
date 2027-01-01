@@ -162,14 +162,17 @@ svg.i .a{fill:currentColor;fill-opacity:.2}
 .pcard .img{aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--line)}
 .pcard .img img,.pcard .img svg{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .pn{font:600 15px/20px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .ps{font:500 12px/16px var(--ui);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .pp{font:700 20px/28px var(--ui)}
 .pcard.active{border-color:var(--kid);box-shadow:inset 0 0 0 1px var(--kid)}
 .note{font:500 14px/20px var(--ui);color:var(--soft)}
 .sec-t{font:500 28px/34px var(--display);margin:8px 0 16px}
 .toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .toy{text-align:left;border-radius:16px;padding:12px;background:var(--desk);border:1px solid var(--line)}
-.toy .tart{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.toy .tart{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;margin-bottom:10px;overflow:hidden;background:var(--white)}
 .toy .tart svg{width:70%;height:70%}
+.toy .tart img{width:100%;height:100%;object-fit:contain;padding:8px;display:block;background:#fff}
+.morebar{margin-top:16px;display:flex;justify-content:center}
 .form{display:grid;grid-template-columns:2fr 1fr auto auto;gap:12px;align-items:end;padding:20px;border-radius:16px;background:var(--desk);margin-top:24px}
 .form h3{grid-column:1/-1;font:500 22px/28px var(--display)}
 .field{display:flex;flex-direction:column;gap:6px}
@@ -199,7 +202,9 @@ svg.i .a{fill:currentColor;fill-opacity:.2}
 .sheet .x{float:right;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--desk)}
 .detail{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-top:16px}
 .detail .big{border-radius:12px;overflow:hidden;aspect-ratio:63/88;background:var(--line);display:grid;place-items:center}
+.detail .big.amz{aspect-ratio:1/1;background:#fff;border:1px solid var(--line);padding:12px}
 .detail .big img,.detail .big svg{width:100%;height:100%;object-fit:cover}
+.detail .big.amz img{object-fit:contain}
 .detail .price{font:700 64px/68px var(--ui);margin:12px 0 8px}
 .togo{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;font:600 15px/20px var(--ui)}
 .togo.need{background:var(--berry-wash);color:var(--berry-ink)}
@@ -356,22 +361,21 @@ function monoGlyph(kid){
 }
 
 /* ---------- data ---------- */
-const TYPES=[['All','grid','var(--line)'],['Electric','bolt','var(--sun)'],['Fire','flame','var(--coral)'],['Water','drop','var(--sky)'],['Psychic','eye','var(--lilac)'],['Grass','leaf','var(--mint)'],['Colorless','circ','#D8D4CE']];
 const TYPECOL={Electric:'#FFE048',Fire:'#FF7850',Water:'#48A8F0',Psychic:'#B098F0',Grass:'#40C8B0',Colorless:'#D8D4CE'};
 const CARDS=[
- ['pikachu','Pikachu VMAX','Vivid Voltage','044','swsh4/44','Electric',22.90,18.40,14.10],
- ['charizard','Charizard ex','Obsidian Flames','125','sv3/125','Fire',15.50,12.80,9.90],
- ['mew','Mew ex','151','151','sv3pt5/151','Psychic',10.80,8.90,6.80],
- ['bulbasaur','Bulbasaur','151','166','sv3pt5/166','Grass',26.50,21.50,16.50],
- ['squirtle','Squirtle','151','170','sv3pt5/170','Water',28.00,22.80,17.40],
- ['charmander','Charmander','151','168','sv3pt5/168','Fire',29.50,24.00,18.50],
- ['umbreon','Umbreon V','Evolving Skies','094','swsh7/94','Psychic',13.40,11.20,8.50],
- ['rayquaza','Rayquaza VMAX','Evolving Skies','111','swsh7/111','Colorless',29.00,24.50,18.90],
- ['gengar','Gengar VMAX','Fusion Strike','157','swsh8/157','Psychic',34.50,28.90,22.00],
- ['lugia','Lugia V','Silver Tempest','138','swsh12/138','Colorless',11.50,9.60,7.40],
- ['snorlax','Snorlax','151','143','sv3pt5/143','Colorless',5.90,4.80,3.60],
- ['eevee','Eevee','Twilight Masquerade','188','sv6/188','Colorless',16.00,13.20,10.10]
-].map(a=>({id:a[0],name:a[1],set:a[2],no:a[3],img:`https://images.pokemontcg.io/${a[4]}.png`,type:a[5],prices:{NM:a[6],LP:a[7],MP:a[8]}}));
+ ['pikachu','Pikachu VMAX','Vivid Voltage','044','swsh4/44','Electric',22.90,18.40,14.10,226434],
+ ['charizard','Charizard ex','Obsidian Flames','125','sv3/125','Fire',15.50,12.80,9.90,509980],
+ ['mew','Mew ex','151','151','sv3pt5/151','Psychic',10.80,8.90,6.80,516695],
+ ['bulbasaur','Bulbasaur','151','166','sv3pt5/166','Grass',26.50,21.50,16.50,517039],
+ ['squirtle','Squirtle','151','170','sv3pt5/170','Water',28.00,22.80,17.40,517043],
+ ['charmander','Charmander','151','168','sv3pt5/168','Fire',29.50,24.00,18.50,517041],
+ ['umbreon','Umbreon V','Evolving Skies','094','swsh7/94','Psychic',13.40,11.20,8.50,246720],
+ ['rayquaza','Rayquaza VMAX','Evolving Skies','111','swsh7/111','Colorless',29.00,24.50,18.90,246733],
+ ['gengar','Gengar ex','Temporal Forces','104','sv5/104','Psychic',6.73,5.72,4.37,542848],
+ ['lugia','Lugia V','Silver Tempest','138','swsh12/138','Colorless',11.50,9.60,7.40,451835],
+ ['snorlax','Snorlax','151','143','sv3pt5/143','Colorless',5.90,4.80,3.60,516687],
+ ['eevee','Eevee','Twilight Masquerade','188','sv6/188','Colorless',16.00,13.20,10.10,550232]
+].map(a=>({id:a[0],name:a[1],set:a[2],no:a[3],img:`https://images.pokemontcg.io/${a[4]}.png`,imgHigh:`https://images.pokemontcg.io/${a[4]}_hires.png`,type:a[5],prices:{NM:a[6],LP:a[7],MP:a[8]},productId:a[9]}));
 const CARD={};CARDS.forEach(c=>CARD[c.id]=c);
 const CONDNAME={LP:'Lightly Played',NM:'Near Mint',MP:'Moderately Played'};
 
@@ -383,14 +387,32 @@ const TOYART={
  magic:'<rect x="18" y="26" width="32" height="28" rx="2" fill="#252329"/><rect x="10" y="52" width="48" height="8" rx="4" fill="#252329"/><rect x="18" y="42" width="32" height="6" fill="#F070B0"/><path d="M52 24 70 8" stroke="#B098F0" stroke-width="4" stroke-linecap="round"/><path d="M68 6l4 4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="30" r="3" fill="#FFE048"/><circle cx="70" cy="22" r="2" fill="#FFE048"/>',
  pokebook:'<rect x="14" y="8" width="44" height="56" rx="4" fill="#FF7850"/><rect x="14" y="8" width="8" height="56" fill="#A02810" opacity=".5"/><circle cx="40" cy="34" r="12" fill="#fff" stroke="#252329" stroke-width="1.75"/><path d="M28 34h24" stroke="#252329" stroke-width="1.75"/><circle cx="40" cy="34" r="4" fill="#fff" stroke="#252329" stroke-width="1.75"/><rect x="28" y="52" width="24" height="4" rx="2" fill="#fff"/>',
  soccer:'<circle cx="40" cy="36" r="26" fill="#fff" stroke="#252329" stroke-width="1.75"/><path d="M40 26l9 6.5-3.5 10.5h-11L31 32.5z" fill="#252329"/><path d="M40 26V10M49 32.5l14-5M45.5 43l8 12M34.5 43l-8 12M31 32.5l-14-5" stroke="#252329" stroke-width="1.75"/>',
- markers:'<g transform="rotate(-20 40 36)"><rect x="14" y="14" width="10" height="44" rx="3" fill="#FF7850"/><rect x="28" y="14" width="10" height="44" rx="3" fill="#48A8F0"/><rect x="42" y="14" width="10" height="44" rx="3" fill="#40C8B0"/><rect x="56" y="14" width="10" height="44" rx="3" fill="#B098F0"/><g fill="#252329"><path d="M15 14l4-8 4 8zM29 14l4-8 4 8zM43 14l4-8 4 8zM57 14l4-8 4 8z"/></g></g>'
+ markers:'<g transform="rotate(-20 40 36)"><rect x="14" y="14" width="10" height="44" rx="3" fill="#FF7850"/><rect x="28" y="14" width="10" height="44" rx="3" fill="#48A8F0"/><rect x="42" y="14" width="10" height="44" rx="3" fill="#40C8B0"/><rect x="56" y="14" width="10" height="44" rx="3" fill="#B098F0"/><g fill="#252329"><path d="M15 14l4-8 4 8zM29 14l4-8 4 8zM43 14l4-8 4 8zM57 14l4-8 4 8z"/></g></g>',
+ board:'<rect x="12" y="14" width="56" height="44" rx="6" fill="#40C8B0" stroke="#252329" stroke-width="1.75"/><rect x="20" y="22" width="16" height="12" rx="2" fill="#FFE048"/><rect x="44" y="22" width="16" height="12" rx="2" fill="#FF7850"/><rect x="20" y="40" width="16" height="12" rx="2" fill="#B098F0"/><rect x="44" y="40" width="16" height="12" rx="2" fill="#fff"/>',
+ binder:'<rect x="16" y="10" width="48" height="52" rx="6" fill="#48A8F0" stroke="#252329" stroke-width="1.75"/><rect x="24" y="18" width="14" height="16" rx="2" fill="#fff"/><rect x="42" y="18" width="14" height="16" rx="2" fill="#FFE048"/><rect x="24" y="38" width="14" height="16" rx="2" fill="#FF7850"/><rect x="42" y="38" width="14" height="16" rx="2" fill="#fff"/>',
+ bricks:'<rect x="14" y="30" width="52" height="26" rx="4" fill="#FFE048" stroke="#252329" stroke-width="1.75"/><rect x="20" y="22" width="12" height="8" rx="2" fill="#FFE048" stroke="#252329" stroke-width="1.75"/><rect x="34" y="22" width="12" height="8" rx="2" fill="#FFE048" stroke="#252329" stroke-width="1.75"/><rect x="48" y="22" width="12" height="8" rx="2" fill="#FFE048" stroke="#252329" stroke-width="1.75"/>',
+ book:'<rect x="16" y="10" width="46" height="52" rx="4" fill="#B098F0" stroke="#252329" stroke-width="1.75"/><path d="M24 10v52" stroke="#252329" stroke-width="1.75"/><rect x="30" y="20" width="24" height="10" rx="2" fill="#fff"/><path d="M30 38h20M30 46h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
 };
 const TOYS=[
- ['rover','LEGO Space Rover',29.99,'var(--sky-wash)'],['water','Watercolor set',24.99,'var(--coral-wash)'],
- ['tiles','Magna-Tiles Mini',19.99,'var(--sun-wash)'],['capy','Plush Capybara',14.50,'var(--berry-wash)'],
- ['magic','Magic Kit',16.99,'var(--lilac-wash)'],['pokebook','Pokémon Book',15.50,'var(--nudge-wash)'],
- ['soccer','Soccer Ball',21.99,'var(--done-wash)'],['markers','Brush Markers',18.00,'var(--mint-wash)']
-].map(a=>({id:a[0],name:a[1],price:a[2],bg:a[3]}));
+ ['rover','LEGO Space Rover',29.99,'var(--sky-wash)','lego space toy building','rover'],
+ ['water','Watercolor set',24.99,'var(--coral-wash)','art paint watercolor brush','water'],
+ ['tiles','Magna-Tiles Mini',19.99,'var(--sun-wash)','magnet building blocks tiles','tiles'],
+ ['capy','Plush Capybara',14.50,'var(--berry-wash)','plush stuffed animal capybara','capy'],
+ ['magic','Magic Kit',16.99,'var(--lilac-wash)','magic tricks game kit','magic'],
+ ['pokebook','Pokémon Encyclopedia',15.50,'var(--nudge-wash)','pokemon book guide encyclopedia','pokebook'],
+ ['soccer','Soccer Ball',21.99,'var(--done-wash)','soccer ball sports outdoor','soccer'],
+ ['markers','Brush Markers',18.00,'var(--mint-wash)','markers art drawing coloring','markers'],
+ ['dragon','LEGO Creator Dragon',19.99,'var(--coral-wash)','lego dragon creator toy','bricks'],
+ ['minecraft','LEGO Minecraft Box',24.99,'var(--done-wash)','lego minecraft building toy','bricks'],
+ ['binder','Pokémon Card Binder',16.99,'var(--sky-wash)','pokemon binder cards sleeves','binder'],
+ ['etb','Pokémon Booster Bundle',28.99,'var(--sun-wash)','pokemon cards booster pack box','pokebook'],
+ ['ttr','Ticket to Ride First Journey',29.99,'var(--mint-wash)','board game train family','board'],
+ ['uno','UNO Flip Card Game',6.99,'var(--lilac-wash)','card game uno family','board'],
+ ['dogman','Dog Man Box Set',24.50,'var(--berry-wash)','book comic dog man reading','book'],
+ ['sketch','Hardcover Sketchbook',11.99,'var(--coral-wash)','sketchbook drawing art paper','book'],
+ ['origami','Origami Paper Kit',12.99,'var(--sun-wash)','craft paper origami art','tiles'],
+ ['rocks','National Geographic Geodes',19.99,'var(--sky-wash)','science rocks crystal stem kit','magic']
+].map(a=>({id:a[0],name:a[1],price:a[2],bg:a[3],tags:a[4],art:a[5]}));
 const TOY={};TOYS.forEach(t=>TOY[t.id]=t);
 const toySvg=id=>`<svg viewBox="0 0 80 72">${TOYART[id]||'<rect x="16" y="20" width="48" height="36" rx="6" fill="#F070B0"/><path d="M16 32h48M40 20v36" stroke="#fff" stroke-width="3"/>'}</svg>`;
 
@@ -403,7 +425,8 @@ window.fb=function(el){el.onerror=null;el.src=fbSvg(el.dataset.n,el.dataset.t);}
 const cardImg=c=>`<img src="${c.img||fbSvg(c.name,c.type)}" data-n="${esc(c.name)}" data-t="${c.type}" alt="${esc(c.name)}" loading="lazy" onerror="fb(this)">`;
 
 const S={
-  kid:'gaia',tab:'jobs',gtab:'pokemon',type:'All',q:'',live:null,liveState:'',
+  kid:'gaia',tab:'jobs',gtab:'pokemon',q:'',live:null,liveAll:[],liveShown:0,liveState:'',liveMap:{},
+  aq:'',amzLive:null,amzState:'',amzMap:{},serverCfg:{amazonLive:false,provider:null},
   settings:{cond:'LP',payMusic:true,lockAmounts:false},
   parentOpen:false,unlocked:false,ptab:'review',bankMode:'deduct',bankWho:'luca',bankNote:'',bankAmt:'',
   kids:{
@@ -437,18 +460,29 @@ const cents=n=>n<1?Math.round(n*100)+'¢':$(n);
 const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const K=()=>S.kids[S.kid];
 const cardOf=g=>CARD[g.id]||(S.liveMap&&S.liveMap[g.id]);
-function gTitle(g){if(!g)return '';if(g.kind==='tcg')return cardOf(g)?.name||g.title;if(g.kind==='amazon')return TOY[g.id].name;return g.title;}
+const toyOf=g=>TOY[g.id]||(S.amzMap&&S.amzMap[g.id]);
+function gTitle(g){if(!g)return '';if(g.kind==='tcg')return cardOf(g)?.name||g.title;if(g.kind==='amazon')return toyOf(g)?.name||g.title;return g.title;}
 function gCond(g){return g.cond||S.settings.cond;}
-function gPrice(g){if(!g)return 0;if(g.override!=null)return g.override;if(g.kind==='tcg')return cardOf(g).prices[gCond(g)];if(g.kind==='amazon')return TOY[g.id].price;return g.price;}
+function gPrice(g){if(!g)return 0;if(g.override!=null)return g.override;if(g.kind==='tcg')return cardOf(g).prices[gCond(g)];if(g.kind==='amazon')return toyOf(g)?.price||g.price||0;return g.price;}
 function gSub(g){if(g.kind==='tcg'){const c=cardOf(g);return `${c.set} #${c.no} · ${gCond(g)} · ${$(gPrice(g))}`;}if(g.kind==='amazon')return `Amazon · ${$(gPrice(g))}`;return `${g.src||'My own'} · ${$(gPrice(g))}`;}
 function gSource(g){return g.kind==='tcg'?`TCGplayer · ${gCond(g)}`:g.kind==='amazon'?'Amazon':(g.src||'My own');}
 function gArt(g){
   if(g.kind==='tcg')return cardImg(cardOf(g));
-  if(g.kind==='amazon')return `<div style="background:${TOY[g.id].bg};width:100%;height:100%;display:grid;place-items:center">${toySvg(g.id)}</div>`;
+  if(g.kind==='amazon'){const t=toyOf(g);if(t&&t.img)return `<img src="${esc(t.img)}" alt="${esc(t.name)}" style="width:100%;height:100%;object-fit:contain;background:#fff;padding:4px">`;return `<div style="background:${t?t.bg:'var(--sky-wash)'};width:100%;height:100%;display:grid;place-items:center">${toySvg(t?t.art:g.id)}</div>`;}
   if(g.src==='TCGplayer')return `<img src="${fbSvg(g.title,'Colorless')}" alt="">`;
   return `<div style="background:var(--berry-wash);color:var(--berry-ink);width:100%;height:100%;display:grid;place-items:center">${ic(g.src==='Amazon'?'bag':'star')}</div>`;
 }
-function gLink(g){const t=encodeURIComponent(gTitle(g));if(g.url)return g.url;return g.kind==='tcg'?`https://www.tcgplayer.com/search/pokemon/product?q=${t}`:`https://www.amazon.com/s?k=${t}`;}
+function gLink(g){
+  if(g.url)return g.url;
+  if(g.kind==='tcg'){
+    const c=cardOf(g);
+    const cond=encodeURIComponent(CONDNAME[gCond(g)]);
+    if(c&&c.productId)return `https://www.tcgplayer.com/product/${c.productId}?Condition=${cond}&Language=English`;
+    return `https://www.tcgplayer.com/search/pokemon/product?q=${encodeURIComponent(gTitle(g))}`;
+  }
+  if(g.kind==='amazon'){const t=toyOf(g);if(t&&t.url)return t.url;}
+  return `https://www.amazon.com/s?k=${encodeURIComponent(gTitle(g))}`;
+}
 const pendingFor=(kid,tid)=>S.queue.filter(q=>q.kid===kid&&q.taskId===tid).length;
 const waitCount=()=>S.queue.length;
 function taskPrice(t){return t.music&&!S.settings.payMusic?0:t.price;}
@@ -509,38 +543,62 @@ function goals(){
   const n=K().upnext.length;
   const sb=`<div class="subbar">
     <button class="pill ${S.gtab==='pokemon'?'on':''}" onclick="gTab('pokemon')">${ic('star')}Pokémon cards</button>
-    <button class="pill ${S.gtab==='amazon'?'on':''}" onclick="gTab('amazon')">${ic('bag')}Amazon toys</button>
+    <button class="pill ${S.gtab==='amazon'?'on':''}" onclick="gTab('amazon')">${ic('bag')}Amazon</button>
     <button class="pill ${S.gtab==='upnext'?'on':''}" onclick="gTab('upnext')">${ic('clock')}Up next${n?`<span class="n num">${n}</span>`:''}</button></div>`;
   if(S.gtab==='pokemon')return sb+pokemon();
   if(S.gtab==='amazon')return sb+amazon();
   return sb+upnext();
 }
 function pokemon(){
-  return `<div class="toolbar"><label class="search">${ic('search')}<input id="pq" placeholder="Search Pokémon..." value="${esc(S.q)}" autocomplete="off"></label>
-   <button class="btn" onclick="liveSearch()">${ic('search')}Search all Pokémon (live)</button>
-   <button class="btn" onclick="customCardSheet()">${ic('link')}Custom card / TCGplayer link</button></div>
-   <div class="types">${TYPES.map(t=>`<button class="type ${S.type===t[0]?'on':''}" onclick="setType('${t[0]}')"><span class="sw" style="background:${t[2]}"></span>${t[0]}</button>`).join('')}</div>
+  return `<div class="toolbar"><label class="search">${ic('search')}<input id="pq" placeholder="Search any Pokémon card (e.g. Gengar EX)" value="${esc(S.q)}" autocomplete="off"></label>
+   <button class="btn soft" id="pclear" style="display:${S.q?'inline-flex':'none'}" onclick="clearLive()">${ic('x')}Clear</button>
+   <button class="btn" onclick="customCardSheet()">${ic('link')}Custom link</button></div>
    <div class="conds">${['LP','NM','MP'].map(c=>`<button class="cond ${S.settings.cond===c?'on':''}" onclick="setCond('${c}')" title="${CONDNAME[c]}">${c}</button>`).join('')}<span class="lbl">TCGplayer · ${CONDNAME[S.settings.cond]}</span></div>
    <div id="pgrid">${pgrid()}</div>`;
 }
 function pgrid(){
-  const q=S.q.trim().toLowerCase();
+  const q=S.q.trim();
   let h='';
-  if(S.liveState){h+=`<div class="row" style="margin-bottom:16px"><div class="rt"><b>${S.liveState==='loading'?'Searching all Pokémon cards…':S.liveState==='offline'?'Live search is offline right now':'Live results'}</b><span>${S.liveState==='offline'?'Showing our saved cards instead. Try again in a bit.':S.liveState==='ok'?'TCGplayer market price, LP estimated at 82%':'pokemontcg.io'}</span></div><button class="btn soft" onclick="clearLive()">${ic('x')}Clear</button></div>`;}
-  let list=(S.liveState==='ok'&&S.live)?S.live:CARDS.filter(c=>!q||c.name.toLowerCase().includes(q));
-  list=list.filter(c=>S.type==='All'||c.type===S.type);
-  if(!list.length)return h+`<div class="empty">No cards here yet. Try another type, or tap Search all Pokémon (live).</div>`;
+  if(q&&S.liveState==='loading'){
+    return `<div class="row"><div class="rt"><b>Searching all Pokémon cards for “${esc(q)}”…</b><span>Fetching TCGplayer prices</span></div></div>`;
+  }
+  if(q&&S.liveState==='offline'){
+    h+=`<div class="row" style="margin-bottom:16px"><div class="rt"><b>Couldn't reach TCGdex right now</b><span>Showing saved cards instead. Check connection or try again.</span></div><button class="btn" onclick="liveSearch()">Retry</button></div>`;
+  }
+  if(q&&S.liveState==='ok'&&S.live){
+    const total=S.liveAll.length;
+    h+=`<div class="note" style="margin-bottom:12px">${total} ${total===1?'card':'cards'} found for “${esc(q)}” · TCGplayer ${CONDNAME[S.settings.cond]}</div>`;
+  }
+  const list=(q&&S.liveState==='ok'&&S.live)?S.live:CARDS.filter(c=>!q||c.name.toLowerCase().includes(q.toLowerCase()));
+  if(!list.length)return h+`<div class="empty">No Pokémon cards matched “${esc(q)}”. Try a shorter name or paste a TCGplayer link.</div>`;
   const g=K().goal;
-  return h+`<div class="cards">${list.map(c=>`<button class="pcard ${g&&g.kind==='tcg'&&g.id===c.id?'active':''}" onclick="openCard('${c.id}')"><div class="img">${cardImg(c)}</div><div class="pn">${esc(c.name)}</div><div class="pp num">${$(c.prices[S.settings.cond])}</div></button>`).join('')}</div>`;
+  const more=(q&&S.liveState==='ok'&&S.liveShown<S.liveAll.length)?`<div class="morebar"><button class="btn" onclick="loadMoreCards()">${ic('plus')}Load more (${S.liveAll.length-S.liveShown} more)</button></div>`:'';
+  return h+`<div class="cards">${list.map(c=>`<button class="pcard ${g&&g.kind==='tcg'&&g.id===c.id?'active':''}" onclick="openCard('${c.id}')"><div class="img">${cardImg(c)}</div><div class="pn">${esc(c.name)}</div><div class="ps">${esc(c.set)}${c.no?' · #'+esc(c.no):''}</div><div class="pp num">${c.prices[S.settings.cond]!=null?$(c.prices[S.settings.cond]):'See TCGplayer'}</div></button>`).join('')}</div>`+more;
 }
 function amazon(){
+  return `<div class="toolbar"><label class="search">${ic('search')}<input id="aq" placeholder="Search Amazon (e.g. LEGO, art set, Pokémon binder)…" value="${esc(S.aq)}" autocomplete="off"></label>
+   <button class="btn soft" id="aclear" style="display:${S.aq?'inline-flex':'none'}" onclick="clearAmz()">${ic('x')}Clear</button>
+   <button class="btn" onclick="amazonLinkSheet()">${ic('link')}Paste link</button></div>
+   <div id="agrid">${agrid()}</div>`;
+}
+function agrid(){
+  const q=S.aq.trim();
+  let h='';
+  if(q&&S.amzState==='loading'){
+    return `<div class="row"><div class="rt"><b>Searching Amazon for “${esc(q)}”…</b><span>Fetching live products and prices</span></div></div>`;
+  }
   const g=K().goal;
-  return `<div class="toys">${TOYS.map(t=>`<button class="toy pcard ${g&&g.kind==='amazon'&&g.id===t.id?'active':''}" onclick="openToy('${t.id}')"><div class="tart" style="background:${t.bg}">${toySvg(t.id)}</div><div class="pn">${t.name}</div><div class="pp num">${$(t.price)}</div></button>`).join('')}</div>
-  <div class="form"><h3>Paste Amazon link or add toy</h3>
-   <div class="field"><label for="az-u">Amazon link or toy name</label><input id="az-u" placeholder="amazon.com/… or Kite"></div>
-   <div class="field"><label for="az-p">Price</label><input id="az-p" inputmode="decimal" placeholder="$0.00"></div>
-   <button class="btn primary" onclick="addOwn('az','Amazon',true)">Make my goal</button>
-   <button class="btn" onclick="addOwn('az','Amazon',false)">${ic('plus')}Save for later</button></div>`;
+  let list=[];
+  if(q&&S.amzState==='live'&&S.amzLive){
+    list=S.amzLive;
+    h+=`<div class="note" style="margin-bottom:12px">Live Amazon.com results for “${esc(q)}”</div>`;
+  }else{
+    const ql=q.toLowerCase();
+    list=TOYS.filter(t=>!ql||t.name.toLowerCase().includes(ql)||t.tags.includes(ql));
+  }
+  const cardsHtml=list.length?`<div class="toys">${list.map(t=>`<button class="toy pcard ${g&&g.kind==='amazon'&&g.id===t.id?'active':''}" onclick="openToy('${t.id}')"><div class="tart" style="background:${t.img?'#fff':t.bg}">${t.img?`<img src="${esc(t.img)}" alt="${esc(t.name)}" loading="lazy">`:toySvg(t.art||t.id)}</div><div class="pn">${esc(t.name)}</div>${t.rating?`<div class="ps num">${t.rating} ★${t.reviews?` (${t.reviews.toLocaleString()})`:''}${t.prime?' · Prime':''}</div>`:''}<div class="pp num">${$(t.price)}</div></button>`).join('')}</div>`:`<div class="empty">No matches in the quick shelf for “${esc(q)}”.</div>`;
+  const liveBanner=(!S.serverCfg.amazonLive&&(q||!list.length))?`<div class="row" style="margin-top:20px;flex-wrap:wrap"><div class="rt"><b>${q?`Search Amazon.com for “${esc(q)}”`:'Full live Amazon.com search'}</b><span>Run <code>server.py</code> with a Rainforest, SerpApi, or Canopy key for live results right here — or open Amazon and paste any link.</span></div><a class="btn primary" href="https://www.amazon.com/s?k=${encodeURIComponent(q||'kids toys')}" target="_blank" rel="noopener">${ic('ext')}Open Amazon.com</a><button class="btn" onclick="amazonLinkSheet()">${ic('link')}Paste link</button></div>`:'';
+  return h+cardsHtml+liveBanner;
 }
 function upnext(){
   const k=K();
@@ -565,28 +623,141 @@ function history(){
 function pickKid(id){S.kid=id;S.tab='jobs';render();}
 function goTab(t){S.tab=t;render();}
 function gTab(t){S.gtab=t;render();}
-function setType(t){S.type=t;render();}
 function setCond(c){S.settings.cond=c;render();if(S.parentOpen)renderParent();}
-function bindSearch(){const i=document.getElementById('pq');if(!i)return;i.oninput=()=>{S.q=i.value;if(S.liveState&&S.liveState!=='loading'){S.liveState='';S.live=null;}document.getElementById('pgrid').innerHTML=pgrid();};i.onkeydown=e=>{if(e.key==='Enter')liveSearch();};}
-function clearLive(){S.liveState='';S.live=null;document.getElementById('pgrid').innerHTML=pgrid();}
+let pDeb,pCtl,aDeb,aCtl;
+function bindSearch(){
+  const pi=document.getElementById('pq');
+  if(pi){
+    pi.oninput=()=>{
+      S.q=pi.value;
+      const cl=document.getElementById('pclear');if(cl)cl.style.display=S.q?'inline-flex':'none';
+      clearTimeout(pDeb);
+      if(!S.q.trim()){S.liveState='';S.live=null;S.liveAll=[];S.liveShown=0;const g=document.getElementById('pgrid');if(g)g.innerHTML=pgrid();return;}
+      pDeb=setTimeout(()=>liveSearch(),300);
+    };
+    pi.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(pDeb);liveSearch();}};
+  }
+  const ai=document.getElementById('aq');
+  if(ai){
+    ai.oninput=()=>{
+      S.aq=ai.value;
+      const cl=document.getElementById('aclear');if(cl)cl.style.display=S.aq?'inline-flex':'none';
+      clearTimeout(aDeb);
+      if(!S.aq.trim()){S.amzState='';S.amzLive=null;const g=document.getElementById('agrid');if(g)g.innerHTML=agrid();return;}
+      if(S.serverCfg.amazonLive){aDeb=setTimeout(()=>amazonSearch(),350);}
+      else{const g=document.getElementById('agrid');if(g)g.innerHTML=agrid();}
+    };
+    ai.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(aDeb);if(S.serverCfg.amazonLive)amazonSearch();else{const g=document.getElementById('agrid');if(g)g.innerHTML=agrid();}}};
+  }
+}
+function clearLive(){S.q='';S.liveState='';S.live=null;S.liveAll=[];S.liveShown=0;render();document.getElementById('pq')?.focus();}
+function clearAmz(){S.aq='';S.amzState='';S.amzLive=null;render();document.getElementById('aq')?.focus();}
+
+function extractTcgPricing(d){
+  const tp=(d.pricing&&d.pricing.tcgplayer)||{};
+  const order=['holofoil','normal','reverse-holofoil','1st-edition-holofoil','unlimited-holofoil','1st-edition'];
+  let bucket=null;
+  for(const k of order){if(tp[k]&&(tp[k].marketPrice||tp[k].midPrice||tp[k].lowPrice)){bucket=tp[k];break;}}
+  if(!bucket){for(const [k,v] of Object.entries(tp)){if(v&&typeof v==='object'&&(v.marketPrice||v.midPrice||v.lowPrice)){bucket=v;break;}}}
+  if(!bucket)return {prices:{NM:null,LP:null,MP:null},productId:null};
+  const m=+(bucket.marketPrice||bucket.midPrice||bucket.lowPrice);
+  const low=bucket.lowPrice?+bucket.lowPrice:m*.75;
+  const lp=+(Math.max(0.25,Math.min(m*.86,(m*.85+Math.min(m,low)*0.15)))).toFixed(2);
+  const mp=+(Math.max(0.25,m*.65)).toFixed(2);
+  return {prices:{NM:+m.toFixed(2),LP:lp,MP:mp},productId:bucket.productId||null};
+}
+async function hydrateCards(rawBatch,signal){
+  const results=await Promise.all(rawBatch.map(async item=>{
+    const key='tcgdex-'+item.id;
+    if(S.liveMap[key])return S.liveMap[key];
+    try{
+      const r=await fetch(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(item.id)}`,{signal});
+      if(!r.ok)throw 0;
+      const d=await r.json();
+      const {prices,productId}=extractTcgPricing(d);
+      const t0=(d.types&&d.types[0])||'Colorless';
+      const type=TYPECOL[t0]?t0:({Lightning:'Electric',Darkness:'Psychic',Metal:'Colorless',Dragon:'Colorless',Fairy:'Psychic',Fighting:'Colorless'})[t0]||'Colorless';
+      const baseImg=d.image||item.image||'';
+      const c={id:key,name:d.name||item.name,set:d.set?.name||'',no:d.localId||item.localId||'',
+        img:baseImg?`${baseImg}/low.webp`:'',imgHigh:baseImg?`${baseImg}/high.webp`:'',
+        type,prices,productId};
+      S.liveMap[key]=c;return c;
+    }catch(e){
+      const baseImg=item.image||'';
+      const c={id:key,name:item.name,set:'',no:item.localId||'',img:baseImg?`${baseImg}/low.webp`:'',imgHigh:baseImg?`${baseImg}/high.webp`:'',type:'Colorless',prices:{NM:null,LP:null,MP:null},productId:null};
+      S.liveMap[key]=c;return c;
+    }
+  }));
+  return results;
+}
 async function liveSearch(){
-  const q=S.q.trim();if(!q){toast('Type a Pokémon name first');return;}
-  S.liveState='loading';document.getElementById('pgrid').innerHTML=pgrid();
+  const q=S.q.trim();if(!q)return;
+  if(pCtl)pCtl.abort();
+  pCtl=new AbortController();
+  const sig=pCtl.signal;
+  S.liveState='loading';S.live=[];S.liveAll=[];S.liveShown=0;
+  const g0=document.getElementById('pgrid');if(g0)g0.innerHTML=pgrid();
   try{
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
-    const r=await fetch(`https://api.pokemontcg.io/v2/cards?q=name:*${encodeURIComponent(q.replace(/[^\w\s'-]/g,''))}*&pageSize=8`,{signal:ctl.signal});
-    clearTimeout(to);if(!r.ok)throw 0;
-    const j=await r.json();S.liveMap=S.liveMap||{};
-    S.live=(j.data||[]).map(d=>{
-      const pr=d.tcgplayer&&d.tcgplayer.prices||{};const v=Object.values(pr)[0]||{};
-      const m=v.market||v.mid||v.low||2;
-      const c={id:'live-'+d.id,name:d.name,set:d.set?.name||'',no:d.number||'',img:d.images?.small,type:(d.types&&d.types[0])||'Colorless',
-        prices:{NM:+m.toFixed(2),LP:+(m*.82).toFixed(2),MP:+(m*.65).toFixed(2)},url:d.tcgplayer?.url};
-      if(!TYPECOL[c.type])c.type=({Lightning:'Electric',Fighting:'Colorless',Darkness:'Psychic',Metal:'Colorless',Dragon:'Colorless',Fairy:'Psychic'})[c.type]||'Colorless';
-      S.liveMap[c.id]=c;return c;});
-    S.liveState='ok';if(!S.live.length){S.liveState='offline';}
-  }catch(e){S.liveState='offline';S.live=null;}
+    const fetchList=async term=>{
+      const r=await fetch(`https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(term)}`,{signal:sig});
+      if(!r.ok)throw 0;
+      return await r.json();
+    };
+    let rows=await fetchList(q);
+    if((!rows||!rows.length)&&/[-\s]/.test(q)){
+      const alt=q.includes('-')?q.replace(/-/g,' '):q.replace(/\s+/g,'-');
+      rows=await fetchList(alt);
+    }
+    if((!rows||!rows.length)&&q.includes(' ')){
+      rows=await fetchList(q.split(/\s+/)[0]);
+    }
+    const physical=(rows||[]).filter(c=>c.image&&!/\/tcgp\//i.test(c.image)&&!/^(A\d|B\d|P-A)/i.test(c.id));
+    physical.reverse();
+    S.liveAll=physical;
+    const first=physical.slice(0,16);
+    S.live=await hydrateCards(first,sig);
+    S.liveShown=first.length;
+    S.liveState='ok';
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    S.liveState='offline';S.live=null;S.liveAll=[];S.liveShown=0;
+  }
   const g=document.getElementById('pgrid');if(g)g.innerHTML=pgrid();
+}
+async function loadMoreCards(){
+  const next=S.liveAll.slice(S.liveShown,S.liveShown+16);
+  if(!next.length)return;
+  const more=await hydrateCards(next);
+  S.live=(S.live||[]).concat(more);
+  S.liveShown+=next.length;
+  const g=document.getElementById('pgrid');if(g)g.innerHTML=pgrid();
+}
+async function amazonSearch(){
+  const q=S.aq.trim();if(!q)return;
+  if(aCtl)aCtl.abort();
+  aCtl=new AbortController();
+  S.amzState='loading';
+  const g0=document.getElementById('agrid');if(g0)g0.innerHTML=agrid();
+  try{
+    const r=await fetch(`/api/amazon/search?q=${encodeURIComponent(q)}`,{signal:aCtl.signal});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(d.configured&&Array.isArray(d.items)){
+      d.items.forEach(it=>{S.amzMap[it.id]=it;});
+      S.amzLive=d.items;S.amzState='live';
+    }else{S.amzLive=null;S.amzState='';}
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    S.amzLive=null;S.amzState='';
+  }
+  const g=document.getElementById('agrid');if(g)g.innerHTML=agrid();
+}
+function amazonLinkSheet(){
+  sheet(`<h2>Add from Amazon</h2><div class="note">Paste any Amazon product link, or type the toy name and price.</div>
+   <div style="display:grid;gap:12px;margin-top:20px"><div class="field"><label for="az-u">Amazon link or item name</label><input id="az-u" placeholder="amazon.com/dp/… or LEGO set"></div>
+   <div class="field"><label for="az-p">Price</label><input id="az-p" inputmode="decimal" placeholder="$0.00"></div></div>
+   <div class="actions"><button class="btn primary" onclick="addOwn('az','Amazon',true)">${ic('star')}Make my goal</button><button class="btn" onclick="addOwn('az','Amazon',false)">${ic('plus')}Save for later</button></div>`);
+  setTimeout(()=>document.getElementById('az-u')?.focus(),50);
 }
 function logTask(id){
   const k=K(),t=k.tasks.find(x=>x.id===id);
@@ -613,13 +784,15 @@ function openCard(id){draft={kind:'tcg',id,cond:S.settings.cond};detailSheet();}
 function openToy(id){draft={kind:'amazon',id};detailSheet();}
 function openGoalDetail(){draft=Object.assign({},K().goal);draft._active=true;detailSheet();}
 function detailSheet(){
-  const g=draft,p=gPrice(g);let art,meta;
-  if(g.kind==='tcg'){const c=cardOf(g);art=cardImg(Object.assign({},c));meta=`${esc(c.set)} · #${esc(c.no)}`;}
+  const g=draft,p=gPrice(g);let art,meta,amzCls='';
+  if(g.kind==='tcg'){const c=cardOf(g);art=cardImg(Object.assign({},c,{img:c.imgHigh||c.img}));meta=`${esc(c.set)}${c.no?' · #'+esc(c.no):''}`;}
+  else if(g.kind==='amazon'){const t=toyOf(g);art=gArt(g);meta=`Amazon${t&&t.rating?` · ${t.rating} ★`:''}`;if(t&&t.img)amzCls='amz';}
   else{art=gArt(g);meta=esc(gSource(g));}
+  const hasPrice=p!=null&&p>0;
   sheet(`<h2>${esc(gTitle(g))}</h2><div class="note">${meta}</div>
-   <div class="detail"><div class="big">${art}</div><div>
+   <div class="detail"><div class="big ${amzCls}">${art}</div><div>
     ${g.kind==='tcg'&&g.override==null?`<div class="conds" style="margin:0">${['NM','LP','MP'].map(c=>`<button class="cond ${gCond(g)===c?'on':''}" onclick="draft.cond='${c}';detailSheet()">${c}</button>`).join('')}<span class="lbl">${CONDNAME[gCond(g)]}</span></div>`:''}
-    <div class="price num">${$(p)}</div>${toGo(p)}<br>
+    ${hasPrice?`<div class="price num">${$(p)}</div>${toGo(p)}<br>`:`<div class="note" style="margin:12px 0">Price not listed on TCGplayer yet. Set a price below:</div><div class="field"><input id="dp-p" inputmode="decimal" placeholder="$5.00" oninput="draft.override=parseMoney(this.value)"></div>`}
     <a class="ext" href="${gLink(g)}" target="_blank" rel="noopener">${ic('ext')}Look on ${g.kind==='tcg'||g.src==='TCGplayer'?'TCGplayer':'Amazon'}</a>
     <div class="actions">${g._active?`<button class="btn primary" onclick="closeSheet();goTab('goals')">Pick a different goal</button>`:`<button class="btn primary" onclick="setGoal(true)">${ic('star')}Make my goal</button><button class="btn" onclick="setGoal(false)">${ic('plus')}Save for later</button>`}</div>
    </div></div>`);
@@ -627,6 +800,7 @@ function detailSheet(){
 function setGoal(active,g){
   g=g||draft;const k=K();const clean=Object.assign({},g);delete clean._active;
   if(clean.kind==='tcg'&&clean.cond===S.settings.cond)delete clean.cond;
+  if(!(gPrice(clean)>0)){toast('Add a price first');return;}
   if(active){if(k.goal)k.upnext.unshift(k.goal);k.upnext=k.upnext.filter(x=>gTitle(x)!==gTitle(clean)).slice(0,3);k.goal=clean;toast(`${gTitle(clean)} is your goal`);}
   else{if(k.upnext.length>=3)k.upnext.pop();k.upnext.push(clean);toast('Saved for later');}
   closeSheet();render();
@@ -799,6 +973,7 @@ function pSettings(){
    <div class="setrow"><div class="rt"><b>Default Pokémon card condition</b><span>Prices across the card browser and card goals use this.</span></div><div class="seg">${['LP','NM','MP'].map(c=>`<button class="${S.settings.cond===c?'on':''}" onclick="setCond('${c}')">${CONDNAME[c]} (${c})</button>`).join('')}</div></div>
    <div class="setrow"><div class="rt"><b>Pay for music practice</b><span>${S.settings.payMusic?'Each approved practice adds 50¢.':'Practice is unpaid and gets marked Heard.'}</span></div><div class="seg"><button class="${S.settings.payMusic?'on':''}" onclick="S.settings.payMusic=true;renderParent();render()">On · 50¢ each</button><button class="${!S.settings.payMusic?'on':''}" onclick="S.settings.payMusic=false;renderParent();render()">Off · marked Heard</button></div></div>
    <div class="setrow"><div class="rt"><b>Show credit on Lock Screen</b><span>${S.settings.lockAmounts?'Exact amounts are shown.':'Amounts show as $—.'}</span></div><div class="seg"><button class="${!S.settings.lockAmounts?'on':''}" onclick="S.settings.lockAmounts=false;renderParent()">Hidden ($—)</button><button class="${S.settings.lockAmounts?'on':''}" onclick="S.settings.lockAmounts=true;renderParent()">Show amounts</button></div></div>
+   <div class="setrow"><div class="rt"><b>Live Amazon.com search</b><span>${S.serverCfg.amazonLive?`Connected via ${S.serverCfg.provider}. Kids can search all of Amazon.com right in Goals.`:'Not connected yet. Run server.py with RAINFOREST_API_KEY, SERPAPI_API_KEY, or CANOPY_API_KEY for full Amazon search.'}</span></div><span class="chip ${S.serverCfg.amazonLive?'ready':'wait'}">${S.serverCfg.amazonLive?'Connected':'Local shelf'}</span></div>
    <div class="setrow"><div class="rt"><b>Theme</b><span>Cozy Evening dims the station for bedtime.</span></div><button class="btn" onclick="toggleEvening();renderParent()">${ic('moon')}Toggle Evening</button></div></div>`;
 }
 
@@ -823,6 +998,7 @@ function openLock(){
 }
 function toggleEvening(){document.body.classList.toggle('evening');render();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(layer.innerHTML)closeSheet();else if(S.parentOpen)closeParent();}});
+fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{if(c){S.serverCfg=c;if(S.tab==='goals'&&S.gtab==='amazon')render();if(S.parentOpen&&S.ptab==='settings')renderParent();}}).catch(()=>{});
 render();
 </script>
 </body>
